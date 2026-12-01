@@ -23,6 +23,13 @@ export const fbApi = {
   createChange: (data) => api.post('/facebook/change-log', data).then(r => r.data),
   updateChange: (id, data) => api.patch(`/facebook/change-log/${id}`, data).then(r => r.data),
   deleteChange: (id) => api.delete(`/facebook/change-log/${id}`).then(r => r.data),
+  // action items
+  actions: (params) => api.get('/facebook/action-items', { params }).then(r => r.data),
+  createAction: (data) => api.post('/facebook/action-items', data).then(r => r.data),
+  updateAction: (id, data) => api.patch(`/facebook/action-items/${id}`, data).then(r => r.data),
+  completeAction: (id, change) => api.post(`/facebook/action-items/${id}/complete`, { change }).then(r => r.data),
+  deleteAction: (id) => api.delete(`/facebook/action-items/${id}`).then(r => r.data),
+
   exportChanges: (params) => api.get('/facebook/change-log/export', { params, responseType: 'blob' }),
 }
 

@@ -1050,6 +1050,28 @@ function initializeDatabase() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  // ── Meta action items (client requests → done → logged as a change) ─────
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS fb_action_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ad_account TEXT,
+      title TEXT NOT NULL,
+      details TEXT,
+      requested_by TEXT,
+      requested_date TEXT,
+      due_date TEXT,
+      priority TEXT NOT NULL DEFAULT 'normal',
+      status TEXT NOT NULL DEFAULT 'todo',
+      assignee TEXT,
+      change_log_id INTEGER,
+      created_by TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      completed_at DATETIME,
+      completed_by TEXT
+    );
+  `);
+
   // On a brand-new database the column migrations above run before these tables exist — repeat the Meta ones here.
   [
     'ALTER TABLE fb_ad_accounts ADD COLUMN website TEXT',

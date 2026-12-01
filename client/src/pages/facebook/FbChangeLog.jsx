@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Select from 'react-select'
 import toast from 'react-hot-toast'
 import FbNav, { NAV_OFFSET } from './shared/FbNav'
+
+const readPref = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
+const writePref = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* ignore */ } }
 import Modal from './shared/Modal'
 import FolderModal from './shared/FolderModal'
 import QuickAccountModal from './shared/QuickAccountModal'
@@ -10,7 +13,10 @@ import { useFbDirectory } from './shared/useFbDirectory'
 import { fbApi, apiError } from './shared/fbApi'
 import { C, CHANGE_TYPES, LEVELS, btn, levelMeta, selectStyles } from './shared/fbUi'
 import ClientSidebar from './changelog/ClientSidebar'
-import ChangeCard from './changelog/ChangeCard'
+import { ChangeTable, ChangeBoard, BOARD_GROUPS } from './changelog/ChangeViews'
+import ActionDrawer from './actions/ActionDrawer'
+import { ActionTable, ActionBoard } from './actions/ActionViews'
+import { changeSeedFromAction } from './actions/actionUi'
 import ChangeDrawer from './changelog/ChangeDrawer'
 import { getUser } from '../../utils/auth'
 import { todayLocal, daysAgoLocal, fmtDate } from '../../utils/dates'
@@ -35,15 +41,6 @@ function useNarrow(px = 960) {
     return () => window.removeEventListener('resize', on)
   }, [px])
   return narrow
-}
-
-function dayLabel(date) {
-  if (date === todayLocal()) return 'Today'
-  if (date === daysAgoLocal(1)) return 'Yesterday'
-  const [y, m, d] = date.split('-').map(Number)
-  const dt = new Date(y, m - 1, d)
-  const wd = dt.toLocaleDateString('en-GB', { weekday: 'long' })
-  return `${wd}, ${fmtDate(date)}`
 }
 
 function relDays(date) {
@@ -101,6 +98,15 @@ export default function FbChangeLog() {
   const directory = useFbDirectory()
   const { folders, accounts, addAccount, addFolder, refresh: refreshDirectory } = directory
   const narrow = useNarrow()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const tab = location.pathname.startsWith('/facebook/actions') ? 'actions' : 'changes'
+  const switchTab = t => navigate({ pathname: t === 'actions' ? '/facebook/actions' : '/facebook/changelog', search: params.toString() ? `?${params}` : '' })
+  const [views, setViews] = useState(() => readPref('fb_cl_views', { actions: 'board', changes: 'table' }))
+  const view = views[tab] || 'table'
+  const setView = v => setViews(p => { const n = { ...p, [tab]: v }; writePref('fb_cl_views', n); return n })
+  const [boardGroup, setBoardGroupState] = useState(() => readPref('fb_cl_board_group', 'level'))
+  const setBoardGroup = g => { setBoardGroupState(g); writePref('fb_cl_board_group', g) }
 
   // Which client is in view lives in the URL so it can be linked to (?folder=3 / ?account=Name / ?unfiled=1)
   const selection = useMemo(() => {
@@ -130,7 +136,12 @@ export default function FbChangeLog() {
   const [buyers, setBuyers] = useState([])
   const [exporting, setExporting] = useState(false)
 
-  const [drawer, setDrawer] = useState(null) // { mode, entry?, seed? }
+  const [drawer, setDrawer] = useState(null) // { mode, entry?, seed?, actionItem? }
+  const [actionDrawer, setActionDrawer] = useState(null) // { mode, item?, seed? }
+  const [actions, setActions] = useState([])
+  const [actionsLoading, setActionsLoading] = useState(true)
+  const [actionAssignee, setActionAssignee] = useState('')
+  const [showDone, setShowDone] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [folderModal, setFolderModal] = useState(null) // {} for new, folder for edit
   const [accountModal, setAccountModal] = useState(null) // { folderId }
@@ -187,10 +198,48 @@ export default function FbChangeLog() {
 
   useEffect(() => { load(1); loadSide() }, [load, loadSide])
 
+  // Action items: all of them are loaded once and scoped client-side (they're few, and the sidebar needs every account's count).
+  const loadActions = useCallback(() => {
+    fbApi.actions().then(setActions).catch(() => toast.error('Failed to load action items')).finally(() => setActionsLoading(false))
+  }, [])
+  useEffect(() => { loadActions() }, [loadActions])
+
+  const accountFolder = useMemo(() => Object.fromEntries(accounts.map(a => [a.name, a.folder_id || null])), [accounts])
+  const scopedActions = useMemo(() => actions.filter(it => {
+    if (selection.type === 'account') return it.ad_account === selection.id
+    if (selection.type === 'folder') return accountFolder[it.ad_account] === selection.id
+    if (selection.type === 'unfiled') return !accountFolder[it.ad_account]
+    return true
+  }), [actions, selection, accountFolder])
+  const visibleActions = useMemo(() => {
+    const q = filters.search.toLowerCase()
+    return scopedActions.filter(it =>
+      (!actionAssignee || it.assignee === actionAssignee) &&
+      (!q || [it.title, it.details, it.ad_account, it.requested_by, it.assignee].some(v => (v || '').toLowerCase().includes(q))))
+  }, [scopedActions, filters.search, actionAssignee])
+  const openCount = scopedActions.filter(i => i.status !== 'done').length
+  const overdueCount = scopedActions.filter(i => i.status !== 'done' && i.due_date && i.due_date < todayLocal()).length
+  const actionCounts = useMemo(() => {
+    const out = {}
+    actions.forEach(i => { if (i.status !== 'done' && i.ad_account) out[i.ad_account] = { cnt: (out[i.ad_account]?.cnt || 0) + 1 } })
+    return out
+  }, [actions])
+
+  const upsertAction = saved => setActions(prev => prev.some(i => i.id === saved.id) ? prev.map(i => i.id === saved.id ? saved : i) : [saved, ...prev])
+  async function moveAction(item, status) {
+    setActions(prev => prev.map(i => i.id === item.id ? { ...i, status } : i))
+    try { upsertAction(await fbApi.updateAction(item.id, { status })) }
+    catch (err) { setActions(prev => prev.map(i => i.id === item.id ? item : i)); toast.error(apiError(err, 'Could not move it')) }
+  }
+  function completeAction(item) {
+    setActionDrawer(null)
+    setDrawer({ mode: 'complete', actionItem: item, seed: changeSeedFromAction(item, myBuyer) })
+  }
+
   // "N" opens a new entry (when not typing)
   useEffect(() => {
     const onKey = e => {
-      if (drawer || e.metaKey || e.ctrlKey || e.altKey) return
+      if (drawer || actionDrawer || e.metaKey || e.ctrlKey || e.altKey) return
       const tag = (e.target.tagName || '').toLowerCase()
       if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return
       if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openNew() }
@@ -204,10 +253,13 @@ export default function FbChangeLog() {
   const myBuyer = buyers.find(b => b.name.toLowerCase() === (me?.name || '').toLowerCase())?.name || null
 
   function openNew() {
+    if (tab === 'actions') {
+      setActionDrawer({ mode: 'new', seed: { ad_account: selection.type === 'account' ? selection.id : null, assignee: myBuyer } })
+      return
+    }
     setDrawer({ mode: 'new', seed: { ad_account: selection.type === 'account' ? selection.id : null, media_buyer: myBuyer } })
   }
 
-  const setFilter = (key, val) => setFilters(f => ({ ...f, [key]: f[key] === val ? '' : val }))
   const setPreset = (p) => {
     const [date_from, date_to] = p.range()
     setFilters(f => ({ ...f, preset: p.key, date_from, date_to }))
@@ -219,7 +271,12 @@ export default function FbChangeLog() {
     ? (filters.date_from || filters.date_to ? `${filters.date_from ? fmtDate(filters.date_from) : '…'} – ${filters.date_to ? fmtDate(filters.date_to) : 'today'}` : 'Custom range')
     : (DATE_PRESETS.find(p => p.key === filters.preset)?.label || 'All time')
 
-  function onSaved(saved, { isEdit }) {
+  function onSaved(saved, { isEdit, isComplete }) {
+    if (isComplete) {
+      upsertAction(saved.item)
+      if (saved.change) { load(1); loadSide() }
+      return
+    }
     if (isEdit) setEntries(prev => prev.map(e => e.id === saved.id ? saved : e))
     else load(1)
     loadSide()
@@ -268,17 +325,6 @@ export default function FbChangeLog() {
 
   const lastChange = entries[0]?.date
 
-  // Group into days
-  const days = useMemo(() => {
-    const out = []
-    entries.forEach(e => {
-      const last = out[out.length - 1]
-      if (last && last.date === e.date) last.items.push(e)
-      else out.push({ date: e.date, items: [e] })
-    })
-    return out
-  }, [entries])
-
   const typeOptions = CHANGE_TYPES.map(t => ({ value: t.value, label: t.value, count: stats?.byType?.[t.value] || 0 }))
   const buyerOptions = buyers.map(b => ({ value: b.name, label: b.name, count: stats?.byBuyer?.[b.name] || 0 }))
   const countLabel = o => <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><span>{o.label}</span>{o.count > 0 && <span style={{ color: C.faint }}>{o.count}</span>}</span>
@@ -287,7 +333,7 @@ export default function FbChangeLog() {
     <ClientSidebar
       folders={folders}
       accounts={accounts}
-      counts={counts}
+      counts={tab === 'actions' ? actionCounts : counts}
       selection={selection}
       onSelect={select}
       onAddAccount={folderId => setAccountModal({ folderId })}
@@ -314,7 +360,7 @@ export default function FbChangeLog() {
         )}
 
         {/* Main */}
-        <main style={{ flex: 1, minWidth: 0, maxWidth: 920, padding: narrow ? '20px 16px 64px' : '36px 48px 64px' }}>
+        <main style={{ flex: 1, minWidth: 0, padding: narrow ? '20px 16px 64px' : '32px 40px 64px' }}>
           {/* Header */}
           {narrow && (
             <button onClick={() => setSidebarOpen(true)} style={{ ...btn.ghost, padding: '7px 12px', marginBottom: 16 }}>☰ Clients</button>
@@ -328,10 +374,15 @@ export default function FbChangeLog() {
             <div style={{ minWidth: 0 }}>
               <h1 style={{ margin: 0, color: C.text, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>{heading.title}</h1>
               <p style={{ margin: '6px 0 0', color: C.muted, fontSize: 15 }}>
-                {loading ? 'Loading…' : <>
-                  {total} change{total === 1 ? '' : 's'}{activeFilterCount ? ' match your filters' : ''}
-                  {lastChange && !activeFilterCount && <> · last one {relDays(lastChange)}</>}
-                </>}
+                {tab === 'actions'
+                  ? (actionsLoading ? 'Loading…' : <>
+                      {openCount} open
+                      {overdueCount > 0 && <span style={{ color: '#f87171' }}> · {overdueCount} overdue</span>}
+                    </>)
+                  : (loading ? 'Loading…' : <>
+                      {total} change{total === 1 ? '' : 's'}{activeFilterCount ? ' match your filters' : ''}
+                      {lastChange && !activeFilterCount && <> · last one {relDays(lastChange)}</>}
+                    </>)}
                 {heading.folderSelf && <>
                   <span style={{ color: C.faint }}> · </span>
                   <button onClick={() => setAccountModal({ folderId: heading.folderSelf.id })} style={linkBtn}>Add account</button>
@@ -341,13 +392,43 @@ export default function FbChangeLog() {
               </p>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={exportCsv} disabled={exporting} style={{ ...btn.ghost, opacity: exporting ? 0.6 : 1 }} title="Download what you see as CSV">
-                {exporting ? 'Exporting…' : 'Export'}
-              </button>
+              {tab === 'changes' && (
+                <button onClick={exportCsv} disabled={exporting} style={{ ...btn.ghost, opacity: exporting ? 0.6 : 1 }} title="Download what you see as CSV">
+                  {exporting ? 'Exporting…' : 'Export'}
+                </button>
+              )}
               <button onClick={openNew} style={btn.primary} title="Shortcut: N">
                 <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}><path strokeLinecap="round" d="M12 5v14M5 12h14" /></svg>
-                Log change
+                {tab === 'actions' ? 'Action item' : 'Log change'}
               </button>
+            </div>
+          </div>
+
+          {/* Tabs + view switch */}
+          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderBottom: `1px solid ${C.border}`, marginBottom: 20 }}>
+            <div role="tablist" style={{ display: 'flex', gap: 24 }}>
+              {[{ key: 'actions', label: 'Action items', count: openCount }, { key: 'changes', label: 'Change log' }].map(t => {
+                const on = tab === t.key
+                return (
+                  <button key={t.key} role="tab" aria-selected={on} onClick={() => switchTab(t.key)}
+                    style={{ border: 'none', background: 'none', padding: '0 0 12px', marginBottom: -1, cursor: 'pointer', fontSize: 15.5, fontWeight: on ? 600 : 500, color: on ? C.text : C.muted, borderBottom: `2px solid ${on ? C.accent : 'transparent'}`, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    {t.label}
+                    {t.count > 0 && <span style={{ background: on ? C.accentSoft : 'rgba(255,255,255,0.07)', color: on ? C.accentText : C.muted, borderRadius: 999, fontSize: 12.5, fontWeight: 600, padding: '1px 8px' }}>{t.count}</span>}
+                  </button>
+                )
+              })}
+            </div>
+            <div role="group" aria-label="View" style={{ display: 'flex', background: C.card, border: `1px solid ${C.borderStrong}`, borderRadius: 9, padding: 3, marginBottom: 10 }}>
+              {[{ key: 'table', label: 'Table', d: 'M3 6h18M3 12h18M3 18h18' }, { key: 'board', label: 'Board', d: 'M4 4h5v16H4zM10.5 4h5v10h-5zM17 4h3v13h-3z' }].map(v => {
+                const on = view === v.key
+                return (
+                  <button key={v.key} onClick={() => setView(v.key)} aria-pressed={on}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', borderRadius: 7, padding: '6px 12px', fontSize: 14, cursor: 'pointer', background: on ? 'rgba(255,255,255,0.1)' : 'transparent', color: on ? C.text : C.muted, fontWeight: on ? 600 : 500 }}>
+                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d={v.d} /></svg>
+                    {v.label}
+                  </button>
+                )
+              })}
             </div>
           </div>
 
@@ -355,11 +436,30 @@ export default function FbChangeLog() {
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ position: 'relative', flex: '1 1 260px' }}>
               <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke={C.muted} strokeWidth={2} style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)' }}><path strokeLinecap="round" d="M21 21l-5-5m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-              <input id="fb-cl-search" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Search changes"
+              <input id="fb-cl-search" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder={tab === 'actions' ? 'Search action items' : 'Search changes'}
                 style={{ width: '100%', height: 42, boxSizing: 'border-box', background: C.card, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '0 34px 0 38px', color: C.text, fontSize: 14.5, outline: 'none' }} />
               {searchInput && <button onClick={() => setSearchInput('')} aria-label="Clear search" style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', ...btn.icon, fontSize: 18 }}>×</button>}
             </div>
 
+            {tab === 'actions' && <>
+              <div style={{ width: 200 }}>
+                <Select options={buyers.map(b => ({ value: b.name, label: b.name }))} value={actionAssignee ? { value: actionAssignee, label: actionAssignee } : null}
+                  onChange={v => setActionAssignee(v?.value || '')} placeholder="Anyone" isClearable styles={selectStyles()} menuPortalTarget={document.body} />
+              </div>
+              {view === 'table' && (
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: C.muted, fontSize: 14.5, cursor: 'pointer', userSelect: 'none' }}>
+                  <input type="checkbox" checked={showDone} onChange={e => setShowDone(e.target.checked)} style={{ width: 16, height: 16, accentColor: C.accent }} />
+                  Show done
+                </label>
+              )}
+            </>}
+            {tab === 'changes' && view === 'board' && (
+              <div style={{ width: 190 }}>
+                <Select options={BOARD_GROUPS.map(g => ({ value: g.key, label: `By ${g.label.toLowerCase()}` }))} value={{ value: boardGroup, label: `By ${(BOARD_GROUPS.find(g => g.key === boardGroup) || BOARD_GROUPS[0]).label.toLowerCase()}` }}
+                  onChange={v => setBoardGroup(v.value)} isSearchable={false} styles={selectStyles()} menuPortalTarget={document.body} />
+              </div>
+            )}
+            {tab === 'changes' && <>
             <Popover label={dateLabel} active={filters.preset !== 'all'} width={280}>
               {close => <>
                 {DATE_PRESETS.map(p => (
@@ -400,10 +500,11 @@ export default function FbChangeLog() {
                 onChange={v => setFilters(f => ({ ...f, media_buyer: v?.value || '' }))} formatOptionLabel={countLabel}
                 placeholder="Anyone" isClearable styles={selectStyles()} menuPortalTarget={document.body} />
             </Popover>
+            </>}
           </div>
 
           {/* Active filters */}
-          {(moreFilterCount > 0 || filters.preset === 'custom') && (
+          {tab === 'changes' && (moreFilterCount > 0 || filters.preset === 'custom') && (
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 12 }}>
               {filters.preset === 'custom' && <ActiveChip onRemove={() => setPreset(DATE_PRESETS[3])}>{dateLabel}</ActiveChip>}
               {filters.change_level && <ActiveChip onRemove={() => setFilters(f => ({ ...f, change_level: '' }))}>{levelMeta(filters.change_level).short} level</ActiveChip>}
@@ -413,44 +514,39 @@ export default function FbChangeLog() {
             </div>
           )}
 
-          <div style={{ height: 28 }} />
+          <div style={{ height: 22 }} />
 
-          {/* Timeline */}
-          {loading ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {[0, 1, 2].map(i => <div key={i} style={{ height: 110, borderRadius: 12, background: C.card, border: `1px solid ${C.border}`, opacity: 1 - i * 0.25 }} />)}
-            </div>
-          ) : entries.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '72px 24px', border: `1px dashed ${C.borderStrong}`, borderRadius: 14 }}>
-                            <p style={{ color: C.text, fontWeight: 600, fontSize: 17, margin: '0 0 6px' }}>
-                {activeFilterCount ? 'No changes match these filters' : selection.type === 'all' ? 'No changes logged yet' : `Nothing logged for ${heading.title} yet`}
-              </p>
-              <p style={{ color: C.muted, fontSize: 15, margin: '0 0 20px' }}>
-                {activeFilterCount ? 'Try a wider date range or clear the filters.' : 'Every budget, audience or creative tweak you log shows up here.'}
-              </p>
-              {activeFilterCount
-                ? <button onClick={clearFilters} style={btn.ghost}>Clear filters</button>
-                : <button onClick={openNew} style={btn.primary}>+ Log a change</button>}
-            </div>
+          {tab === 'actions' ? (
+            actionsLoading ? <Skeleton /> : scopedActions.length === 0 ? (
+              <Empty title={selection.type === 'all' ? 'No action items yet' : `No action items for ${heading.title}`}
+                text="When a client asks for something, add it here. Mark it done when it’s implemented and it goes into the change log."
+                action={<button onClick={openNew} style={btn.primary}>+ Add action item</button>} />
+            ) : view === 'board' ? (
+              <ActionBoard items={visibleActions} showAccount={selection.type !== 'account'}
+                onOpen={it => setActionDrawer({ mode: 'edit', item: it })} onMove={moveAction} onComplete={completeAction} />
+            ) : (() => {
+              const rows = showDone ? visibleActions : visibleActions.filter(i => i.status !== 'done')
+              const doneCount = visibleActions.length - visibleActions.filter(i => i.status !== 'done').length
+              return rows.length === 0
+                ? <Empty title={filters.search || actionAssignee ? 'Nothing matches' : 'All caught up'} text={doneCount && !showDone ? `${doneCount} done item${doneCount === 1 ? '' : 's'} hidden.` : 'Nothing open right now.'}
+                    action={doneCount && !showDone ? <button onClick={() => setShowDone(true)} style={btn.ghost}>Show done</button> : null} />
+                : <ActionTable items={rows} showAccount={selection.type !== 'account'}
+                    onOpen={it => setActionDrawer({ mode: 'edit', item: it })} onMove={moveAction} onComplete={completeAction} />
+            })()
+          ) : loading ? <Skeleton /> : entries.length === 0 ? (
+            <Empty
+              title={activeFilterCount ? 'No changes match these filters' : selection.type === 'all' ? 'No changes logged yet' : `Nothing logged for ${heading.title} yet`}
+              text={activeFilterCount ? 'Try a wider date range or clear the filters.' : 'Every budget, audience or creative tweak you log shows up here.'}
+              action={activeFilterCount ? <button onClick={clearFilters} style={btn.ghost}>Clear filters</button> : <button onClick={openNew} style={btn.primary}>+ Log a change</button>} />
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-              {days.map(day => (
-                <section key={day.date}>
-                  <h2 style={{ position: 'sticky', top: NAV_OFFSET, zIndex: 5, margin: '0 0 10px', padding: '8px 0', background: C.page, fontSize: 15, fontWeight: 600, color: C.text }}>
-                    {dayLabel(day.date)}
-                  </h2>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    {day.items.map(e => (
-                      <ChangeCard key={e.id} entry={e} showAccount={selection.type !== 'account'}
-                        onEdit={en => setDrawer({ mode: 'edit', entry: en })}
-                        onDuplicate={en => setDrawer({ mode: 'duplicate', seed: { ...en, id: undefined, date: todayLocal(), what_changed: '', why_changed: en.why_changed || '', media_buyer: myBuyer || en.media_buyer } })}
-                        onDelete={setDeleteTarget}
-                        onSelectAccount={name => select({ type: 'account', id: name })}
-                      />
-                    ))}
-                  </div>
-                </section>
-              ))}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {view === 'board'
+                ? <ChangeBoard entries={entries} buyers={buyers} groupBy={boardGroup} showAccount={selection.type !== 'account'} onOpen={en => setDrawer({ mode: 'edit', entry: en })} />
+                : <ChangeTable entries={entries} showAccount={selection.type !== 'account'}
+                    onOpen={en => setDrawer({ mode: 'edit', entry: en })}
+                    onDuplicate={en => setDrawer({ mode: 'duplicate', seed: { ...en, id: undefined, date: todayLocal(), what_changed: '', why_changed: en.why_changed || '', media_buyer: myBuyer || en.media_buyer } })}
+                    onDelete={setDeleteTarget}
+                    onSelectAccount={name => select({ type: 'account', id: name })} />}
               {entries.length < total && (
                 <button onClick={() => load(page + 1)} disabled={loadingMore} style={{ ...btn.ghost, alignSelf: 'center', padding: '10px 22px' }}>
                   {loadingMore ? 'Loading…' : `Show more (${total - entries.length} older)`}
@@ -467,11 +563,28 @@ export default function FbChangeLog() {
           mode={drawer.mode}
           entry={drawer.entry}
           seed={drawer.seed}
+          actionItem={drawer.actionItem}
           directory={directory}
           buyers={buyers}
           defaultFolderId={selection.type === 'folder' ? selection.id : null}
           onClose={() => setDrawer(null)}
           onSaved={onSaved}
+        />
+      )}
+
+      {actionDrawer && (
+        <ActionDrawer
+          key={actionDrawer.item?.id || 'new'}
+          mode={actionDrawer.mode}
+          item={actionDrawer.item}
+          seed={actionDrawer.seed}
+          directory={directory}
+          buyers={buyers}
+          defaultFolderId={selection.type === 'folder' ? selection.id : null}
+          onClose={() => setActionDrawer(null)}
+          onSaved={saved => upsertAction(saved)}
+          onDeleted={it => setActions(prev => prev.filter(i => i.id !== it.id))}
+          onComplete={completeAction}
         />
       )}
 
@@ -503,6 +616,24 @@ export default function FbChangeLog() {
           onCreated={(acct, { keepOpen }) => { addAccount(acct); refreshDirectory(); if (!keepOpen) { setAccountModal(null); select({ type: 'account', id: acct.name }) } }}
         />
       )}
+    </div>
+  )
+}
+
+function Skeleton() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {[0, 1, 2, 3].map(i => <div key={i} style={{ height: 56, borderRadius: 10, background: C.card, border: `1px solid ${C.border}`, opacity: 1 - i * 0.2 }} />)}
+    </div>
+  )
+}
+
+function Empty({ title, text, action }) {
+  return (
+    <div style={{ textAlign: 'center', padding: '64px 24px', border: `1px dashed ${C.borderStrong}`, borderRadius: 14 }}>
+      <p style={{ color: C.text, fontWeight: 600, fontSize: 17, margin: '0 0 6px' }}>{title}</p>
+      <p style={{ color: C.muted, fontSize: 15, margin: action ? '0 auto 20px' : '0 auto', maxWidth: 460, lineHeight: 1.5 }}>{text}</p>
+      {action}
     </div>
   )
 }

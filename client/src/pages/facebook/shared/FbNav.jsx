@@ -6,6 +6,7 @@ const TABS = [
   { to: '/facebook/start', label: 'Daily checklist' },
   { to: '/facebook/accounts', label: 'Accounts' },
   { to: '/facebook/audit-log', label: 'Audit log' },
+  { to: '/facebook/actions', label: 'Action items' },
   { to: '/facebook/changelog', label: 'Change log' },
   { to: '/facebook/admin', label: 'Settings' },
 ]

@@ -52,10 +52,11 @@ const fromEntry = (e) => blank({
 })
 
 // Slide-in form for logging or editing a change.
-// mode: 'new' | 'edit' | 'duplicate'
-export default function ChangeDrawer({ mode, entry, seed, directory, buyers, defaultFolderId, onClose, onSaved }) {
+// mode: 'new' | 'edit' | 'duplicate' | 'complete' (marks `actionItem` done and logs this change)
+export default function ChangeDrawer({ mode, entry, seed, actionItem, directory, buyers, defaultFolderId, onClose, onSaved }) {
   const { accounts, folders, addAccount, addFolder } = directory
   const isEdit = mode === 'edit'
+  const isComplete = mode === 'complete'
   const [form, setForm] = useState(() => entry ? fromEntry(entry) : blank(seed))
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
@@ -87,6 +88,7 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
   const visibleNameFields = NAME_FIELDS.filter(f => level.fields.includes(f.key) || form[f.key])
 
   async function save(again = false) {
+    if (isComplete) again = false
     const errs = {}
     if (!form.ad_account) errs.ad_account = 'Choose the ad account'
     if (!form.date) errs.date = 'Required'
@@ -97,6 +99,13 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
     NAME_FIELDS.forEach(f => { if (!visibleNameFields.includes(f)) payload[f.key] = null })
     setSaving(true)
     try {
+      if (isComplete) {
+        const res = await fbApi.completeAction(actionItem.id, payload)
+        toast.success('Done · added to the change log')
+        onSaved(res, { isComplete: true })
+        onClose()
+        return
+      }
       const saved = isEdit ? await fbApi.updateChange(entry.id, payload) : await fbApi.createChange(payload)
       toast.success(isEdit ? 'Change updated' : 'Change logged')
       onSaved(saved, { isEdit })
@@ -128,7 +137,18 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
   }, [isEdit])
 
   const buyerOptions = useMemo(() => buyers.map(b => ({ value: b.name, label: b.name })), [buyers])
-  const title = isEdit ? 'Edit change' : mode === 'duplicate' ? 'Log a similar change' : 'Log a change'
+  const title = isComplete ? 'Mark as done' : isEdit ? 'Edit change' : mode === 'duplicate' ? 'Log a similar change' : 'Log a change'
+
+  async function doneWithoutLog() {
+    setSaving(true)
+    try {
+      const res = await fbApi.completeAction(actionItem.id, null)
+      toast.success('Marked done')
+      onSaved(res, { isComplete: true })
+      onClose()
+    } catch (err) { toast.error(apiError(err, 'Could not save')) }
+    finally { setSaving(false) }
+  }
 
   return (
     <>
@@ -138,6 +158,8 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
           <div>
             <h2 style={{ margin: 0, color: C.text, fontSize: 19, fontWeight: 650 }}>{title}</h2>
             {isEdit && entry.logged_by && <p style={{ margin: '2px 0 0', color: C.muted, fontSize: 13.5 }}>Logged by {entry.logged_by}</p>}
+            {isEdit && entry.action_item_title && <p style={{ margin: '2px 0 0', color: C.muted, fontSize: 13.5 }}>From action item: {entry.action_item_title}</p>}
+            {isComplete && <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 14 }}>Check the details — this is saved to the change log.</p>}
           </div>
           <button onClick={requestClose} aria-label="Close" style={btn.icon}>
             <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -145,6 +167,13 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
         </header>
 
         <div style={{ flex: 1, overflowY: 'auto', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {isComplete && (
+            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)' }}>
+              <p style={{ margin: 0, color: C.muted, fontSize: 13 }}>Action item</p>
+              <p style={{ margin: '3px 0 0', color: C.text, fontSize: 15, fontWeight: 600 }}>{actionItem.title}</p>
+              {actionItem.requested_by && <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 13.5 }}>Requested by {actionItem.requested_by}</p>}
+            </div>
+          )}
           {/* Where */}
           <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div>
@@ -240,11 +269,12 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
         </div>
 
         <footer style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 24px', borderTop: `1px solid ${C.border}`, background: 'rgba(0,0,0,0.15)' }}>
-          <span style={{ color: C.faint, fontSize: 13, marginRight: 'auto', whiteSpace: 'nowrap' }} title={isEdit ? 'Ctrl/⌘ + Enter saves' : 'Ctrl/⌘ + Enter saves · add Shift to save & log another'}>⌘↵ to save</span>
+          <span style={{ color: C.faint, fontSize: 13, marginRight: 'auto', whiteSpace: 'nowrap', ...(isComplete ? { visibility: 'hidden' } : {}) }} title={isEdit ? 'Ctrl/⌘ + Enter saves' : 'Ctrl/⌘ + Enter saves · add Shift to save & log another'}>⌘↵ to save</span>
           <button onClick={requestClose} style={btn.ghost}>Cancel</button>
-          {!isEdit && <button onClick={() => save(true)} disabled={saving} style={btn.ghost}>Save & another</button>}
-          <button onClick={() => save(false)} disabled={saving} style={{ ...btn.primary, opacity: saving ? 0.6 : 1 }}>
-            {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Log change'}
+          {!isEdit && !isComplete && <button onClick={() => save(true)} disabled={saving} style={btn.ghost}>Save & another</button>}
+          {isComplete && <button onClick={doneWithoutLog} disabled={saving} style={btn.ghost} title="Close the item without adding a change">Done, don’t log</button>}
+          <button onClick={() => save(false)} disabled={saving} style={{ ...btn.primary, opacity: saving ? 0.6 : 1, ...(isComplete ? { background: '#16a34a' } : {}) }}>
+            {saving ? 'Saving…' : isComplete ? 'Mark done & log' : isEdit ? 'Save changes' : 'Log change'}
           </button>
         </footer>
       </aside>

@@ -126,6 +126,7 @@ export default function App() {
           <Route path="/facebook/complete" element={<ProtectedRoute><FbComplete /></ProtectedRoute>} />
           <Route path="/facebook/admin" element={<ProtectedRoute><FbAdmin /></ProtectedRoute>} />
           <Route path="/facebook/changelog" element={<ProtectedRoute><FbChangeLog /></ProtectedRoute>} />
+          <Route path="/facebook/actions" element={<ProtectedRoute><FbChangeLog /></ProtectedRoute>} />
           <Route path="/facebook/audit-log" element={<ProtectedRoute><FbAuditLog /></ProtectedRoute>} />
           <Route path="/facebook/accounts" element={<ProtectedRoute><FbAccounts /></ProtectedRoute>} />
           <Route path="/facebook/trash" element={<Navigate to="/facebook/admin?section=trash" replace />} />

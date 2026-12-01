@@ -379,6 +379,13 @@ PATCH  /settings
 - Shared client code lives in `pages/facebook/shared/` (`fbApi.js`, `fbUi.js` = colours/levels/change types/select styles,
   `FbNav.jsx` = module tab bar on every page, `useFbDirectory.js`). Change log UI is `FbChangeLog.jsx` + `changelog/`
   (client sidebar, day-grouped timeline, slide-in form). Scope is in the URL: `?folder=<id>`, `?account=<name>`, `?unfiled=1`.
+- **Action items** (`fb_action_items`): client requests with status `todo | in_progress | done`, priority `low | normal | high`,
+  due date, assignee (media buyer name), stored by account **name**. Page `/facebook/actions` (same component as `/facebook/changelog`,
+  tab chosen by path; Table/Board view per tab saved in localStorage). Done is only reachable through
+  `POST /action-items/:id/complete { change }`, which writes the change-log entry in the same transaction (`change: null` closes it
+  without logging). Re-completing a reopened item updates its existing entry (`change_log_id`) rather than adding a second one.
+  Deleting an item keeps its change; deleting the change unlinks the item. Client: `pages/facebook/actions/`; the mark-done form is
+  `ChangeDrawer` in `mode="complete"`.
 - `GET /change-log/stats` respects the current filters; `/change-log/account-counts` feeds sidebar counts;
   `/change-log/suggestions?ad_account=` returns previously used campaign / ad set / ad names.
 

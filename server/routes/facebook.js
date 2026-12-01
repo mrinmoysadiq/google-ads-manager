@@ -213,6 +213,7 @@ router.patch('/ad-accounts/:id', (req, res) => {
       if (newName && newName !== existing.name) {
         db.prepare('UPDATE fb_change_log SET ad_account = ? WHERE ad_account = ?').run(newName, existing.name);
         db.prepare('UPDATE fb_audit_sessions SET ad_account = ? WHERE ad_account = ?').run(newName, existing.name);
+        db.prepare('UPDATE fb_action_items SET ad_account = ? WHERE ad_account = ?').run(newName, existing.name);
       }
       if (custom_fields && typeof custom_fields === 'object') {
         const upsert = db.prepare('INSERT INTO fb_account_field_values (account_id, field_key, value) VALUES (?, ?, ?) ON CONFLICT(account_id, field_key) DO UPDATE SET value = excluded.value');
@@ -751,7 +752,9 @@ function buildChangeLogFilter(query, skip = []) {
 }
 
 const CHANGE_SELECT = `
-  SELECT c.*, a.id AS account_id, a.folder_id, f.name AS folder_name, f.color AS folder_color
+  SELECT c.*, a.id AS account_id, a.folder_id, f.name AS folder_name, f.color AS folder_color,
+    (SELECT ai.id FROM fb_action_items ai WHERE ai.change_log_id = c.id LIMIT 1) AS action_item_id,
+    (SELECT ai.title FROM fb_action_items ai WHERE ai.change_log_id = c.id LIMIT 1) AS action_item_title
   FROM fb_change_log c
   LEFT JOIN fb_ad_accounts a ON a.name = c.ad_account
   LEFT JOIN fb_folders f ON f.id = a.folder_id`;
@@ -881,6 +884,7 @@ router.delete('/change-log/:id', (req, res) => {
     const { id } = req.params;
     const entry = db.prepare('SELECT id FROM fb_change_log WHERE id = ?').get(id);
     if (!entry) return res.status(404).json({ error: 'Entry not found' });
+    db.prepare('UPDATE fb_action_items SET change_log_id = NULL WHERE change_log_id = ?').run(id);
     db.prepare('DELETE FROM fb_change_log WHERE id = ?').run(id);
     res.json({ success: true });
   } catch (err) {
@@ -907,6 +911,155 @@ router.get('/change-log/export', (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to export' });
+  }
+});
+
+// ─── ACTION ITEMS ─────────────────────────────────────────────────────────────
+// Client requests to work through. Completing one writes (or updates) its change-log entry.
+
+const ACTION_STATUSES = ['todo', 'in_progress', 'done'];
+const ACTION_PRIORITIES = ['low', 'normal', 'high'];
+const ACTION_FIELDS = ['ad_account', 'title', 'details', 'requested_by', 'requested_date', 'due_date', 'priority', 'assignee'];
+
+const ACTION_SELECT = `
+  SELECT ai.*, a.id AS account_id, a.folder_id, f.name AS folder_name, f.color AS folder_color,
+    c.date AS change_date, c.what_changed AS change_what
+  FROM fb_action_items ai
+  LEFT JOIN fb_ad_accounts a ON a.name = ai.ad_account
+  LEFT JOIN fb_folders f ON f.id = a.folder_id
+  LEFT JOIN fb_change_log c ON c.id = ai.change_log_id`;
+
+const actionRow = id => db.prepare(`${ACTION_SELECT} WHERE ai.id = ?`).get(id);
+
+function cleanAction(body) {
+  const out = {};
+  ACTION_FIELDS.forEach(k => {
+    if (k in body) out[k] = typeof body[k] === 'string' ? (body[k].trim() || null) : (body[k] ?? null);
+  });
+  if ('priority' in out && !ACTION_PRIORITIES.includes(out.priority)) out.priority = 'normal';
+  return out;
+}
+
+router.get('/action-items', (req, res) => {
+  try {
+    const { ad_account, folder_id, status, assignee, search } = req.query;
+    const conds = [];
+    const params = [];
+    if (ad_account) { conds.push('ai.ad_account = ?'); params.push(ad_account); }
+    if (folder_id === 'none') conds.push('a.folder_id IS NULL');
+    else if (folder_id) { conds.push('a.folder_id = ?'); params.push(folder_id); }
+    if (status && ACTION_STATUSES.includes(status)) { conds.push('ai.status = ?'); params.push(status); }
+    if (assignee) { conds.push('ai.assignee = ?'); params.push(assignee); }
+    if (search) {
+      const like = `%${search}%`;
+      conds.push('(ai.title LIKE ? OR ai.details LIKE ? OR ai.ad_account LIKE ? OR ai.requested_by LIKE ? OR ai.assignee LIKE ?)');
+      params.push(like, like, like, like, like);
+    }
+    const where = conds.length ? 'WHERE ' + conds.join(' AND ') : '';
+    const rows = db.prepare(`${ACTION_SELECT} ${where}
+      ORDER BY CASE ai.status WHEN 'done' THEN 1 ELSE 0 END,
+        CASE ai.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,
+        CASE WHEN ai.due_date IS NULL THEN 1 ELSE 0 END, ai.due_date,
+        ai.completed_at DESC, ai.created_at DESC
+      LIMIT 1000`).all(...params);
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch action items' });
+  }
+});
+
+router.post('/action-items', (req, res) => {
+  try {
+    const a = cleanAction(req.body);
+    if (!a.title) return res.status(400).json({ error: 'Describe what needs doing' });
+    const status = ACTION_STATUSES.includes(req.body.status) && req.body.status !== 'done' ? req.body.status : 'todo';
+    const user = getRequestUser(req);
+    const r = db.prepare(`
+      INSERT INTO fb_action_items (ad_account, title, details, requested_by, requested_date, due_date, priority, assignee, status, created_by)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(a.ad_account ?? null, a.title, a.details ?? null, a.requested_by ?? null, a.requested_date ?? null,
+      a.due_date ?? null, a.priority || 'normal', a.assignee ?? null, status, user?.name || null);
+    res.status(201).json(actionRow(r.lastInsertRowid));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to create action item' });
+  }
+});
+
+// Edit fields and/or move between To do / In progress. Moving back from Done reopens it (its change-log entry stays).
+router.patch('/action-items/:id', (req, res) => {
+  try {
+    const item = db.prepare('SELECT * FROM fb_action_items WHERE id = ?').get(req.params.id);
+    if (!item) return res.status(404).json({ error: 'Action item not found' });
+    const next = { ...item, ...cleanAction(req.body) };
+    if (!next.title) return res.status(400).json({ error: 'Describe what needs doing' });
+    let status = item.status;
+    if (req.body.status !== undefined) {
+      if (!ACTION_STATUSES.includes(req.body.status)) return res.status(400).json({ error: 'Invalid status' });
+      if (req.body.status === 'done' && item.status !== 'done') return res.status(400).json({ error: 'Use complete to mark an item done' });
+      status = req.body.status;
+    }
+    const reopened = item.status === 'done' && status !== 'done';
+    db.prepare(`
+      UPDATE fb_action_items SET ad_account = ?, title = ?, details = ?, requested_by = ?, requested_date = ?, due_date = ?,
+        priority = ?, assignee = ?, status = ?, updated_at = CURRENT_TIMESTAMP,
+        completed_at = CASE WHEN ? THEN NULL ELSE completed_at END,
+        completed_by = CASE WHEN ? THEN NULL ELSE completed_by END
+      WHERE id = ?
+    `).run(...ACTION_FIELDS.map(k => next[k] ?? null), status, reopened ? 1 : 0, reopened ? 1 : 0, item.id);
+    res.json(actionRow(item.id));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to update action item' });
+  }
+});
+
+// Mark done. With `change` it also logs the change (or updates the entry logged the last time it was completed).
+router.post('/action-items/:id/complete', (req, res) => {
+  try {
+    const item = db.prepare('SELECT * FROM fb_action_items WHERE id = ?').get(req.params.id);
+    if (!item) return res.status(404).json({ error: 'Action item not found' });
+    const user = getRequestUser(req);
+    const run = db.transaction(() => {
+      let changeId = item.change_log_id && db.prepare('SELECT id FROM fb_change_log WHERE id = ?').get(item.change_log_id) ? item.change_log_id : null;
+      if (req.body.change) {
+        const c = { ad_account: item.ad_account, ...cleanChange(req.body.change) };
+        if (!c.date || !c.change_level) { const e = new Error('date and change_level are required'); e.status = 400; throw e; }
+        if (!c.what_changed) { const e = new Error('Describe what changed'); e.status = 400; throw e; }
+        if (changeId) {
+          db.prepare(`UPDATE fb_change_log SET date = ?, change_level = ?, media_buyer = ?, ad_account = ?, campaign_name = ?,
+            ad_set_name = ?, ad_name = ?, changes_made_to = ?, what_changed = ?, why_changed = ? WHERE id = ?`)
+            .run(...CHANGE_FIELDS.map(k => c[k] ?? null), changeId);
+        } else {
+          changeId = db.prepare(`
+            INSERT INTO fb_change_log (date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed, logged_by)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `).run(...CHANGE_FIELDS.map(k => c[k] ?? null), user?.name || null).lastInsertRowid;
+        }
+      }
+      db.prepare(`UPDATE fb_action_items SET status = 'done', change_log_id = ?, completed_at = CURRENT_TIMESTAMP,
+        completed_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(changeId, user?.name || null, item.id);
+      return changeId;
+    });
+    const changeId = run();
+    res.json({ item: actionRow(item.id), change: changeId ? changeRow(changeId) : null });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: 'Failed to complete action item' });
+  }
+});
+
+// Deleting an item never deletes the change it produced.
+router.delete('/action-items/:id', (req, res) => {
+  try {
+    const r = db.prepare('DELETE FROM fb_action_items WHERE id = ?').run(req.params.id);
+    if (!r.changes) return res.status(404).json({ error: 'Action item not found' });
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to delete action item' });
   }
 });
 
