@@ -28,7 +28,7 @@ const selectStyles = {
   indicatorSeparator: () => ({ display: 'none' }),
 }
 
-const inputClass = 'w-full rounded-lg px-4 py-3 text-sm focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#575ECF] transition-colors'
+const inputClass = 'w-full rounded-lg px-4 py-3 text-[15px] focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#575ECF] transition-colors'
 
 export default function FbSessionStart() {
   const navigate = useNavigate()
@@ -97,22 +97,10 @@ export default function FbSessionStart() {
       <FbNav />
       <div className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          {/* Logo badge */}
-          <div className="flex justify-center mb-8">
-            <div className="flex items-center gap-3 bg-[#242424] border border-white/[0.08] rounded-2xl px-6 py-3">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#1877f2' }}>
-                <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                </svg>
-              </div>
-              <span className="text-[#c5c1b9] font-semibold text-sm">Facebook & Meta Ads</span>
-            </div>
-          </div>
-
           {/* Card */}
           <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-8">
-            <h1 className="text-2xl font-bold text-[#c5c1b9] mb-1">Start Your Daily Session</h1>
-            <p className="text-[#8a8680] text-sm mb-8">Complete your daily Facebook & Meta Ads review checklist.</p>
+            <h1 className="text-[28px] font-bold text-[#d6d2ca] tracking-tight mb-1">Start daily checklist</h1>
+            <p className="text-[#8a8680] text-[15px] mb-8">Pick who, when and which account.</p>
 
             {loading ? (
               <div className="flex justify-center py-8">
@@ -124,7 +112,7 @@ export default function FbSessionStart() {
             ) : (
               <div className="space-y-5">
                 <div>
-                  <label className="block text-xs font-medium text-[#8a8680] uppercase tracking-wider mb-2">Media Buyer</label>
+                  <label className="block text-[13px] font-medium text-[#8a8680] mb-2">Media Buyer</label>
                   <Select
                     styles={selectStyles}
                     options={buyerOptions}
@@ -136,7 +124,7 @@ export default function FbSessionStart() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#8a8680] uppercase tracking-wider mb-2">Date</label>
+                  <label className="block text-[13px] font-medium text-[#8a8680] mb-2">Date</label>
                   <input
                     type="date"
                     className={inputClass}
@@ -145,7 +133,7 @@ export default function FbSessionStart() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#8a8680] uppercase tracking-wider mb-2">Ad Account</label>
+                  <label className="block text-[13px] font-medium text-[#8a8680] mb-2">Ad Account</label>
                   <AccountSelect
                     value={account?.value || null}
                     onChange={name => setAccount(name ? { value: name, label: name } : null)}
@@ -155,12 +143,12 @@ export default function FbSessionStart() {
                     onFolderCreated={f => setFolders(prev => [...prev, f])}
                     placeholder="Select or add an ad account…"
                   />
-                  <p className="text-[11px] text-[#5f5c57] mt-1.5">Not listed? Type its name to add it.</p>
+                  <p className="text-[12.5px] text-[#5f5c57] mt-1.5">Not listed? Type its name to add it.</p>
                 </div>
                 <button
                   onClick={handleStart}
                   disabled={!canStart}
-                  className="w-full py-3 rounded-lg text-sm font-semibold text-white transition-all mt-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full py-3 rounded-lg text-[15px] font-semibold text-white transition-all mt-2 disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{ backgroundColor: canStart ? '#575ECF' : '#575ECF' }}
                   onMouseEnter={e => { if (canStart) e.currentTarget.style.backgroundColor = '#6B72D8' }}
                   onMouseLeave={e => { e.currentTarget.style.backgroundColor = '#575ECF' }}
@@ -172,7 +160,7 @@ export default function FbSessionStart() {
           </div>
 
           <div className="mt-4 text-center">
-            <Link to="/facebook" className="text-xs text-[#8a8680] hover:text-[#c5c1b9] transition-colors">← Back to Facebook & Meta Ads</Link>
+            <Link to="/facebook" className="text-[13px] text-[#8a8680] hover:text-[#c5c1b9] transition-colors">← Back to Facebook & Meta Ads</Link>
           </div>
         </div>
       </div>

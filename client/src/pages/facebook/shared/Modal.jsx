@@ -17,7 +17,7 @@ export default function Modal({ title, subtitle, onClose, children, footer, widt
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, padding: '16px 20px 12px' }}>
           <div>
             <h3 style={{ margin: 0, color: C.text, fontSize: 16, fontWeight: 700 }}>{title}</h3>
-            {subtitle && <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 12.5 }}>{subtitle}</p>}
+            {subtitle && <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 14 }}>{subtitle}</p>}
           </div>
           <button onClick={onClose} aria-label="Close" style={btn.icon}>
             <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>

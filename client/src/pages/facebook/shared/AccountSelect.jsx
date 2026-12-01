@@ -21,7 +21,7 @@ export default function AccountSelect({ value, onChange, accounts, folders, onAc
     return (
       <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.label}</span>
-        {context === 'value' && folderName && <span style={{ color: C.muted, fontSize: 11.5, flexShrink: 0 }}>{folderName}</span>}
+        {context === 'value' && folderName && <span style={{ color: C.muted, fontSize: 13, flexShrink: 0 }}>{folderName}</span>}
       </span>
     )
   }

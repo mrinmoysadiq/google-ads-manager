@@ -133,20 +133,20 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
   return (
     <>
       <div onClick={requestClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 1000 }} />
-      <aside style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(520px, 100vw)', background: C.card, borderLeft: `1px solid ${C.borderStrong}`, zIndex: 1001, display: 'flex', flexDirection: 'column', boxShadow: '-16px 0 48px rgba(0,0,0,0.45)' }}>
-        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: `1px solid ${C.border}` }}>
+      <aside style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(560px, 100vw)', background: C.card, borderLeft: `1px solid ${C.borderStrong}`, zIndex: 1001, display: 'flex', flexDirection: 'column', boxShadow: '-16px 0 48px rgba(0,0,0,0.45)' }}>
+        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: `1px solid ${C.border}` }}>
           <div>
-            <h2 style={{ margin: 0, color: C.text, fontSize: 17, fontWeight: 700 }}>{title}</h2>
-            {isEdit && entry.logged_by && <p style={{ margin: '2px 0 0', color: C.muted, fontSize: 12 }}>Logged by {entry.logged_by}</p>}
+            <h2 style={{ margin: 0, color: C.text, fontSize: 19, fontWeight: 650 }}>{title}</h2>
+            {isEdit && entry.logged_by && <p style={{ margin: '2px 0 0', color: C.muted, fontSize: 13.5 }}>Logged by {entry.logged_by}</p>}
           </div>
           <button onClick={requestClose} aria-label="Close" style={btn.icon}>
             <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </header>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 24 }}>
           {/* Where */}
-          <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div>
               <label style={labelStyle}>Ad account</label>
               <AccountSelect
@@ -185,7 +185,7 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
                 const on = form.change_level === l.value
                 return (
                   <button key={l.value} role="radio" aria-checked={on} onClick={() => set('change_level', l.value)}
-                    style={{ border: 'none', borderRadius: 6, padding: '7px 4px', fontSize: 12.5, fontWeight: 600, cursor: 'pointer', background: on ? `${l.color}26` : 'transparent', color: on ? l.color : C.muted, transition: 'background .12s' }}>
+                    style={{ border: 'none', borderRadius: 6, padding: '9px 4px', fontSize: 14, fontWeight: 600, cursor: 'pointer', background: on ? `${l.color}26` : 'transparent', color: on ? l.color : C.muted, transition: 'background .12s' }}>
                     {l.short}
                   </button>
                 )
@@ -195,10 +195,10 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
                 {visibleNameFields.map((f, i) => (
                   <div key={f.key} style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: i * 14 }}>
-                    {i > 0 && <span style={{ color: C.faint, fontSize: 13 }}>↳</span>}
-                    <span style={{ width: 64, flexShrink: 0, color: C.muted, fontSize: 12 }}>{f.label}</span>
+                    {i > 0 && <span style={{ color: C.faint, fontSize: 14.5 }}>↳</span>}
+                    <span style={{ width: 64, flexShrink: 0, color: C.muted, fontSize: 13.5 }}>{f.label}</span>
                     <input list={`fb-sugg-${f.list}`} value={form[f.key]} onChange={e => set(f.key, e.target.value)}
-                      placeholder={f.placeholder} style={{ ...inputStyle(), padding: '7px 10px' }} />
+                      placeholder={f.placeholder} style={inputStyle()} />
                     <datalist id={`fb-sugg-${f.list}`}>
                       {suggestions[f.list].map(v => <option key={v} value={v} />)}
                     </datalist>
@@ -216,8 +216,8 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
                 const on = form.changes_made_to === t.value
                 return (
                   <button key={t.value} onClick={() => set('changes_made_to', on ? null : t.value)} aria-pressed={on}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '5px 11px', fontSize: 12.5, cursor: 'pointer', border: `1px solid ${on ? C.accent : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.accentText : C.muted, fontWeight: on ? 600 : 500 }}>
-                    <span style={{ opacity: 0.7, fontSize: 11 }}>{t.icon}</span>{t.value}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '7px 13px', fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? C.accent : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.accentText : C.muted, fontWeight: on ? 600 : 500 }}>
+                    {t.value}
                   </button>
                 )
               })}
@@ -233,14 +233,14 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
           </section>
 
           <section>
-            <label style={labelStyle}>Why? <span style={{ fontWeight: 400 }}>— the reason or hypothesis</span></label>
+            <label style={labelStyle}>Why?</label>
             <textarea rows={3} value={form.why_changed} onChange={e => set('why_changed', e.target.value)}
               placeholder="e.g. CPL 30% under target for 7 days — scaling" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
           </section>
         </div>
 
-        <footer style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 20px', borderTop: `1px solid ${C.border}`, background: 'rgba(0,0,0,0.15)' }}>
-          <span style={{ color: C.faint, fontSize: 11.5, marginRight: 'auto', whiteSpace: 'nowrap' }} title={isEdit ? 'Ctrl/⌘ + Enter saves' : 'Ctrl/⌘ + Enter saves · add Shift to save & log another'}>⌘↵ to save</span>
+        <footer style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 24px', borderTop: `1px solid ${C.border}`, background: 'rgba(0,0,0,0.15)' }}>
+          <span style={{ color: C.faint, fontSize: 13, marginRight: 'auto', whiteSpace: 'nowrap' }} title={isEdit ? 'Ctrl/⌘ + Enter saves' : 'Ctrl/⌘ + Enter saves · add Shift to save & log another'}>⌘↵ to save</span>
           <button onClick={requestClose} style={btn.ghost}>Cancel</button>
           {!isEdit && <button onClick={() => save(true)} disabled={saving} style={btn.ghost}>Save & another</button>}
           <button onClick={() => save(false)} disabled={saving} style={{ ...btn.primary, opacity: saving ? 0.6 : 1 }}>
@@ -252,4 +252,4 @@ export default function ChangeDrawer({ mode, entry, seed, directory, buyers, def
   )
 }
 
-const errStyle = { color: '#f87171', fontSize: 12, margin: '5px 0 0' }
+const errStyle = { color: '#f87171', fontSize: 13.5, margin: '5px 0 0' }

@@ -8,7 +8,7 @@ import FolderModal from './shared/FolderModal'
 import QuickAccountModal from './shared/QuickAccountModal'
 import { useFbDirectory } from './shared/useFbDirectory'
 import { fbApi, apiError } from './shared/fbApi'
-import { C, CHANGE_TYPES, LEVELS, btn, folderColor, selectStyles } from './shared/fbUi'
+import { C, CHANGE_TYPES, LEVELS, btn, levelMeta, selectStyles } from './shared/fbUi'
 import ClientSidebar from './changelog/ClientSidebar'
 import ChangeCard from './changelog/ChangeCard'
 import ChangeDrawer from './changelog/ChangeDrawer'
@@ -19,8 +19,8 @@ const PAGE = 40
 
 const monthStart = () => todayLocal().slice(0, 8) + '01'
 const DATE_PRESETS = [
-  { key: '7d', label: '7 days', range: () => [daysAgoLocal(6), todayLocal()] },
-  { key: '30d', label: '30 days', range: () => [daysAgoLocal(29), todayLocal()] },
+  { key: '7d', label: 'Last 7 days', range: () => [daysAgoLocal(6), todayLocal()] },
+  { key: '30d', label: 'Last 30 days', range: () => [daysAgoLocal(29), todayLocal()] },
   { key: 'month', label: 'This month', range: () => [monthStart(), todayLocal()] },
   { key: 'all', label: 'All time', range: () => ['', ''] },
 ]
@@ -55,15 +55,46 @@ function relDays(date) {
   return `${days} days ago`
 }
 
-function Chip({ active, color = C.accent, onClick, children, count }) {
+// Button that opens a small panel underneath; closes on outside click / Esc.
+function Popover({ label, active, align = 'left', width = 300, children }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const onDown = e => { if (ref.current && !ref.current.contains(e.target) && !e.target.closest?.('[class*="menu"]')) setOpen(false) }
+    const onKey = e => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [open])
   return (
-    <button onClick={onClick} aria-pressed={active}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '5px 11px', fontSize: 12.5, fontWeight: active ? 650 : 500, cursor: 'pointer', whiteSpace: 'nowrap', border: `1px solid ${active ? color + '80' : C.border}`, background: active ? color + '22' : 'transparent', color: active ? C.text : C.muted }}>
-      {children}
-      {count !== undefined && <span style={{ fontSize: 11, color: active ? C.text : C.faint, fontVariantNumeric: 'tabular-nums' }}>{count}</span>}
-    </button>
+    <div ref={ref} style={{ position: 'relative' }}>
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open}
+        style={{ ...btn.ghost, height: 42, boxSizing: 'border-box', background: active ? C.accentSoft : btn.ghost.background, borderColor: active ? 'rgba(87,94,207,0.5)' : C.borderStrong }}>
+        {label}
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4} style={{ opacity: 0.6 }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>
+      </button>
+      {open && (
+        <div style={{ ...(window.innerWidth < 640
+            ? { position: 'fixed', left: 16, right: 16, top: (ref.current?.getBoundingClientRect().bottom || 0) + 6 }
+            : { position: 'absolute', top: 'calc(100% + 6px)', [align]: 0, width }), background: '#262626', border: `1px solid ${C.borderStrong}`, borderRadius: 12, boxShadow: '0 18px 48px rgba(0,0,0,0.5)', padding: 16, zIndex: 50 }}>
+          {typeof children === 'function' ? children(() => setOpen(false)) : children}
+        </div>
+      )}
+    </div>
   )
 }
+
+function ActiveChip({ onRemove, children }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 6px 5px 12px', borderRadius: 999, background: 'rgba(255,255,255,0.06)', color: C.text, fontSize: 13.5 }}>
+      {children}
+      <button onClick={onRemove} aria-label="Remove filter" style={{ ...btn.icon, width: 22, height: 22, borderRadius: 999, fontSize: 16 }}>×</button>
+    </span>
+  )
+}
+
+const sectionLabel = { fontSize: 13, fontWeight: 500, color: C.muted, margin: '0 0 8px' }
 
 export default function FbChangeLog() {
   const [params, setParams] = useSearchParams()
@@ -183,6 +214,10 @@ export default function FbChangeLog() {
   }
   const activeFilterCount = ['search', 'change_level', 'changes_made_to', 'media_buyer'].filter(k => filters[k]).length + (filters.date_from || filters.date_to ? 1 : 0)
   const clearFilters = () => { setFilters(emptyFilters); setSearchInput('') }
+  const moreFilterCount = ['change_level', 'changes_made_to', 'media_buyer'].filter(k => filters[k]).length
+  const dateLabel = filters.preset === 'custom'
+    ? (filters.date_from || filters.date_to ? `${filters.date_from ? fmtDate(filters.date_from) : '…'} – ${filters.date_to ? fmtDate(filters.date_to) : 'today'}` : 'Custom range')
+    : (DATE_PRESETS.find(p => p.key === filters.preset)?.label || 'All time')
 
   function onSaved(saved, { isEdit }) {
     if (isEdit) setEntries(prev => prev.map(e => e.id === saved.id ? saved : e))
@@ -247,7 +282,6 @@ export default function FbChangeLog() {
   const typeOptions = CHANGE_TYPES.map(t => ({ value: t.value, label: t.value, count: stats?.byType?.[t.value] || 0 }))
   const buyerOptions = buyers.map(b => ({ value: b.name, label: b.name, count: stats?.byBuyer?.[b.name] || 0 }))
   const countLabel = o => <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><span>{o.label}</span>{o.count > 0 && <span style={{ color: C.faint }}>{o.count}</span>}</span>
-  const levelTotal = stats ? Object.values(stats.byLevel || {}).reduce((a, b) => a + b, 0) : undefined
 
   const sidebar = (
     <ClientSidebar
@@ -268,7 +302,7 @@ export default function FbChangeLog() {
       <div style={{ maxWidth: 1400, margin: '0 auto', display: 'flex', alignItems: 'stretch' }}>
         {/* Sidebar */}
         {!narrow && (
-          <aside style={{ width: 268, flexShrink: 0, borderRight: `1px solid ${C.border}`, position: 'sticky', top: NAV_OFFSET, height: `calc(100vh - ${NAV_OFFSET}px)`, alignSelf: 'flex-start' }}>
+          <aside style={{ width: 280, flexShrink: 0, borderRight: `1px solid ${C.border}`, position: 'sticky', top: NAV_OFFSET, height: `calc(100vh - ${NAV_OFFSET}px)`, alignSelf: 'flex-start' }}>
             {sidebar}
           </aside>
         )}
@@ -280,101 +314,106 @@ export default function FbChangeLog() {
         )}
 
         {/* Main */}
-        <main style={{ flex: 1, minWidth: 0, padding: narrow ? '18px 16px 60px' : '24px 32px 60px' }}>
+        <main style={{ flex: 1, minWidth: 0, maxWidth: 920, padding: narrow ? '20px 16px 64px' : '36px 48px 64px' }}>
           {/* Header */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 18 }}>
+          {narrow && (
+            <button onClick={() => setSidebarOpen(true)} style={{ ...btn.ghost, padding: '7px 12px', marginBottom: 16 }}>☰ Clients</button>
+          )}
+          {heading.folder && (
+            <button onClick={() => select({ type: 'folder', id: heading.folder.id })} style={{ border: 'none', background: 'none', padding: 0, marginBottom: 6, color: C.muted, cursor: 'pointer', fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              ← {heading.folder.name}
+            </button>
+          )}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 28 }}>
             <div style={{ minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: C.muted, marginBottom: 4, flexWrap: 'wrap' }}>
-                {narrow && (
-                  <button onClick={() => setSidebarOpen(true)} style={{ ...btn.ghost, padding: '4px 10px', fontSize: 12, marginRight: 6 }}>☰ Clients</button>
-                )}
-                <button onClick={() => select({ type: 'all' })} style={{ border: 'none', background: 'none', padding: 0, color: C.muted, cursor: 'pointer', fontSize: 12.5 }}>Change log</button>
-                {heading.folder && <>
-                  <span style={{ color: C.faint }}>/</span>
-                  <button onClick={() => select({ type: 'folder', id: heading.folder.id })} style={{ border: 'none', background: 'none', padding: 0, color: C.muted, cursor: 'pointer', fontSize: 12.5, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                    <span style={{ width: 7, height: 7, borderRadius: 2, background: folderColor(heading.folder) }} />{heading.folder.name}
-                  </button>
-                </>}
-              </div>
-              <h1 style={{ margin: 0, color: C.text, fontSize: 22, fontWeight: 750, letterSpacing: '-0.01em', display: 'flex', alignItems: 'center', gap: 10 }}>
-                {heading.folderSelf && <span style={{ width: 12, height: 12, borderRadius: 4, background: folderColor(heading.folderSelf) }} />}
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{heading.title}</span>
-                {heading.folderSelf && (
-                  <button onClick={() => setFolderModal(heading.folderSelf)} style={{ ...btn.ghost, padding: '3px 9px', fontSize: 11.5 }}>Edit folder</button>
-                )}
-              </h1>
-              <p style={{ margin: '4px 0 0', color: C.muted, fontSize: 13 }}>
+              <h1 style={{ margin: 0, color: C.text, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>{heading.title}</h1>
+              <p style={{ margin: '6px 0 0', color: C.muted, fontSize: 15 }}>
                 {loading ? 'Loading…' : <>
-                  <strong style={{ color: C.text, fontWeight: 600 }}>{total}</strong> change{total === 1 ? '' : 's'}{activeFilterCount ? ' match your filters' : ''}
+                  {total} change{total === 1 ? '' : 's'}{activeFilterCount ? ' match your filters' : ''}
                   {lastChange && !activeFilterCount && <> · last one {relDays(lastChange)}</>}
-                  {heading.sub && <> · {heading.sub}</>}
+                </>}
+                {heading.folderSelf && <>
+                  <span style={{ color: C.faint }}> · </span>
+                  <button onClick={() => setAccountModal({ folderId: heading.folderSelf.id })} style={linkBtn}>Add account</button>
+                  <span style={{ color: C.faint }}> · </span>
+                  <button onClick={() => setFolderModal(heading.folderSelf)} style={linkBtn}>Edit folder</button>
                 </>}
               </p>
             </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {heading.folderSelf && (
-                <button onClick={() => setAccountModal({ folderId: heading.folderSelf.id })} style={btn.ghost}>+ Add account</button>
-              )}
+            <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={exportCsv} disabled={exporting} style={{ ...btn.ghost, opacity: exporting ? 0.6 : 1 }} title="Download what you see as CSV">
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" /></svg>
                 {exporting ? 'Exporting…' : 'Export'}
               </button>
               <button onClick={openNew} style={btn.primary} title="Shortcut: N">
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}><path strokeLinecap="round" d="M12 5v14M5 12h14" /></svg>
+                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}><path strokeLinecap="round" d="M12 5v14M5 12h14" /></svg>
                 Log change
               </button>
             </div>
           </div>
 
-          {/* Filters */}
-          <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: 12, marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-              <div style={{ position: 'relative', flex: '1 1 240px' }}>
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke={C.muted} strokeWidth={2} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }}><path strokeLinecap="round" d="M21 21l-5-5m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-                <input id="fb-cl-search" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Search changes, campaigns, ads, reasons…  ( / )"
-                  style={{ width: '100%', boxSizing: 'border-box', background: C.raised, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '8px 30px 8px 32px', color: C.text, fontSize: 13, outline: 'none' }} />
-                {searchInput && <button onClick={() => setSearchInput('')} aria-label="Clear search" style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', ...btn.icon, width: 22, height: 22 }}>×</button>}
-              </div>
-              <div role="group" aria-label="Date range" style={{ display: 'flex', flexWrap: 'wrap', maxWidth: '100%', background: C.raised, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: 2 }}>
-                {DATE_PRESETS.map(p => {
-                  const on = filters.preset === p.key
+          {/* Toolbar: search · date · filters */}
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={{ position: 'relative', flex: '1 1 260px' }}>
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke={C.muted} strokeWidth={2} style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)' }}><path strokeLinecap="round" d="M21 21l-5-5m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              <input id="fb-cl-search" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Search changes"
+                style={{ width: '100%', height: 42, boxSizing: 'border-box', background: C.card, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '0 34px 0 38px', color: C.text, fontSize: 14.5, outline: 'none' }} />
+              {searchInput && <button onClick={() => setSearchInput('')} aria-label="Clear search" style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', ...btn.icon, fontSize: 18 }}>×</button>}
+            </div>
+
+            <Popover label={dateLabel} active={filters.preset !== 'all'} width={280}>
+              {close => <>
+                {DATE_PRESETS.map(p => (
+                  <button key={p.key} onClick={() => { setPreset(p); close() }} style={menuItem(filters.preset === p.key)}>
+                    {p.label}{filters.preset === p.key && <span>✓</span>}
+                  </button>
+                ))}
+                <p style={{ ...sectionLabel, margin: '14px 0 8px' }}>Custom range</p>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input type="date" value={filters.date_from} aria-label="From date" onChange={e => setFilters(f => ({ ...f, preset: 'custom', date_from: e.target.value }))} style={dateInput} />
+                  <input type="date" value={filters.date_to} aria-label="To date" onChange={e => setFilters(f => ({ ...f, preset: 'custom', date_to: e.target.value }))} style={dateInput} />
+                </div>
+              </>}
+            </Popover>
+
+            <Popover label={<>Filters{moreFilterCount ? <span style={{ background: C.accent, color: '#fff', borderRadius: 999, fontSize: 12, fontWeight: 700, minWidth: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 6px', boxSizing: 'border-box' }}>{moreFilterCount}</span> : null}</>}
+              active={moreFilterCount > 0} align="right" width={320}>
+              <p style={sectionLabel}>Level</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}>
+                {[{ value: '', short: 'All' }, ...LEVELS].map(l => {
+                  const on = filters.change_level === l.value
                   return (
-                    <button key={p.key} onClick={() => setPreset(p)}
-                      style={{ border: 'none', borderRadius: 6, padding: '6px 10px', fontSize: 12.5, fontWeight: on ? 650 : 500, cursor: 'pointer', background: on ? 'rgba(255,255,255,0.1)' : 'transparent', color: on ? C.text : C.muted, whiteSpace: 'nowrap' }}>
-                      {p.label}
+                    <button key={l.value || 'all'} onClick={() => setFilters(f => ({ ...f, change_level: l.value }))}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 8, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? 'rgba(87,94,207,0.6)' : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.text : '#b3aea6' }}>
+                      {l.color && <span style={{ width: 8, height: 8, borderRadius: '50%', background: l.color }} />}{l.short}
                     </button>
                   )
                 })}
-                <label style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '0 6px', borderRadius: 6, background: filters.preset === 'custom' ? 'rgba(255,255,255,0.1)' : 'transparent' }}>
-                  <input type="date" value={filters.date_from} aria-label="From date" onChange={e => setFilters(f => ({ ...f, preset: 'custom', date_from: e.target.value }))} style={dateInput} />
-                  <span style={{ color: C.faint, fontSize: 12 }}>–</span>
-                  <input type="date" value={filters.date_to} aria-label="To date" onChange={e => setFilters(f => ({ ...f, preset: 'custom', date_to: e.target.value }))} style={dateInput} />
-                </label>
               </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              <Chip active={!filters.change_level} color={C.text} onClick={() => setFilters(f => ({ ...f, change_level: '' }))} count={levelTotal}>All levels</Chip>
-              {LEVELS.map(l => (
-                <Chip key={l.value} active={filters.change_level === l.value} color={l.color} onClick={() => setFilter('change_level', l.value)} count={stats?.byLevel?.[l.value] || 0}>
-                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: l.color }} />{l.short}
-                </Chip>
-              ))}
-              <span style={{ width: 1, height: 20, background: C.border, margin: '0 2px' }} />
-              <div style={{ width: 200 }}>
+              <p style={sectionLabel}>What was changed</p>
+              <div style={{ marginBottom: 18 }}>
                 <Select options={typeOptions} value={filters.changes_made_to ? typeOptions.find(o => o.value === filters.changes_made_to) : null}
                   onChange={v => setFilters(f => ({ ...f, changes_made_to: v?.value || '' }))} formatOptionLabel={countLabel}
-                  placeholder="Any change type" isClearable styles={selectStyles({ compact: true })} menuPortalTarget={document.body} />
+                  placeholder="Anything" isClearable styles={selectStyles()} menuPortalTarget={document.body} />
               </div>
-              <div style={{ width: 190 }}>
-                <Select options={buyerOptions} value={filters.media_buyer ? { value: filters.media_buyer, label: filters.media_buyer } : null}
-                  onChange={v => setFilters(f => ({ ...f, media_buyer: v?.value || '' }))} formatOptionLabel={countLabel}
-                  placeholder="Anyone" isClearable styles={selectStyles({ compact: true })} menuPortalTarget={document.body} />
-              </div>
-              {activeFilterCount > 0 && (
-                <button onClick={clearFilters} style={{ border: 'none', background: 'none', color: C.accentText, fontSize: 12.5, cursor: 'pointer', marginLeft: 'auto' }}>Clear filters ({activeFilterCount})</button>
-              )}
-            </div>
+              <p style={sectionLabel}>Media buyer</p>
+              <Select options={buyerOptions} value={filters.media_buyer ? { value: filters.media_buyer, label: filters.media_buyer } : null}
+                onChange={v => setFilters(f => ({ ...f, media_buyer: v?.value || '' }))} formatOptionLabel={countLabel}
+                placeholder="Anyone" isClearable styles={selectStyles()} menuPortalTarget={document.body} />
+            </Popover>
           </div>
+
+          {/* Active filters */}
+          {(moreFilterCount > 0 || filters.preset === 'custom') && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 12 }}>
+              {filters.preset === 'custom' && <ActiveChip onRemove={() => setPreset(DATE_PRESETS[3])}>{dateLabel}</ActiveChip>}
+              {filters.change_level && <ActiveChip onRemove={() => setFilters(f => ({ ...f, change_level: '' }))}>{levelMeta(filters.change_level).short} level</ActiveChip>}
+              {filters.changes_made_to && <ActiveChip onRemove={() => setFilters(f => ({ ...f, changes_made_to: '' }))}>{filters.changes_made_to}</ActiveChip>}
+              {filters.media_buyer && <ActiveChip onRemove={() => setFilters(f => ({ ...f, media_buyer: '' }))}>{filters.media_buyer}</ActiveChip>}
+              <button onClick={clearFilters} style={{ ...linkBtn, marginLeft: 4 }}>Clear all</button>
+            </div>
+          )}
+
+          <div style={{ height: 28 }} />
 
           {/* Timeline */}
           {loading ? (
@@ -382,12 +421,11 @@ export default function FbChangeLog() {
               {[0, 1, 2].map(i => <div key={i} style={{ height: 110, borderRadius: 12, background: C.card, border: `1px solid ${C.border}`, opacity: 1 - i * 0.25 }} />)}
             </div>
           ) : entries.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '64px 20px', background: C.card, border: `1px dashed ${C.borderStrong}`, borderRadius: 14 }}>
-              <div style={{ fontSize: 30, marginBottom: 8, opacity: 0.6 }}>🗒️</div>
-              <p style={{ color: C.text, fontWeight: 600, fontSize: 15, margin: '0 0 4px' }}>
+            <div style={{ textAlign: 'center', padding: '72px 24px', border: `1px dashed ${C.borderStrong}`, borderRadius: 14 }}>
+                            <p style={{ color: C.text, fontWeight: 600, fontSize: 17, margin: '0 0 6px' }}>
                 {activeFilterCount ? 'No changes match these filters' : selection.type === 'all' ? 'No changes logged yet' : `Nothing logged for ${heading.title} yet`}
               </p>
-              <p style={{ color: C.muted, fontSize: 13, margin: '0 0 16px' }}>
+              <p style={{ color: C.muted, fontSize: 15, margin: '0 0 20px' }}>
                 {activeFilterCount ? 'Try a wider date range or clear the filters.' : 'Every budget, audience or creative tweak you log shows up here.'}
               </p>
               {activeFilterCount
@@ -395,16 +433,15 @@ export default function FbChangeLog() {
                 : <button onClick={openNew} style={btn.primary}>+ Log a change</button>}
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
               {days.map(day => (
                 <section key={day.date}>
-                  <h2 style={{ position: 'sticky', top: NAV_OFFSET, zIndex: 5, margin: '0 0 8px', padding: '6px 0', background: C.page, display: 'flex', alignItems: 'baseline', gap: 8, fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: C.muted }}>
+                  <h2 style={{ position: 'sticky', top: NAV_OFFSET, zIndex: 5, margin: '0 0 10px', padding: '8px 0', background: C.page, fontSize: 15, fontWeight: 600, color: C.text }}>
                     {dayLabel(day.date)}
-                    <span style={{ fontWeight: 500, color: C.faint, textTransform: 'none', letterSpacing: 0 }}>{day.items.length} change{day.items.length === 1 ? '' : 's'}</span>
                   </h2>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {day.items.map(e => (
-                      <ChangeCard key={e.id} entry={e} showAccount={selection.type !== 'account'} showFolder={selection.type === 'all'}
+                      <ChangeCard key={e.id} entry={e} showAccount={selection.type !== 'account'}
                         onEdit={en => setDrawer({ mode: 'edit', entry: en })}
                         onDuplicate={en => setDrawer({ mode: 'duplicate', seed: { ...en, id: undefined, date: todayLocal(), what_changed: '', why_changed: en.why_changed || '', media_buyer: myBuyer || en.media_buyer } })}
                         onDelete={setDeleteTarget}
@@ -415,7 +452,7 @@ export default function FbChangeLog() {
                 </section>
               ))}
               {entries.length < total && (
-                <button onClick={() => load(page + 1)} disabled={loadingMore} style={{ ...btn.ghost, alignSelf: 'center', padding: '9px 20px' }}>
+                <button onClick={() => load(page + 1)} disabled={loadingMore} style={{ ...btn.ghost, alignSelf: 'center', padding: '10px 22px' }}>
                   {loadingMore ? 'Loading…' : `Show more (${total - entries.length} older)`}
                 </button>
               )}
@@ -444,8 +481,8 @@ export default function FbChangeLog() {
             <button onClick={() => setDeleteTarget(null)} style={btn.ghost}>Cancel</button>
             <button onClick={confirmDelete} style={{ ...btn.danger, background: C.danger, color: '#fff' }}>Delete permanently</button>
           </>}>
-          <p style={{ color: C.muted, fontSize: 13, margin: 0, lineHeight: 1.5 }}>“{(deleteTarget.what_changed || '').slice(0, 140)}{(deleteTarget.what_changed || '').length > 140 ? '…' : ''}”</p>
-          <p style={{ color: C.muted, fontSize: 12.5, margin: '10px 0 0' }}>This can’t be undone.</p>
+          <p style={{ color: C.muted, fontSize: 14.5, margin: 0, lineHeight: 1.55 }}>“{(deleteTarget.what_changed || '').slice(0, 140)}{(deleteTarget.what_changed || '').length > 140 ? '…' : ''}”</p>
+          <p style={{ color: C.muted, fontSize: 14, margin: '12px 0 0' }}>This can’t be undone.</p>
         </Modal>
       )}
 
@@ -470,4 +507,6 @@ export default function FbChangeLog() {
   )
 }
 
-const dateInput = { background: 'transparent', border: 'none', color: C.text, fontSize: 12, outline: 'none', colorScheme: 'dark', width: 118 }
+const dateInput = { flex: 1, minWidth: 0, background: C.raised, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '8px 8px', color: C.text, fontSize: 13.5, outline: 'none', colorScheme: 'dark' }
+const linkBtn = { border: 'none', background: 'none', padding: 0, color: C.accentText, cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit' }
+const menuItem = (on) => ({ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', borderRadius: 8, padding: '9px 10px', fontSize: 14.5, cursor: 'pointer', textAlign: 'left', background: on ? 'rgba(255,255,255,0.06)' : 'transparent', color: on ? C.text : '#b3aea6', fontWeight: on ? 600 : 400 })

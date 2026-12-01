@@ -98,8 +98,8 @@ function FieldValue({ value, type, options = [], compact = false }) {
   if (type === 'checkbox') {
     const checked = value === '1' || value === 'true' || value === true;
     return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: checked ? '#22c55e' : '#8a8680', fontSize: 12 }}>
-        <span style={{ fontSize: 14 }}>{checked ? '✓' : '✗'}</span>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: checked ? '#22c55e' : '#8a8680', fontSize: 13.5 }}>
+        <span style={{ fontSize: 15 }}>{checked ? '✓' : '✗'}</span>
         {!compact && (checked ? 'Yes' : 'No')}
       </span>
     );
@@ -111,14 +111,14 @@ function FieldValue({ value, type, options = [], compact = false }) {
     return (
       <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
         {shown.map(t => (
-          <span key={t} style={{ background: 'rgba(87,94,207,0.15)', color: '#a5aaee', borderRadius: 20, padding: '2px 8px', fontSize: 11, fontWeight: 500 }}>{t}</span>
+          <span key={t} style={{ background: 'rgba(87,94,207,0.15)', color: '#a5aaee', borderRadius: 20, padding: '2px 8px', fontSize: 12.5, fontWeight: 500 }}>{t}</span>
         ))}
-        {compact && tags.length > 2 && <span style={{ color: '#8a8680', fontSize: 11 }}>+{tags.length - 2}</span>}
+        {compact && tags.length > 2 && <span style={{ color: '#8a8680', fontSize: 12.5 }}>+{tags.length - 2}</span>}
       </span>
     );
   }
   if (type === 'url') {
-    return <a href={value} target="_blank" rel="noopener noreferrer" style={{ color: '#575ECF', textDecoration: 'none', fontSize: 13 }}>{value.replace(/^https?:\/\//, '')}</a>;
+    return <a href={value} target="_blank" rel="noopener noreferrer" style={{ color: '#575ECF', textDecoration: 'none', fontSize: 14.5 }}>{value.replace(/^https?:\/\//, '')}</a>;
   }
   if (type === 'currency') {
     const { currency, amount } = parseCurrency(value);
@@ -137,7 +137,7 @@ function FieldInput({ field, value, onChange }) {
     return (
       <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
         <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked ? '1' : '0')} style={{ accentColor: '#575ECF', width: 16, height: 16 }} />
-        <span style={{ color: '#c5c1b9', fontSize: 14 }}>{checked ? 'Yes' : 'No'}</span>
+        <span style={{ color: '#c5c1b9', fontSize: 15 }}>{checked ? 'Yes' : 'No'}</span>
       </label>
     );
   }
@@ -150,11 +150,11 @@ function FieldInput({ field, value, onChange }) {
     return (
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {options.map(tag => (
-          <button key={tag} onClick={() => toggle(tag)} style={{ background: selected.includes(tag) ? 'rgba(87,94,207,0.3)' : 'rgba(255,255,255,0.05)', border: `1px solid ${selected.includes(tag) ? '#575ECF' : 'rgba(255,255,255,0.1)'}`, color: selected.includes(tag) ? '#a5aaee' : '#8a8680', borderRadius: 20, padding: '4px 12px', fontSize: 12, cursor: 'pointer', fontWeight: 500 }}>
+          <button key={tag} onClick={() => toggle(tag)} style={{ background: selected.includes(tag) ? 'rgba(87,94,207,0.3)' : 'rgba(255,255,255,0.05)', border: `1px solid ${selected.includes(tag) ? '#575ECF' : 'rgba(255,255,255,0.1)'}`, color: selected.includes(tag) ? '#a5aaee' : '#8a8680', borderRadius: 20, padding: '4px 12px', fontSize: 13.5, cursor: 'pointer', fontWeight: 500 }}>
             {tag}
           </button>
         ))}
-        {options.length === 0 && <span style={{ color: '#8a8680', fontSize: 13 }}>No tag options defined — add them in field settings.</span>}
+        {options.length === 0 && <span style={{ color: '#8a8680', fontSize: 14.5 }}>No tag options defined — add them in field settings.</span>}
       </div>
     );
   }
@@ -170,7 +170,7 @@ function FieldInput({ field, value, onChange }) {
     return (
       <div style={{ display: 'flex', gap: 8 }}>
         <select value={currency} onChange={e => update(e.target.value, amount)}
-          style={{ background: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '9px 10px', color: '#c5c1b9', fontSize: 13, cursor: 'pointer', flexShrink: 0 }}>
+          style={{ background: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '9px 10px', color: '#c5c1b9', fontSize: 14.5, cursor: 'pointer', flexShrink: 0 }}>
           {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
         </select>
         <input type="number" value={amount} onChange={e => update(currency, e.target.value)}
@@ -198,7 +198,7 @@ function CampaignBreakdownModal({ account, data, onClose }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
           <div>
             <p style={{ color: '#c5c1b9', fontWeight: 700, margin: 0, fontSize: 15 }}>Campaign Performance</p>
-            <p style={{ color: '#8a8680', fontSize: 12, margin: '3px 0 0' }}>{account.name}</p>
+            <p style={{ color: '#8a8680', fontSize: 13.5, margin: '3px 0 0' }}>{account.name}</p>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#8a8680', cursor: 'pointer', fontSize: 20, lineHeight: 1 }}>×</button>
         </div>
@@ -209,27 +209,27 @@ function CampaignBreakdownModal({ account, data, onClose }) {
             return (
               <div key={i} style={{ background: '#242424', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 10, padding: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                  <p style={{ color: '#c5c1b9', fontWeight: 600, fontSize: 14, margin: 0, flex: 1 }}>{c.name}</p>
+                  <p style={{ color: '#c5c1b9', fontWeight: 600, fontSize: 15, margin: 0, flex: 1 }}>{c.name}</p>
                   {c.target_cpl != null && (
-                    <span style={{ fontSize: 11, color: '#8a8680', background: 'rgba(255,255,255,0.05)', borderRadius: 4, padding: '2px 7px' }}>Target CPL: {c.target_cpl}</span>
+                    <span style={{ fontSize: 12.5, color: '#8a8680', background: 'rgba(255,255,255,0.05)', borderRadius: 4, padding: '2px 7px' }}>Target CPL: {c.target_cpl}</span>
                   )}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                   {[['Last 7 Days', c.days7, over7], ['Last 3 Days', c.days3, over3]].map(([label, d, overTarget]) => (
                     <div key={label} style={{ background: '#2a2a2a', borderRadius: 8, padding: 12 }}>
-                      <p style={{ color: '#8a8680', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', margin: '0 0 8px' }}>{label}</p>
-                      {d?.from && <p style={{ color: '#444', fontSize: 10, margin: '0 0 8px' }}>{fmtDate(d.from)} → {fmtDate(d.to)}</p>}
+                      <p style={{ color: '#8a8680', fontSize: 12.5, fontWeight: 600, margin: '0 0 8px' }}>{label}</p>
+                      {d?.from && <p style={{ color: '#444', fontSize: 12, margin: '0 0 8px' }}>{fmtDate(d.from)} → {fmtDate(d.to)}</p>}
                       <div style={{ display: 'flex', gap: 16 }}>
                         <div>
-                          <p style={{ color: '#8a8680', fontSize: 10, margin: '0 0 2px' }}>Leads</p>
+                          <p style={{ color: '#8a8680', fontSize: 12, margin: '0 0 2px' }}>Leads</p>
                           <p style={{ color: '#c5c1b9', fontWeight: 700, fontSize: 16, margin: 0 }}>{d?.leads || '—'}</p>
                         </div>
                         <div>
-                          <p style={{ color: '#8a8680', fontSize: 10, margin: '0 0 2px' }}>CPL</p>
+                          <p style={{ color: '#8a8680', fontSize: 12, margin: '0 0 2px' }}>CPL</p>
                           <p style={{ color: overTarget ? '#ef4444' : (d?.cpl ? '#22c55e' : '#555'), fontWeight: 700, fontSize: 16, margin: 0 }}>
                             {d?.cpl ? `$${parseFloat(d.cpl).toFixed(2)}` : '—'}
                           </p>
-                          {overTarget && <p style={{ color: '#ef4444', fontSize: 10, margin: '2px 0 0' }}>⚠ 2× target</p>}
+                          {overTarget && <p style={{ color: '#ef4444', fontSize: 12, margin: '2px 0 0' }}>⚠ 2× target</p>}
                         </div>
                       </div>
                     </div>
@@ -256,8 +256,8 @@ function CellEditModal({ fieldDef, value, onSave, onClose }) {
         </div>
         <FieldInput field={fieldDef} value={val} onChange={setVal} />
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
-          <button onClick={onClose} style={{ ...smallBtn, padding: '8px 16px', fontSize: 13 }}>Cancel</button>
-          <button onClick={() => onSave(val)} style={{ background: '#575ECF', border: 'none', borderRadius: 8, padding: '8px 20px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 13 }}>Save</button>
+          <button onClick={onClose} style={{ ...smallBtn, padding: '8px 16px', fontSize: 14.5 }}>Cancel</button>
+          <button onClick={() => onSave(val)} style={{ background: '#575ECF', border: 'none', borderRadius: 8, padding: '8px 20px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 14.5 }}>Save</button>
         </div>
       </div>
     </div>
@@ -293,7 +293,7 @@ function PerfEditModal({ sessionId, initialData, onSave, onClose }) {
         </div>
         {[['days7', 'Last 7 Days'], ['days3', 'Last 3 Days']].map(([key, label]) => (
           <div key={key} style={{ background: '#242424', borderRadius: 10, padding: '14px 16px', marginBottom: 12 }}>
-            <p style={{ color: '#8a8680', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 12px' }}>{label}</p>
+            <p style={{ color: '#8a8680', fontSize: 12.5, fontWeight: 600, margin: '0 0 12px' }}>{label}</p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
               <div>
                 <label style={labelStyle}>LEADS</label>
@@ -317,8 +317,8 @@ function PerfEditModal({ sessionId, initialData, onSave, onClose }) {
           </div>
         ))}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
-          <button onClick={onClose} style={{ ...smallBtn, padding: '8px 16px', fontSize: 13 }}>Cancel</button>
-          <button onClick={save} disabled={saving} style={{ background: '#575ECF', border: 'none', borderRadius: 8, padding: '8px 20px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 13, opacity: saving ? 0.6 : 1 }}>
+          <button onClick={onClose} style={{ ...smallBtn, padding: '8px 16px', fontSize: 14.5 }}>Cancel</button>
+          <button onClick={save} disabled={saving} style={{ background: '#575ECF', border: 'none', borderRadius: 8, padding: '8px 20px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 14.5, opacity: saving ? 0.6 : 1 }}>
             {saving ? 'Saving…' : 'Save'}
           </button>
         </div>
@@ -355,7 +355,7 @@ function AccountDrawer({ accountId, fields, folders, onClose, onFieldsSaved, onD
             {loading ? <div style={{ color: '#8a8680' }}>Loading…</div> : (
               <>
                 <h2 style={{ color: '#c5c1b9', margin: 0, fontSize: 18, fontWeight: 700 }}>{data?.name}</h2>
-                {data?.website && <a href={data.website} target="_blank" rel="noopener noreferrer" style={{ color: '#575ECF', fontSize: 13, textDecoration: 'none' }}>{data.website.replace(/^https?:\/\//, '')}</a>}
+                {data?.website && <a href={data.website} target="_blank" rel="noopener noreferrer" style={{ color: '#575ECF', fontSize: 14.5, textDecoration: 'none' }}>{data.website.replace(/^https?:\/\//, '')}</a>}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
                   <span style={{ width: 8, height: 8, borderRadius: 2, background: data?.folder_id ? folderColor(folders.find(f => f.id === data.folder_id)) : C.faint }} />
                   <select value={data?.folder_id || ''} aria-label="Folder"
@@ -368,12 +368,12 @@ function AccountDrawer({ accountId, fields, folders, onClose, onFieldsSaved, onD
                         onFieldsSaved?.();
                       } catch { toast.error('Failed to move account'); }
                     }}
-                    style={{ background: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, padding: '4px 8px', color: '#c5c1b9', fontSize: 12.5, cursor: 'pointer' }}>
+                    style={{ background: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, padding: '4px 8px', color: '#c5c1b9', fontSize: 14, cursor: 'pointer' }}>
                     <option value="">No folder</option>
                     {folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
                   </select>
                   <button onClick={() => navigate(`/facebook/changelog?account=${encodeURIComponent(data.name)}`)}
-                    style={{ ...smallBtn, fontSize: 12.5, color: '#a5aaee' }}>Open change log →</button>
+                    style={{ ...smallBtn, fontSize: 14, color: '#a5aaee' }}>Open change log →</button>
                 </div>
               </>
             )}
@@ -384,7 +384,7 @@ function AccountDrawer({ accountId, fields, folders, onClose, onFieldsSaved, onD
         {/* Tabs */}
         <div style={{ display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.08)', padding: '0 24px' }}>
           {[['info', 'Info'], ['audit', 'Audit Log'], ['changes', 'Change Log']].map(([key, label]) => (
-            <button key={key} onClick={() => setTab(key)} style={{ background: 'none', border: 'none', padding: '12px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 500, color: tab === key ? '#575ECF' : '#8a8680', borderBottom: `2px solid ${tab === key ? '#575ECF' : 'transparent'}`, transition: 'color 0.15s' }}>
+            <button key={key} onClick={() => setTab(key)} style={{ background: 'none', border: 'none', padding: '12px 16px', cursor: 'pointer', fontSize: 14.5, fontWeight: 500, color: tab === key ? '#575ECF' : '#8a8680', borderBottom: `2px solid ${tab === key ? '#575ECF' : 'transparent'}`, transition: 'color 0.15s' }}>
               {label}
             </button>
           ))}
@@ -408,7 +408,7 @@ function AccountDrawer({ accountId, fields, folders, onClose, onFieldsSaved, onD
           <div style={{ padding: '14px 24px', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
             <button
               onClick={() => onDelete(data)}
-              style={{ background: 'none', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8, padding: '8px 16px', color: '#8a8680', cursor: 'pointer', fontSize: 13, width: '100%', transition: 'all 0.15s' }}
+              style={{ background: 'none', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8, padding: '8px 16px', color: '#8a8680', cursor: 'pointer', fontSize: 14.5, width: '100%', transition: 'all 0.15s' }}
               onMouseEnter={e => { e.currentTarget.style.background = 'rgba(239,68,68,0.08)'; e.currentTarget.style.color = '#ef4444'; e.currentTarget.style.borderColor = 'rgba(239,68,68,0.35)'; }}
               onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = '#8a8680'; e.currentTarget.style.borderColor = 'rgba(239,68,68,0.2)'; }}
             >
@@ -456,34 +456,34 @@ function BuyerAssignPanel({ accountId, initialBuyers }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
         <p style={{ ...sectionLabel, margin: 0 }}>Assigned Media Buyers</p>
         {!adding && available.length > 0 && (
-          <button onClick={() => setAdding(true)} style={{ ...smallBtn, fontSize: 12, color: '#575ECF', borderColor: 'rgba(87,94,207,0.3)' }}>+ Assign</button>
+          <button onClick={() => setAdding(true)} style={{ ...smallBtn, fontSize: 13.5, color: '#575ECF', borderColor: 'rgba(87,94,207,0.3)' }}>+ Assign</button>
         )}
       </div>
 
       {adding && (
         <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
           <select value={selectedId} onChange={e => setSelectedId(e.target.value)}
-            style={{ flex: 1, background: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: '7px 10px', color: '#c5c1b9', fontSize: 13 }}>
+            style={{ flex: 1, background: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: '7px 10px', color: '#c5c1b9', fontSize: 14.5 }}>
             <option value="">Select buyer…</option>
             {available.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
-          <button onClick={assign} disabled={!selectedId} style={{ background: '#575ECF', border: 'none', borderRadius: 8, padding: '7px 14px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 13, opacity: selectedId ? 1 : 0.4 }}>Add</button>
-          <button onClick={() => { setAdding(false); setSelectedId(''); }} style={{ ...smallBtn, fontSize: 13 }}>Cancel</button>
+          <button onClick={assign} disabled={!selectedId} style={{ background: '#575ECF', border: 'none', borderRadius: 8, padding: '7px 14px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 14.5, opacity: selectedId ? 1 : 0.4 }}>Add</button>
+          <button onClick={() => { setAdding(false); setSelectedId(''); }} style={{ ...smallBtn, fontSize: 14.5 }}>Cancel</button>
         </div>
       )}
 
       {buyers.length > 0 ? (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {buyers.map(b => (
-            <span key={b.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(87,94,207,0.12)', color: '#a5aaee', border: '1px solid rgba(87,94,207,0.25)', borderRadius: 20, padding: '4px 10px 4px 12px', fontSize: 13, fontWeight: 500 }}>
+            <span key={b.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(87,94,207,0.12)', color: '#a5aaee', border: '1px solid rgba(87,94,207,0.25)', borderRadius: 20, padding: '4px 10px 4px 12px', fontSize: 14.5, fontWeight: 500 }}>
               {b.name}
-              <button onClick={() => remove(b.id)} title="Remove" style={{ background: 'none', border: 'none', color: '#575ECF', cursor: 'pointer', fontSize: 14, lineHeight: 1, padding: 0, opacity: 0.6 }}
+              <button onClick={() => remove(b.id)} title="Remove" style={{ background: 'none', border: 'none', color: '#575ECF', cursor: 'pointer', fontSize: 15, lineHeight: 1, padding: 0, opacity: 0.6 }}
                 onMouseEnter={e => e.currentTarget.style.opacity = '1'} onMouseLeave={e => e.currentTarget.style.opacity = '0.6'}>×</button>
             </span>
           ))}
         </div>
       ) : (
-        <p style={{ color: '#8a8680', fontSize: 13, margin: 0 }}>No buyers assigned — click + Assign to add one.</p>
+        <p style={{ color: '#8a8680', fontSize: 14.5, margin: 0 }}>No buyers assigned — click + Assign to add one.</p>
       )}
     </div>
   );
@@ -526,15 +526,15 @@ function DrawerInfo({ data, fields, onFieldsSaved }) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {[{ label: 'Last 7 Days', d: pd.days7 }, { label: 'Last 3 Days', d: pd.days3 }].map(({ label, d }) => d && (
                 <div key={label} style={{ background: '#242424', borderRadius: 8, padding: '12px 14px' }}>
-                  <p style={{ color: '#8a8680', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 4px' }}>{label}</p>
-                  {(d.from && d.to) && <p style={{ color: '#555', fontSize: 11, margin: '0 0 10px' }}>{fmtDate(d.from)} → {fmtDate(d.to)}</p>}
+                  <p style={{ color: '#8a8680', fontSize: 12.5, fontWeight: 600, margin: '0 0 4px' }}>{label}</p>
+                  {(d.from && d.to) && <p style={{ color: '#555', fontSize: 12.5, margin: '0 0 10px' }}>{fmtDate(d.from)} → {fmtDate(d.to)}</p>}
                   <div style={{ display: 'flex', gap: 16 }}>
                     <div>
-                      <p style={{ color: '#8a8680', fontSize: 11, margin: '0 0 2px' }}>Leads</p>
+                      <p style={{ color: '#8a8680', fontSize: 12.5, margin: '0 0 2px' }}>Leads</p>
                       <p style={{ color: '#c5c1b9', fontWeight: 600, fontSize: 18, margin: 0 }}>{d.leads || '—'}</p>
                     </div>
                     <div>
-                      <p style={{ color: '#8a8680', fontSize: 11, margin: '0 0 2px' }}>CPL</p>
+                      <p style={{ color: '#8a8680', fontSize: 12.5, margin: '0 0 2px' }}>CPL</p>
                       <p style={{ color: '#22c55e', fontWeight: 600, fontSize: 18, margin: 0 }}>{d.cpl ? `$${parseFloat(d.cpl).toFixed(2)}` : '—'}</p>
                     </div>
                   </div>
@@ -550,10 +550,10 @@ function DrawerInfo({ data, fields, onFieldsSaved }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
           <p style={{ ...sectionLabel, margin: 0 }}>Fields</p>
           {!editMode
-            ? <button onClick={() => setEditMode(true)} style={{ ...smallBtn, fontSize: 12 }}>✏️ Edit</button>
+            ? <button onClick={() => setEditMode(true)} style={{ ...smallBtn, fontSize: 13.5 }}>✏️ Edit</button>
             : <div style={{ display: 'flex', gap: 6 }}>
-                <button onClick={cancel} style={{ ...smallBtn, fontSize: 12 }}>Cancel</button>
-                <button onClick={save} disabled={saving} style={{ background: '#575ECF', border: 'none', borderRadius: 6, padding: '5px 14px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 12, opacity: saving ? 0.6 : 1 }}>{saving ? 'Saving…' : 'Save'}</button>
+                <button onClick={cancel} style={{ ...smallBtn, fontSize: 13.5 }}>Cancel</button>
+                <button onClick={save} disabled={saving} style={{ background: '#575ECF', border: 'none', borderRadius: 6, padding: '5px 14px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 13.5, opacity: saving ? 0.6 : 1 }}>{saving ? 'Saving…' : 'Save'}</button>
               </div>
           }
         </div>
@@ -561,10 +561,10 @@ function DrawerInfo({ data, fields, onFieldsSaved }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* Notes */}
           <div style={{ padding: '10px 14px', background: '#242424', borderRadius: 8 }}>
-            <span style={{ color: '#8a8680', fontSize: 12, fontWeight: 500, display: 'block', marginBottom: editMode ? 6 : 0 }}>Notes</span>
+            <span style={{ color: '#8a8680', fontSize: 13.5, fontWeight: 500, display: 'block', marginBottom: editMode ? 6 : 0 }}>Notes</span>
             {editMode
-              ? <textarea value={form.notes} onChange={e => setForm(p => ({ ...p, notes: e.target.value }))} rows={2} placeholder="Any notes…" style={{ ...inputStyle, marginTop: 4, resize: 'vertical', fontSize: 13 }} />
-              : <p style={{ color: form.notes ? '#c5c1b9' : '#3a3835', fontSize: 13, margin: '4px 0 0', lineHeight: 1.6 }}>{form.notes || '—'}</p>
+              ? <textarea value={form.notes} onChange={e => setForm(p => ({ ...p, notes: e.target.value }))} rows={2} placeholder="Any notes…" style={{ ...inputStyle, marginTop: 4, resize: 'vertical', fontSize: 14.5 }} />
+              : <p style={{ color: form.notes ? '#c5c1b9' : '#3a3835', fontSize: 14.5, margin: '4px 0 0', lineHeight: 1.6 }}>{form.notes || '—'}</p>
             }
           </div>
 
@@ -573,12 +573,12 @@ function DrawerInfo({ data, fields, onFieldsSaved }) {
             <div key={f.id} style={{ padding: '10px 14px', background: '#242424', borderRadius: 8 }}>
               {editMode
                 ? <>
-                    <span style={{ color: '#8a8680', fontSize: 12, fontWeight: 500, display: 'block', marginBottom: 6 }}>{f.label}</span>
+                    <span style={{ color: '#8a8680', fontSize: 13.5, fontWeight: 500, display: 'block', marginBottom: 6 }}>{f.label}</span>
                     <FieldInput field={f} value={form.custom_fields[f.field_key] ?? ''} onChange={val => setForm(p => ({ ...p, custom_fields: { ...p.custom_fields, [f.field_key]: val } }))} />
                   </>
                 : <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <span style={{ color: '#8a8680', fontSize: 13, fontWeight: 500 }}>{f.label}</span>
-                    <span style={{ maxWidth: 240, textAlign: 'right', fontSize: 13 }}>
+                    <span style={{ color: '#8a8680', fontSize: 14.5, fontWeight: 500 }}>{f.label}</span>
+                    <span style={{ maxWidth: 240, textAlign: 'right', fontSize: 14.5 }}>
                       <FieldValue value={form.custom_fields[f.field_key]} type={f.field_type} options={f.options} />
                     </span>
                   </div>
@@ -587,7 +587,7 @@ function DrawerInfo({ data, fields, onFieldsSaved }) {
           ))}
 
           {fields.length === 0 && !editMode && (
-            <p style={{ color: '#8a8680', fontSize: 13, margin: 0 }}>No custom fields yet — add them in Admin.</p>
+            <p style={{ color: '#8a8680', fontSize: 14.5, margin: 0 }}>No custom fields yet — add them in Admin.</p>
           )}
         </div>
       </div>
@@ -596,22 +596,22 @@ function DrawerInfo({ data, fields, onFieldsSaved }) {
 }
 
 function DrawerAudit({ sessions }) {
-  if (!sessions?.length) return <p style={{ color: '#8a8680', fontSize: 13 }}>No audit sessions recorded for this account yet.</p>;
+  if (!sessions?.length) return <p style={{ color: '#8a8680', fontSize: 14.5 }}>No audit sessions recorded for this account yet.</p>;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {sessions.map(s => (
         <div key={s.id} style={{ background: '#242424', borderRadius: 8, padding: '12px 16px', borderLeft: `3px solid ${s.issue_count > 0 ? '#f59e0b' : '#22c55e'}` }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-            <span style={{ color: '#c5c1b9', fontWeight: 500, fontSize: 14 }}>{s.date}</span>
-            <span style={{ color: s.issue_count > 0 ? '#f59e0b' : '#22c55e', fontSize: 12, fontWeight: 600 }}>
+            <span style={{ color: '#c5c1b9', fontWeight: 500, fontSize: 15 }}>{s.date}</span>
+            <span style={{ color: s.issue_count > 0 ? '#f59e0b' : '#22c55e', fontSize: 13.5, fontWeight: 600 }}>
               {s.issue_count > 0 ? `${s.issue_count} issue${s.issue_count > 1 ? 's' : ''}` : '✓ Clean'}
             </span>
           </div>
-          {s.media_buyer && <span style={{ color: '#8a8680', fontSize: 12 }}>by {s.media_buyer}</span>}
+          {s.media_buyer && <span style={{ color: '#8a8680', fontSize: 13.5 }}>by {s.media_buyer}</span>}
           {s.performance_data && (
             <div style={{ display: 'flex', gap: 16, marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
               {[{ label: '7d', d: s.performance_data.days7 }, { label: '3d', d: s.performance_data.days3 }].map(({ label, d }) => d && (
-                <span key={label} style={{ fontSize: 12, color: '#8a8680' }}>
+                <span key={label} style={{ fontSize: 13.5, color: '#8a8680' }}>
                   <span style={{ color: '#555' }}>{label}: </span>
                   <span style={{ color: '#c5c1b9' }}>{d.leads || '0'} leads</span>
                   {d.cpl && <span style={{ color: '#22c55e' }}> · ${parseFloat(d.cpl).toFixed(2)} CPL</span>}
@@ -626,18 +626,18 @@ function DrawerAudit({ sessions }) {
 }
 
 function DrawerChangelog({ entries }) {
-  if (!entries?.length) return <p style={{ color: '#8a8680', fontSize: 13 }}>No change log entries recorded for this account yet.</p>;
+  if (!entries?.length) return <p style={{ color: '#8a8680', fontSize: 14.5 }}>No change log entries recorded for this account yet.</p>;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {entries.map(e => (
         <div key={e.id} style={{ background: '#242424', borderRadius: 8, padding: '12px 16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-            <span style={{ color: '#c5c1b9', fontWeight: 500, fontSize: 14 }}>{fmtDate(e.date)}</span>
-            <span style={{ background: `${levelMeta(e.change_level).color}22`, color: levelMeta(e.change_level).color, borderRadius: 20, padding: '2px 10px', fontSize: 11, fontWeight: 600 }}>{levelMeta(e.change_level).short}</span>
+            <span style={{ color: '#c5c1b9', fontWeight: 500, fontSize: 15 }}>{fmtDate(e.date)}</span>
+            <span style={{ background: `${levelMeta(e.change_level).color}22`, color: levelMeta(e.change_level).color, borderRadius: 20, padding: '2px 10px', fontSize: 12.5, fontWeight: 600 }}>{levelMeta(e.change_level).short}</span>
           </div>
-          {e.what_changed && <p style={{ color: '#c5c1b9', fontSize: 13, margin: '4px 0', lineHeight: 1.5 }}>{e.what_changed}</p>}
-          {e.why_changed && <p style={{ color: '#8a8680', fontSize: 12, margin: 0 }}>Why: {e.why_changed}</p>}
-          {e.media_buyer && <p style={{ color: '#8a8680', fontSize: 12, margin: '4px 0 0' }}>by {e.media_buyer}</p>}
+          {e.what_changed && <p style={{ color: '#c5c1b9', fontSize: 14.5, margin: '4px 0', lineHeight: 1.5 }}>{e.what_changed}</p>}
+          {e.why_changed && <p style={{ color: '#8a8680', fontSize: 13.5, margin: 0 }}>Why: {e.why_changed}</p>}
+          {e.media_buyer && <p style={{ color: '#8a8680', fontSize: 13.5, margin: '4px 0 0' }}>by {e.media_buyer}</p>}
         </div>
       ))}
     </div>
@@ -770,35 +770,34 @@ export default function FbAccounts() {
     <div style={{ minHeight: '100vh', background: '#1b1b1b' }}>
       <FbNav />
 
-      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '28px 28px' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '36px 28px' }}>
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, gap: 16, flexWrap: 'wrap' }}>
           <div>
-            <h1 style={{ color: '#c5c1b9', margin: 0, fontSize: 22, fontWeight: 700 }}>Ad accounts</h1>
-            <p style={{ color: '#8a8680', margin: '5px 0 0', fontSize: 14 }}>
-              {accounts.filter(a => a.active).length} accounts in {folders.length} folder{folders.length === 1 ? '' : 's'} · click a row for details, history and change log
+            <h1 style={{ color: '#d6d2ca', margin: 0, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em' }}>Ad accounts</h1>
+            <p style={{ color: '#8a8680', margin: '6px 0 0', fontSize: 15 }}>
+              {accounts.filter(a => a.active).length} accounts · {folders.length} folder{folders.length === 1 ? '' : 's'}
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={() => navigate('/facebook/admin?section=column-order')} title="Reorder table columns" style={fbBtn.ghost}>↕ Columns</button>
-            <button onClick={() => setFolderModal({})} style={fbBtn.ghost}>+ New folder</button>
+                        <button onClick={() => setFolderModal({})} style={fbBtn.ghost}>+ New folder</button>
             <button onClick={() => setAccountModal({ folderId: typeof folderFilter === 'number' ? folderFilter : null })} style={fbBtn.primary}>+ Add account</button>
           </div>
         </div>
 
         {/* Filters row */}
-        <div style={{ display: 'flex', gap: 10, marginBottom: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 10, marginBottom: 20, alignItems: 'center', flexWrap: 'wrap' }}>
           {/* Search */}
           <div style={{ position: 'relative', width: 280 }}>
-            <span style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#8a8680', fontSize: 13, pointerEvents: 'none' }}>🔍</span>
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search accounts…"
-              style={{ width: '100%', background: '#242424', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '8px 12px 8px 32px', color: '#c5c1b9', fontSize: 13, boxSizing: 'border-box' }} />
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#8a8680" strokeWidth={2} style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}><path strokeLinecap="round" d="M21 21l-5-5m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search accounts"
+              style={{ width: '100%', height: 42, background: '#242424', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: '0 12px 0 38px', color: '#c5c1b9', fontSize: 14.5, boxSizing: 'border-box' }} />
           </div>
 
           {/* Folder filter */}
           {folders.length > 0 && (
             <select value={folderFilter} onChange={e => setFolderFilter(e.target.value === '' || e.target.value === 'none' ? e.target.value : Number(e.target.value))}
-              style={{ background: folderFilter ? 'rgba(87,94,207,0.15)' : '#242424', border: `1px solid ${folderFilter ? '#575ECF' : 'rgba(255,255,255,0.1)'}`, borderRadius: 8, padding: '8px 12px', color: folderFilter ? '#a5aaee' : '#8a8680', fontSize: 13, cursor: 'pointer' }}>
+              style={{ background: folderFilter ? 'rgba(87,94,207,0.15)' : '#242424', border: `1px solid ${folderFilter ? '#575ECF' : 'rgba(255,255,255,0.1)'}`, borderRadius: 8, height: 42, padding: '0 12px', color: folderFilter ? '#a5aaee' : '#c5c1b9', fontSize: 14.5, cursor: 'pointer' }}>
               <option value="">All folders</option>
               {folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
               <option value="none">Not in a folder</option>
@@ -808,16 +807,16 @@ export default function FbAccounts() {
           {/* Media buyer filter */}
           {allBuyers.length > 0 && (
             <select value={buyerFilter} onChange={e => setBuyerFilter(e.target.value)}
-              style={{ background: buyerFilter ? 'rgba(87,94,207,0.15)' : '#242424', border: `1px solid ${buyerFilter ? '#575ECF' : 'rgba(255,255,255,0.1)'}`, borderRadius: 8, padding: '8px 12px', color: buyerFilter ? '#a5aaee' : '#8a8680', fontSize: 13, cursor: 'pointer' }}>
+              style={{ background: buyerFilter ? 'rgba(87,94,207,0.15)' : '#242424', border: `1px solid ${buyerFilter ? '#575ECF' : 'rgba(255,255,255,0.1)'}`, borderRadius: 8, height: 42, padding: '0 12px', color: buyerFilter ? '#a5aaee' : '#c5c1b9', fontSize: 14.5, cursor: 'pointer' }}>
               <option value="">All media buyers</option>
               {allBuyers.map(b => <option key={b} value={b}>{b}{b === currentUserName ? ' (you)' : ''}</option>)}
             </select>
           )}
 
           {/* Result count */}
-          <span style={{ color: '#8a8680', fontSize: 13, marginLeft: 'auto' }}>
+          <span style={{ color: '#8a8680', fontSize: 14.5, marginLeft: 'auto' }}>
             {filtered.length} account{filtered.length !== 1 ? 's' : ''}
-            {anyFilter && <button onClick={() => { setSearch(''); setSelectedTags([]); setBuyerFilter(''); setFolderFilter(''); }} style={{ marginLeft: 10, background: 'none', border: 'none', color: '#575ECF', cursor: 'pointer', fontSize: 12 }}>Clear filters</button>}
+            {anyFilter && <button onClick={() => { setSearch(''); setSelectedTags([]); setBuyerFilter(''); setFolderFilter(''); }} style={{ marginLeft: 10, background: 'none', border: 'none', color: '#575ECF', cursor: 'pointer', fontSize: 13.5 }}>Clear filters</button>}
           </span>
         </div>
 
@@ -828,12 +827,12 @@ export default function FbAccounts() {
               const active = selectedTags.includes(tag);
               return (
                 <button key={tag} onClick={() => toggleTag(tag)}
-                  style={{ background: active ? 'rgba(87,94,207,0.25)' : 'rgba(255,255,255,0.04)', border: `1px solid ${active ? '#575ECF' : 'rgba(255,255,255,0.08)'}`, borderRadius: 20, padding: '4px 12px', color: active ? '#a5aaee' : '#8a8680', fontSize: 12, cursor: 'pointer', fontWeight: active ? 600 : 400, transition: 'all 0.12s' }}>
+                  style={{ background: active ? 'rgba(87,94,207,0.25)' : 'rgba(255,255,255,0.04)', border: `1px solid ${active ? '#575ECF' : 'rgba(255,255,255,0.08)'}`, borderRadius: 20, padding: '4px 12px', color: active ? '#a5aaee' : '#8a8680', fontSize: 13.5, cursor: 'pointer', fontWeight: active ? 600 : 400, transition: 'all 0.12s' }}>
                   {tag}
                 </button>
               );
             })}
-            {selectedTags.length > 0 && <button onClick={() => setSelectedTags([])} style={{ background: 'none', border: 'none', color: '#8a8680', fontSize: 12, cursor: 'pointer', padding: '4px 8px' }}>✕ clear</button>}
+            {selectedTags.length > 0 && <button onClick={() => setSelectedTags([])} style={{ background: 'none', border: 'none', color: '#8a8680', fontSize: 13.5, cursor: 'pointer', padding: '4px 8px' }}>✕ clear</button>}
           </div>
         )}
 
@@ -845,7 +844,7 @@ export default function FbAccounts() {
             {accounts.filter(a => a.active).length === 0
               ? <>
                   <p style={{ color: '#c5c1b9', fontWeight: 600, fontSize: 15, margin: '0 0 6px' }}>No ad accounts yet</p>
-                  <p style={{ margin: '0 0 16px', fontSize: 13 }}>Create a folder per agency, then add each client’s ad account inside it.</p>
+                  <p style={{ margin: '0 0 16px', fontSize: 14.5 }}>Create a folder per agency, then add each client’s ad account inside it.</p>
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
                     <button onClick={() => setFolderModal({})} style={fbBtn.ghost}>+ New folder</button>
                     <button onClick={() => setAccountModal({ folderId: null })} style={fbBtn.primary}>+ Add account</button>
@@ -876,17 +875,17 @@ export default function FbAccounts() {
                         <td colSpan={colCount} style={{ padding: '8px 16px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <button onClick={() => toggleGroup(g.key)} aria-label={collapsed.has(g.key) ? 'Expand folder' : 'Collapse folder'}
-                              style={{ background: 'none', border: 'none', color: '#5f5c57', cursor: 'pointer', fontSize: 10, padding: 0, width: 14, transform: collapsed.has(g.key) ? 'none' : 'rotate(90deg)', transition: 'transform .12s' }}>▶</button>
+                              style={{ background: 'none', border: 'none', color: '#5f5c57', cursor: 'pointer', fontSize: 12, padding: 0, width: 14, transform: collapsed.has(g.key) ? 'none' : 'rotate(90deg)', transition: 'transform .12s' }}>▶</button>
                             {g.folder
                               ? <svg width="15" height="15" viewBox="0 0 24 24" fill={folderColor(g.folder)}><path d="M3 6.5A2.5 2.5 0 015.5 4h3.6c.6 0 1.2.2 1.6.7L12 6h6.5A2.5 2.5 0 0121 8.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5v-11z" /></svg>
                               : <span style={{ width: 15 }} />}
-                            <span onClick={() => toggleGroup(g.key)} style={{ color: '#c5c1b9', fontWeight: 650, fontSize: 13, cursor: 'pointer' }}>{g.folder ? g.folder.name : 'Not in a folder'}</span>
-                            <span style={{ color: '#5f5c57', fontSize: 12 }}>{g.accounts.length} account{g.accounts.length === 1 ? '' : 's'}</span>
+                            <span onClick={() => toggleGroup(g.key)} style={{ color: '#c5c1b9', fontWeight: 650, fontSize: 14.5, cursor: 'pointer' }}>{g.folder ? g.folder.name : 'Not in a folder'}</span>
+                            <span style={{ color: '#5f5c57', fontSize: 13.5 }}>{g.accounts.length} account{g.accounts.length === 1 ? '' : 's'}</span>
                             {g.folder && (
                               <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
-                                <button onClick={() => setAccountModal({ folderId: g.folder.id })} style={{ ...smallBtn, fontSize: 11.5 }}>+ Add account</button>
-                                <button onClick={() => navigate(`/facebook/changelog?folder=${g.folder.id}`)} style={{ ...smallBtn, fontSize: 11.5 }}>Change log</button>
-                                <button onClick={() => setFolderModal(g.folder)} style={{ ...smallBtn, fontSize: 11.5 }} aria-label="Edit folder">⋯</button>
+                                <button onClick={() => setAccountModal({ folderId: g.folder.id })} style={{ ...smallBtn, fontSize: 13 }}>+ Add account</button>
+                                <button onClick={() => navigate(`/facebook/changelog?folder=${g.folder.id}`)} style={{ ...smallBtn, fontSize: 13 }}>Change log</button>
+                                <button onClick={() => setFolderModal(g.folder)} style={{ ...smallBtn, fontSize: 13 }} aria-label="Edit folder">⋯</button>
                               </span>
                             )}
                           </div>
@@ -907,12 +906,12 @@ export default function FbAccounts() {
                       {/* Fixed: Account name */}
                       <td style={td}>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <span style={{ color: '#c5c1b9', fontWeight: 600, fontSize: 14 }}>{acct.name}</span>
-                          {acct.website && <a href={acct.website} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ color: '#575ECF', textDecoration: 'none', fontSize: 12 }}>{acct.website.replace(/^https?:\/\//, '')}</a>}
+                          <span style={{ color: '#c5c1b9', fontWeight: 600, fontSize: 15 }}>{acct.name}</span>
+                          {acct.website && <a href={acct.website} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ color: '#575ECF', textDecoration: 'none', fontSize: 13.5 }}>{acct.website.replace(/^https?:\/\//, '')}</a>}
                           {acct.assigned_buyers?.length > 0 && (
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                               {acct.assigned_buyers.map(name => (
-                                <span key={name} style={{ background: 'rgba(87,94,207,0.1)', color: '#a5aaee', borderRadius: 20, padding: '1px 8px', fontSize: 11, fontWeight: 500, whiteSpace: 'nowrap' }}>{name}</span>
+                                <span key={name} style={{ background: 'rgba(87,94,207,0.1)', color: '#a5aaee', borderRadius: 20, padding: '1px 8px', fontSize: 12.5, fontWeight: 500, whiteSpace: 'nowrap' }}>{name}</span>
                               ))}
                             </div>
                           )}
@@ -922,7 +921,7 @@ export default function FbAccounts() {
                       {columnOrder.map(key => {
                         if (key === '__last_audit__') return (
                           <td key={key} style={td}>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: health.bg, color: health.color, borderRadius: 20, padding: '3px 10px', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: health.bg, color: health.color, borderRadius: 20, padding: '3px 10px', fontSize: 13.5, fontWeight: 500, whiteSpace: 'nowrap' }}>
                               <span style={{ width: 6, height: 6, borderRadius: '50%', background: health.dot, display: 'inline-block' }} />
                               {health.label}
                             </span>
@@ -934,7 +933,7 @@ export default function FbAccounts() {
                           if (isMulti) {
                             return (
                               <td key={key} style={{ ...td, cursor: 'pointer' }} onClick={e => { e.stopPropagation(); setCampaignBreakdown({ account: acct, data: pd }); }}>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'rgba(87,94,207,0.12)', border: '1px solid rgba(87,94,207,0.25)', borderRadius: 6, padding: '3px 8px', color: '#a5aaee', fontSize: 11, fontWeight: 500, whiteSpace: 'nowrap' }}>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'rgba(87,94,207,0.12)', border: '1px solid rgba(87,94,207,0.25)', borderRadius: 6, padding: '3px 8px', color: '#a5aaee', fontSize: 12.5, fontWeight: 500, whiteSpace: 'nowrap' }}>
                                   📊 {pd.campaigns.length} campaigns →
                                 </span>
                               </td>
@@ -944,10 +943,10 @@ export default function FbAccounts() {
                           return (
                             <td key={key} style={{ ...td, cursor: 'pointer' }} onClick={e => { e.stopPropagation(); if (sessId) setPerfEdit({ sessionId: sessId, data: pd, accountId: acct.id }); else toast('No performance session yet — complete a checklist first.'); }}>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                <span style={{ color: d?.cpl ? '#22c55e' : '#3a3835', fontSize: 13, fontWeight: d?.cpl ? 600 : 400 }}>
+                                <span style={{ color: d?.cpl ? '#22c55e' : '#3a3835', fontSize: 14.5, fontWeight: d?.cpl ? 600 : 400 }}>
                                   {d?.cpl ? `$${parseFloat(d.cpl).toFixed(2)}` : '—'}
                                 </span>
-                                {d?.from && d?.to && <span style={{ color: '#555', fontSize: 10 }}>{fmtDate(d.from)} → {fmtDate(d.to)}</span>}
+                                {d?.from && d?.to && <span style={{ color: '#555', fontSize: 12 }}>{fmtDate(d.from)} → {fmtDate(d.to)}</span>}
                               </div>
                             </td>
                           );
@@ -957,9 +956,9 @@ export default function FbAccounts() {
                             onClick={e => { e.stopPropagation(); setCellEdit({ accountId: acct.id, fieldDef: { field_key: '__notes__', label: 'Notes', field_type: 'textarea', options: [] }, value: acct.notes || '' }); }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                               {acct.notes
-                                ? <span style={{ color: '#8a8680', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 200 }} title={acct.notes}>{acct.notes}</span>
+                                ? <span style={{ color: '#8a8680', fontSize: 14.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 200 }} title={acct.notes}>{acct.notes}</span>
                                 : <span style={{ color: '#3a3835' }}>—</span>}
-                              <span style={{ color: '#575ECF', fontSize: 10, opacity: 0.5, flexShrink: 0 }}>✏</span>
+                              <span style={{ color: '#575ECF', fontSize: 12, opacity: 0.5, flexShrink: 0 }}>✏</span>
                             </div>
                           </td>
                         );
@@ -971,7 +970,7 @@ export default function FbAccounts() {
                             onClick={e => { e.stopPropagation(); setCellEdit({ accountId: acct.id, fieldDef: f, value: acct.custom_fields?.[f.field_key] ?? '' }); }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'space-between' }}>
                               <FieldValue value={acct.custom_fields?.[f.field_key]} type={f.field_type} options={f.options} compact />
-                              <span style={{ color: '#575ECF', fontSize: 10, opacity: 0.5 }}>✏</span>
+                              <span style={{ color: '#575ECF', fontSize: 12, opacity: 0.5 }}>✏</span>
                             </div>
                           </td>
                         );
@@ -983,8 +982,8 @@ export default function FbAccounts() {
                   );
                 })}
                     {!collapsed.has(g.key) && g.folder && g.accounts.length === 0 && (
-                      <tr><td colSpan={colCount} style={{ padding: '12px 16px 12px 56px', color: '#5f5c57', fontSize: 13 }}>
-                        Empty folder — <button onClick={() => setAccountModal({ folderId: g.folder.id })} style={{ background: 'none', border: 'none', color: '#a5aaee', cursor: 'pointer', fontSize: 13, padding: 0 }}>add its first account</button>
+                      <tr><td colSpan={colCount} style={{ padding: '12px 16px 12px 56px', color: '#5f5c57', fontSize: 14.5 }}>
+                        Empty folder — <button onClick={() => setAccountModal({ folderId: g.folder.id })} style={{ background: 'none', border: 'none', color: '#a5aaee', cursor: 'pointer', fontSize: 14.5, padding: 0 }}>add its first account</button>
                       </td></tr>
                     )}
                   </Fragment>
@@ -1070,9 +1069,9 @@ export default function FbAccounts() {
 }
 
 // ─── Shared styles ────────────────────────────────────────────────────────────
-const th = { padding: '11px 16px', textAlign: 'left', color: '#8a8680', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', whiteSpace: 'nowrap' };
-const td = { padding: '14px 16px', verticalAlign: 'middle' };
-const inputStyle = { width: '100%', background: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '9px 12px', color: '#c5c1b9', fontSize: 14, boxSizing: 'border-box' };
-const labelStyle = { color: '#8a8680', fontSize: 11, fontWeight: 600, display: 'block', marginBottom: 6, letterSpacing: '0.05em' };
-const smallBtn = { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, padding: '5px 10px', color: '#c5c1b9', cursor: 'pointer', fontSize: 12 };
-const sectionLabel = { color: '#8a8680', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '0 0 10px' };
+const th = { padding: '13px 18px', textAlign: 'left', color: '#8a8680', fontSize: 13.5, fontWeight: 500, whiteSpace: 'nowrap' };
+const td = { padding: '16px 18px', verticalAlign: 'middle' };
+const inputStyle = { width: '100%', background: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '9px 12px', color: '#c5c1b9', fontSize: 15, boxSizing: 'border-box' };
+const labelStyle = { color: '#8a8680', fontSize: 13.5, fontWeight: 500, display: 'block', marginBottom: 7 };
+const smallBtn = { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, padding: '5px 10px', color: '#c5c1b9', cursor: 'pointer', fontSize: 13.5 };
+const sectionLabel = { color: '#8a8680', fontSize: 14, fontWeight: 600, margin: '0 0 12px' };

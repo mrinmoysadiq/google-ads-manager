@@ -5,7 +5,7 @@ export const C = {
   card: '#242424',
   raised: '#2a2a2a',
   panel: '#1f1f1f',
-  text: '#c5c1b9',
+  text: '#d6d2ca',
   muted: '#8a8680',
   faint: '#5f5c57',
   border: 'rgba(255,255,255,0.08)',
@@ -67,22 +67,22 @@ export const selectStyles = ({ error = false, compact = false } = {}) => ({
     boxShadow: state.isFocused ? '0 0 0 3px rgba(87,94,207,0.18)' : 'none',
     '&:hover': { borderColor: state.isFocused ? C.accent : 'rgba(255,255,255,0.22)' },
     borderRadius: 8,
-    minHeight: compact ? 34 : 40,
-    fontSize: 13,
+    minHeight: compact ? 38 : 42,
+    fontSize: 14,
     cursor: 'pointer',
   }),
   menu: (base) => ({ ...base, backgroundColor: '#262626', border: `1px solid ${C.borderStrong}`, borderRadius: 10, overflow: 'hidden', zIndex: 60, boxShadow: '0 16px 40px rgba(0,0,0,0.45)' }),
   menuPortal: (base) => ({ ...base, zIndex: 1300 }),
   menuList: (base) => ({ ...base, padding: 4, maxHeight: 320 }),
   group: (base) => ({ ...base, padding: '4px 0' }),
-  groupHeading: (base) => ({ ...base, color: C.muted, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', padding: '6px 10px 4px', margin: 0 }),
+  groupHeading: (base) => ({ ...base, color: C.muted, fontSize: 11.5, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', padding: '8px 10px 4px', margin: 0 }),
   option: (base, state) => ({
     ...base,
     backgroundColor: state.isSelected ? C.accent : state.isFocused ? 'rgba(255,255,255,0.06)' : 'transparent',
     color: state.isSelected ? '#fff' : C.text,
-    fontSize: 13,
+    fontSize: 14,
     borderRadius: 6,
-    padding: '7px 10px',
+    padding: '8px 10px',
     cursor: 'pointer',
   }),
   singleValue: (base) => ({ ...base, color: C.text }),
@@ -93,7 +93,7 @@ export const selectStyles = ({ error = false, compact = false } = {}) => ({
   indicatorSeparator: () => ({ display: 'none' }),
   dropdownIndicator: (base) => ({ ...base, color: C.muted, padding: compact ? 6 : 8 }),
   clearIndicator: (base) => ({ ...base, color: C.muted, padding: compact ? 6 : 8 }),
-  noOptionsMessage: (base) => ({ ...base, color: C.muted, fontSize: 13 }),
+  noOptionsMessage: (base) => ({ ...base, color: C.muted, fontSize: 14 }),
 })
 
 export const inputStyle = (error = false) => ({
@@ -102,19 +102,19 @@ export const inputStyle = (error = false) => ({
   background: C.raised,
   border: `1px solid ${error ? 'rgba(239,68,68,0.6)' : C.borderStrong}`,
   borderRadius: 8,
-  padding: '9px 12px',
+  padding: '10px 12px',
   color: C.text,
-  fontSize: 13,
+  fontSize: 14,
   outline: 'none',
   fontFamily: 'inherit',
 })
 
-export const labelStyle = { display: 'block', color: C.muted, fontSize: 11.5, fontWeight: 600, marginBottom: 6 }
+export const labelStyle = { display: 'block', color: C.muted, fontSize: 13, fontWeight: 500, marginBottom: 7 }
 
 export const btn = {
-  primary: { background: C.accent, color: '#fff', border: '1px solid transparent', borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' },
-  ghost: { background: 'rgba(255,255,255,0.04)', color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' },
-  danger: { background: 'rgba(239,68,68,0.1)', color: '#f87171', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' },
+  primary: { background: C.accent, color: '#fff', border: '1px solid transparent', borderRadius: 8, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' },
+  ghost: { background: 'rgba(255,255,255,0.04)', color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '9px 16px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' },
+  danger: { background: 'rgba(239,68,68,0.1)', color: '#f87171', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 8, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' },
   icon: { background: 'transparent', color: C.muted, border: 'none', borderRadius: 6, width: 28, height: 28, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 }
 
