@@ -13,9 +13,10 @@ import { useFbDirectory } from './shared/useFbDirectory'
 import { fbApi, apiError } from './shared/fbApi'
 import { C, CHANGE_TYPES, LEVELS, btn, levelMeta, selectStyles } from './shared/fbUi'
 import ClientSidebar from './changelog/ClientSidebar'
-import { ChangeTable, ChangeBoard, BOARD_GROUPS } from './changelog/ChangeViews'
+import { ChangeBoard, BOARD_GROUPS } from './changelog/ChangeViews'
+import { ChangeSheet, ActionSheet } from './changelog/LogSheets'
 import ActionDrawer from './actions/ActionDrawer'
-import { ActionTable, ActionBoard } from './actions/ActionViews'
+import { ActionBoard } from './actions/ActionViews'
 import { changeSeedFromAction } from './actions/actionUi'
 import ChangeDrawer from './changelog/ChangeDrawer'
 import { getUser } from '../../utils/auth'
@@ -102,9 +103,11 @@ export default function FbChangeLog() {
   const navigate = useNavigate()
   const tab = location.pathname.startsWith('/facebook/actions') ? 'actions' : 'changes'
   const switchTab = t => navigate({ pathname: t === 'actions' ? '/facebook/actions' : '/facebook/changelog', search: params.toString() ? `?${params}` : '' })
-  const [views, setViews] = useState(() => readPref('fb_cl_views', { actions: 'board', changes: 'table' }))
+  const [views, setViews] = useState(() => readPref('fb_cl_views2', { actions: 'table', changes: 'table' }))
   const view = views[tab] || 'table'
-  const setView = v => setViews(p => { const n = { ...p, [tab]: v }; writePref('fb_cl_views', n); return n })
+  const setView = v => setViews(p => { const n = { ...p, [tab]: v }; writePref('fb_cl_views2', n); return n })
+  const [sidebarHidden, setSidebarHiddenState] = useState(() => readPref('fb_cl_sidebar_hidden', false))
+  const toggleSidebar = () => setSidebarHiddenState(h => { writePref('fb_cl_sidebar_hidden', !h); return !h })
   const [boardGroup, setBoardGroupState] = useState(() => readPref('fb_cl_board_group', 'level'))
   const setBoardGroup = g => { setBoardGroupState(g); writePref('fb_cl_board_group', g) }
 
@@ -141,7 +144,7 @@ export default function FbChangeLog() {
   const [actions, setActions] = useState([])
   const [actionsLoading, setActionsLoading] = useState(true)
   const [actionAssignee, setActionAssignee] = useState('')
-  const [showDone, setShowDone] = useState(false)
+  const [showDone, setShowDone] = useState(true)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [folderModal, setFolderModal] = useState(null) // {} for new, folder for edit
   const [accountModal, setAccountModal] = useState(null) // { folderId }
@@ -231,6 +234,51 @@ export default function FbChangeLog() {
     try { upsertAction(await fbApi.updateAction(item.id, { status })) }
     catch (err) { setActions(prev => prev.map(i => i.id === item.id ? item : i)); toast.error(apiError(err, 'Could not move it')) }
   }
+  // Sheet editing: one cell at a time, saved straight away.
+  async function patchChange(entry, patch) {
+    setEntries(prev => prev.map(e => e.id === entry.id ? { ...e, ...patch } : e))
+    try {
+      const saved = await fbApi.updateChange(entry.id, patch)
+      setEntries(prev => prev.map(e => e.id === saved.id ? saved : e))
+      loadSide()
+    } catch (err) {
+      setEntries(prev => prev.map(e => e.id === entry.id ? entry : e))
+      toast.error(apiError(err, 'Could not save'))
+    }
+  }
+  async function createChangeRow(data) {
+    try {
+      const saved = await fbApi.createChange(data)
+      setEntries(prev => [saved, ...prev])
+      setTotal(t => t + 1)
+      loadSide()
+      return saved
+    } catch (err) { toast.error(apiError(err, 'Could not add the row')); return null }
+  }
+  async function patchAction(item, patch) {
+    setActions(prev => prev.map(i => i.id === item.id ? { ...i, ...patch } : i))
+    try { upsertAction(await fbApi.updateAction(item.id, patch)) }
+    catch (err) { setActions(prev => prev.map(i => i.id === item.id ? item : i)); toast.error(apiError(err, 'Could not save')) }
+  }
+  async function createActionRow(data) {
+    try { const saved = await fbApi.createAction(data); upsertAction(saved); return saved }
+    catch (err) { toast.error(apiError(err, 'Could not add the row')); return null }
+  }
+  // Ticking an action item closes it and logs it as a change in one go; unticking reopens it.
+  async function toggleActionDone(item, done) {
+    if (!done) { moveAction(item, 'todo'); return }
+    setActions(prev => prev.map(i => i.id === item.id ? { ...i, status: 'done' } : i))
+    try {
+      const res = await fbApi.completeAction(item.id, changeSeedFromAction(item, myBuyer))
+      upsertAction(res.item)
+      if (res.change) { load(1); loadSide() }
+      toast.success('Done · added to the change log')
+    } catch (err) {
+      setActions(prev => prev.map(i => i.id === item.id ? item : i))
+      toast.error(apiError(err, 'Could not mark it done'))
+    }
+  }
+
   function completeAction(item) {
     setActionDrawer(null)
     setDrawer({ mode: 'complete', actionItem: item, seed: changeSeedFromAction(item, myBuyer) })
@@ -347,7 +395,7 @@ export default function FbChangeLog() {
       <FbNav />
       <div style={{ maxWidth: 1400, margin: '0 auto', display: 'flex', alignItems: 'stretch' }}>
         {/* Sidebar */}
-        {!narrow && (
+        {!narrow && !sidebarHidden && (
           <aside style={{ width: 280, flexShrink: 0, borderRight: `1px solid ${C.border}`, position: 'sticky', top: NAV_OFFSET, height: `calc(100vh - ${NAV_OFFSET}px)`, alignSelf: 'flex-start' }}>
             {sidebar}
           </aside>
@@ -418,8 +466,16 @@ export default function FbChangeLog() {
                 )
               })}
             </div>
-            <div role="group" aria-label="View" style={{ display: 'flex', background: C.card, border: `1px solid ${C.borderStrong}`, borderRadius: 9, padding: 3, marginBottom: 10 }}>
-              {[{ key: 'table', label: 'Table', d: 'M3 6h18M3 12h18M3 18h18' }, { key: 'board', label: 'Board', d: 'M4 4h5v16H4zM10.5 4h5v10h-5zM17 4h3v13h-3z' }].map(v => {
+            <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+            {!narrow && (
+              <button onClick={toggleSidebar} title={sidebarHidden ? 'Show the client list' : 'Hide the client list for a wider sheet'}
+                style={{ ...btn.ghost, padding: '0 12px', height: 38, color: C.muted }}>
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M4 5h16v14H4zM9 5v14" /></svg>
+                {sidebarHidden ? 'Clients' : 'Hide clients'}
+              </button>
+            )}
+            <div role="group" aria-label="View" style={{ display: 'flex', background: C.card, border: `1px solid ${C.borderStrong}`, borderRadius: 9, padding: 3 }}>
+              {[{ key: 'table', label: 'Sheet', d: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14' }, { key: 'board', label: 'Board', d: 'M4 4h5v16H4zM10.5 4h5v10h-5zM17 4h3v13h-3z' }].map(v => {
                 const on = view === v.key
                 return (
                   <button key={v.key} onClick={() => setView(v.key)} aria-pressed={on}
@@ -429,6 +485,7 @@ export default function FbChangeLog() {
                   </button>
                 )
               })}
+            </div>
             </div>
           </div>
 
@@ -517,23 +574,20 @@ export default function FbChangeLog() {
           <div style={{ height: 22 }} />
 
           {tab === 'actions' ? (
-            actionsLoading ? <Skeleton /> : scopedActions.length === 0 ? (
+            actionsLoading ? <Skeleton /> : scopedActions.length === 0 && view === 'board' ? (
               <Empty title={selection.type === 'all' ? 'No action items yet' : `No action items for ${heading.title}`}
                 text="When a client asks for something, add it here. Mark it done when it’s implemented and it goes into the change log."
                 action={<button onClick={openNew} style={btn.primary}>+ Add action item</button>} />
             ) : view === 'board' ? (
               <ActionBoard items={visibleActions} showAccount={selection.type !== 'account'}
-                onOpen={it => setActionDrawer({ mode: 'edit', item: it })} onMove={moveAction} onComplete={completeAction} />
-            ) : (() => {
-              const rows = showDone ? visibleActions : visibleActions.filter(i => i.status !== 'done')
-              const doneCount = visibleActions.length - visibleActions.filter(i => i.status !== 'done').length
-              return rows.length === 0
-                ? <Empty title={filters.search || actionAssignee ? 'Nothing matches' : 'All caught up'} text={doneCount && !showDone ? `${doneCount} done item${doneCount === 1 ? '' : 's'} hidden.` : 'Nothing open right now.'}
-                    action={doneCount && !showDone ? <button onClick={() => setShowDone(true)} style={btn.ghost}>Show done</button> : null} />
-                : <ActionTable items={rows} showAccount={selection.type !== 'account'}
-                    onOpen={it => setActionDrawer({ mode: 'edit', item: it })} onMove={moveAction} onComplete={completeAction} />
-            })()
-          ) : loading ? <Skeleton /> : entries.length === 0 ? (
+                onOpen={it => setActionDrawer({ mode: 'edit', item: it })} onMove={moveAction} onComplete={it => toggleActionDone(it, true)} />
+            ) : (
+              <ActionSheet items={showDone ? visibleActions : visibleActions.filter(i => i.status !== 'done')}
+                accounts={accounts} buyers={buyers} myBuyer={myBuyer} scopeAccount={selection.type === 'account' ? selection.id : null}
+                onUpdate={patchAction} onCreate={createActionRow} onToggleDone={toggleActionDone}
+                onExpand={it => setActionDrawer({ mode: 'edit', item: it })} />
+            )
+          ) : loading ? <Skeleton /> : entries.length === 0 && (activeFilterCount || view === 'board') ? (
             <Empty
               title={activeFilterCount ? 'No changes match these filters' : selection.type === 'all' ? 'No changes logged yet' : `Nothing logged for ${heading.title} yet`}
               text={activeFilterCount ? 'Try a wider date range or clear the filters.' : 'Every budget, audience or creative tweak you log shows up here.'}
@@ -542,11 +596,8 @@ export default function FbChangeLog() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {view === 'board'
                 ? <ChangeBoard entries={entries} buyers={buyers} groupBy={boardGroup} showAccount={selection.type !== 'account'} onOpen={en => setDrawer({ mode: 'edit', entry: en })} />
-                : <ChangeTable entries={entries} showAccount={selection.type !== 'account'}
-                    onOpen={en => setDrawer({ mode: 'edit', entry: en })}
-                    onDuplicate={en => setDrawer({ mode: 'duplicate', seed: { ...en, id: undefined, date: todayLocal(), what_changed: '', why_changed: en.why_changed || '', media_buyer: myBuyer || en.media_buyer } })}
-                    onDelete={setDeleteTarget}
-                    onSelectAccount={name => select({ type: 'account', id: name })} />}
+                : <ChangeSheet entries={entries} accounts={accounts} buyers={buyers} scopeAccount={selection.type === 'account' ? selection.id : null}
+                    onUpdate={patchChange} onCreate={createChangeRow} onExpand={en => setDrawer({ mode: 'edit', entry: en })} />}
               {entries.length < total && (
                 <button onClick={() => load(page + 1)} disabled={loadingMore} style={{ ...btn.ghost, alignSelf: 'center', padding: '10px 22px' }}>
                   {loadingMore ? 'Loading…' : `Show more (${total - entries.length} older)`}
@@ -564,6 +615,7 @@ export default function FbChangeLog() {
           entry={drawer.entry}
           seed={drawer.seed}
           actionItem={drawer.actionItem}
+          onDelete={setDeleteTarget}
           directory={directory}
           buyers={buyers}
           defaultFolderId={selection.type === 'folder' ? selection.id : null}

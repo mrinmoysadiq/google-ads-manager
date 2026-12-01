@@ -386,6 +386,9 @@ PATCH  /settings
   without logging). Re-completing a reopened item updates its existing entry (`change_log_id`) rather than adding a second one.
   Deleting an item keeps its change; deleting the change unlinks the item. Client: `pages/facebook/actions/`; the mark-done form is
   `ChangeDrawer` in `mode="complete"`.
+- Default view on both tabs is a spreadsheet (`shared/SheetGrid.jsx`, configured in `changelog/LogSheets.jsx`): cells save on
+  commit (one-field PATCH), the top row is a draft that is created once its required cells are filled, ticking an action item
+  completes it instantly with a change built by `changeSeedFromAction`. Change **level is optional** (`''` stored; column is NOT NULL).
 - `GET /change-log/stats` respects the current filters; `/change-log/account-counts` feeds sidebar counts;
   `/change-log/suggestions?ad_account=` returns previously used campaign / ad set / ad names.
 

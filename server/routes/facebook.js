@@ -759,6 +759,9 @@ const CHANGE_SELECT = `
   LEFT JOIN fb_ad_accounts a ON a.name = c.ad_account
   LEFT JOIN fb_folders f ON f.id = a.folder_id`;
 
+// Values in CHANGE_FIELDS order. Level is optional ('' = not set) — the column is NOT NULL.
+const changeValues = c => CHANGE_FIELDS.map(k => k === 'change_level' ? (c[k] || '') : (c[k] ?? null));
+
 function changeRow(id) {
   return db.prepare(`${CHANGE_SELECT} WHERE c.id = ?`).get(id);
 }
@@ -845,14 +848,13 @@ router.get('/change-log', (req, res) => {
 router.post('/change-log', (req, res) => {
   try {
     const c = cleanChange(req.body);
-    if (!c.date || !c.change_level) return res.status(400).json({ error: 'date and change_level are required' });
+    if (!c.date) return res.status(400).json({ error: 'date is required' });
     if (!c.what_changed) return res.status(400).json({ error: 'Describe what changed' });
     const user = getRequestUser(req);
     const result = db.prepare(`
       INSERT INTO fb_change_log (date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed, logged_by)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(c.date, c.change_level, c.media_buyer ?? null, c.ad_account ?? null, c.campaign_name ?? null, c.ad_set_name ?? null,
-      c.ad_name ?? null, c.changes_made_to ?? null, c.what_changed, c.why_changed ?? null, user?.name || null);
+    `).run(...changeValues(c), user?.name || null);
     res.status(201).json(changeRow(result.lastInsertRowid));
   } catch (err) {
     console.error(err);
@@ -865,13 +867,13 @@ router.patch('/change-log/:id', (req, res) => {
     const entry = db.prepare('SELECT * FROM fb_change_log WHERE id = ?').get(req.params.id);
     if (!entry) return res.status(404).json({ error: 'Entry not found' });
     const next = { ...entry, ...cleanChange(req.body) };
-    if (!next.date || !next.change_level) return res.status(400).json({ error: 'date and change_level are required' });
+    if (!next.date) return res.status(400).json({ error: 'date is required' });
     if (!next.what_changed) return res.status(400).json({ error: 'Describe what changed' });
     db.prepare(`
       UPDATE fb_change_log SET date = ?, change_level = ?, media_buyer = ?, ad_account = ?, campaign_name = ?,
         ad_set_name = ?, ad_name = ?, changes_made_to = ?, what_changed = ?, why_changed = ?
       WHERE id = ?
-    `).run(...CHANGE_FIELDS.map(k => next[k] ?? null), entry.id);
+    `).run(...changeValues(next), entry.id);
     res.json(changeRow(entry.id));
   } catch (err) {
     console.error(err);
@@ -1025,17 +1027,17 @@ router.post('/action-items/:id/complete', (req, res) => {
       let changeId = item.change_log_id && db.prepare('SELECT id FROM fb_change_log WHERE id = ?').get(item.change_log_id) ? item.change_log_id : null;
       if (req.body.change) {
         const c = { ad_account: item.ad_account, ...cleanChange(req.body.change) };
-        if (!c.date || !c.change_level) { const e = new Error('date and change_level are required'); e.status = 400; throw e; }
+        if (!c.date) { const e = new Error('date is required'); e.status = 400; throw e; }
         if (!c.what_changed) { const e = new Error('Describe what changed'); e.status = 400; throw e; }
         if (changeId) {
           db.prepare(`UPDATE fb_change_log SET date = ?, change_level = ?, media_buyer = ?, ad_account = ?, campaign_name = ?,
             ad_set_name = ?, ad_name = ?, changes_made_to = ?, what_changed = ?, why_changed = ? WHERE id = ?`)
-            .run(...CHANGE_FIELDS.map(k => c[k] ?? null), changeId);
+            .run(...changeValues(c), changeId);
         } else {
           changeId = db.prepare(`
             INSERT INTO fb_change_log (date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed, logged_by)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `).run(...CHANGE_FIELDS.map(k => c[k] ?? null), user?.name || null).lastInsertRowid;
+          `).run(...changeValues(c), user?.name || null).lastInsertRowid;
         }
       }
       db.prepare(`UPDATE fb_action_items SET status = 'done', change_log_id = ?, completed_at = CURRENT_TIMESTAMP,

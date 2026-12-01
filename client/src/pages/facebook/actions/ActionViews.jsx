@@ -1,10 +1,7 @@
 import { useState } from 'react'
 import { C } from '../shared/fbUi'
 import { fmtDate } from '../../../utils/dates'
-import { STATUSES, dueInfo, priorityMeta, statusMeta } from './actionUi'
-
-const th = { padding: '12px 16px', textAlign: 'left', color: C.muted, fontSize: 13.5, fontWeight: 500, whiteSpace: 'nowrap', borderBottom: `1px solid ${C.border}` }
-const td = { padding: '14px 16px', verticalAlign: 'middle', borderBottom: `1px solid ${C.border}`, fontSize: 14.5, color: C.text }
+import { STATUSES, dueInfo } from './actionUi'
 
 function CheckCircle({ done, onClick }) {
   const [hover, setHover] = useState(false)
@@ -15,77 +12,6 @@ function CheckCircle({ done, onClick }) {
         border: `2px solid ${done ? '#22c55e' : hover ? '#22c55e' : 'rgba(255,255,255,0.25)'}`, background: done ? '#22c55e' : 'transparent', color: done ? '#0b0b0b' : '#22c55e' }}>
       {(done || hover) && <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
     </button>
-  )
-}
-
-function StatusSelect({ item, onMove, onComplete }) {
-  const s = statusMeta(item.status)
-  if (item.status === 'done') {
-    return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#4ade80', fontSize: 14 }}>Done{item.change_log_id ? ' · logged' : ''}</span>
-  }
-  return (
-    <select value={item.status} onClick={e => e.stopPropagation()}
-      onChange={e => { const v = e.target.value; v === 'done' ? onComplete(item) : onMove(item, v) }}
-      style={{ background: `${s.color}1f`, color: item.status === 'todo' ? C.text : '#93c5fd', border: 'none', borderRadius: 8, padding: '6px 8px', fontSize: 14, cursor: 'pointer', outline: 'none' }}>
-      {STATUSES.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
-  )
-}
-
-const Due = ({ item }) => {
-  const d = dueInfo(item)
-  return d ? <span style={{ color: d.color, fontSize: 14, whiteSpace: 'nowrap' }}>{d.label}</span> : <span style={{ color: C.faint }}>—</span>
-}
-
-const Priority = ({ value }) => {
-  const p = priorityMeta(value)
-  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: value === 'high' ? '#f87171' : C.muted, fontSize: 14 }}>
-    <span style={{ width: 8, height: 8, borderRadius: '50%', background: p.color }} />{p.label}
-  </span>
-}
-
-export function ActionTable({ items, showAccount, onOpen, onMove, onComplete }) {
-  return (
-    <div style={{ border: `1px solid ${C.border}`, borderRadius: 12, overflowX: 'auto', background: C.card }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 820 }}>
-        <thead>
-          <tr>
-            <th style={{ ...th, width: 22, paddingRight: 0 }} />
-            <th style={th}>Action item</th>
-            {showAccount && <th style={th}>Account</th>}
-            <th style={th}>Status</th>
-            <th style={th}>Priority</th>
-            <th style={th}>Due</th>
-            <th style={th}>Assigned</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map(it => {
-            const done = it.status === 'done'
-            return (
-              <tr key={it.id} onClick={() => onOpen(it)} style={{ cursor: 'pointer', opacity: done ? 0.6 : 1 }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.025)' }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
-                <td style={{ ...td, paddingRight: 0 }}><CheckCircle done={done} onClick={() => done ? onOpen(it) : onComplete(it)} /></td>
-                <td style={{ ...td, maxWidth: 420 }}>
-                  <div style={{ fontWeight: 550, lineHeight: 1.4 }}>{it.title}</div>
-                  {(it.details || it.requested_by) && (
-                    <div style={{ color: C.muted, fontSize: 13.5, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {it.requested_by && <>From {it.requested_by}{it.details ? ' · ' : ''}</>}{it.details}
-                    </div>
-                  )}
-                </td>
-                {showAccount && <td style={{ ...td, whiteSpace: 'nowrap', color: C.muted }}>{it.ad_account || '—'}</td>}
-                <td style={td}><StatusSelect item={it} onMove={onMove} onComplete={onComplete} /></td>
-                <td style={td}><Priority value={it.priority} /></td>
-                <td style={td}><Due item={it} /></td>
-                <td style={{ ...td, whiteSpace: 'nowrap', color: it.assignee ? C.text : C.faint }}>{it.assignee || '—'}</td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
   )
 }
 

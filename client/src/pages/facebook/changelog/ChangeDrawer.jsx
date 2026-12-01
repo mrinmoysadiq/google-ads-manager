@@ -53,7 +53,7 @@ const fromEntry = (e) => blank({
 
 // Slide-in form for logging or editing a change.
 // mode: 'new' | 'edit' | 'duplicate' | 'complete' (marks `actionItem` done and logs this change)
-export default function ChangeDrawer({ mode, entry, seed, actionItem, directory, buyers, defaultFolderId, onClose, onSaved }) {
+export default function ChangeDrawer({ mode, entry, seed, actionItem, directory, buyers, defaultFolderId, onClose, onSaved, onDelete }) {
   const { accounts, folders, addAccount, addFolder } = directory
   const isEdit = mode === 'edit'
   const isComplete = mode === 'complete'
@@ -213,7 +213,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
               {LEVELS.map(l => {
                 const on = form.change_level === l.value
                 return (
-                  <button key={l.value} role="radio" aria-checked={on} onClick={() => set('change_level', l.value)}
+                  <button key={l.value} role="radio" aria-checked={on} onClick={() => set('change_level', on ? '' : l.value)}
                     style={{ border: 'none', borderRadius: 6, padding: '9px 4px', fontSize: 14, fontWeight: 600, cursor: 'pointer', background: on ? `${l.color}26` : 'transparent', color: on ? l.color : C.muted, transition: 'background .12s' }}>
                     {l.short}
                   </button>
@@ -269,6 +269,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
         </div>
 
         <footer style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 24px', borderTop: `1px solid ${C.border}`, background: 'rgba(0,0,0,0.15)' }}>
+          {isEdit && onDelete && <button onClick={() => { onClose(); onDelete(entry) }} style={{ ...btn.ghost, color: '#f87171' }}>Delete</button>}
           <span style={{ color: C.faint, fontSize: 13, marginRight: 'auto', whiteSpace: 'nowrap', ...(isComplete ? { visibility: 'hidden' } : {}) }} title={isEdit ? 'Ctrl/⌘ + Enter saves' : 'Ctrl/⌘ + Enter saves · add Shift to save & log another'}>⌘↵ to save</span>
           <button onClick={requestClose} style={btn.ghost}>Cancel</button>
           {!isEdit && !isComplete && <button onClick={() => save(true)} disabled={saving} style={btn.ghost}>Save & another</button>}
