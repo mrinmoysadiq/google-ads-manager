@@ -39,6 +39,11 @@ export const getReplies = (leadId) => api.get(`/linkedin/leads/${leadId}/replies
 export const createReply = (leadId, data) => api.post(`/linkedin/leads/${leadId}/replies`, data).then(r => r.data)
 export const deleteReply = (leadId, id) => api.delete(`/linkedin/leads/${leadId}/replies/${id}`).then(r => r.data)
 
+// Lead magnets
+export const getLeadMagnets = (leadId) => api.get(`/linkedin/leads/${leadId}/magnets`).then(r => r.data)
+export const createLeadMagnet = (leadId, data) => api.post(`/linkedin/leads/${leadId}/magnets`, data).then(r => r.data)
+export const deleteLeadMagnet = (leadId, id) => api.delete(`/linkedin/leads/${leadId}/magnets/${id}`).then(r => r.data)
+
 // Comments
 export const getComments = (leadId) => api.get(`/linkedin/leads/${leadId}/comments`).then(r => r.data)
 export const createComment = (leadId, data) => api.post(`/linkedin/leads/${leadId}/comments`, data).then(r => r.data)

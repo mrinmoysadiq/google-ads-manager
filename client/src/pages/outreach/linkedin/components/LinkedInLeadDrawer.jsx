@@ -13,6 +13,8 @@ import {
   toggleFollowupSeen,
   createReply,
   deleteReply,
+  createLeadMagnet,
+  deleteLeadMagnet,
   getComments,
   createComment,
   markCommentsRead,
@@ -359,6 +361,59 @@ function ReplyRow({ reply, onDelete }) {
           onMouseLeave={e => { e.currentTarget.style.color = '#555'; e.currentTarget.style.backgroundColor = 'transparent' }}
           title="Delete reply"
         >✕</button>
+      </div>
+    </div>
+  )
+}
+
+// ─── Sub-component: LeadMagnetGallery ────────────────────────────────────────
+// Unlike Source Image (a single ImagePasteZone), this holds many images — a
+// grid of thumbnails plus one always-empty paste zone for adding another.
+
+function MagnetThumb({ magnet, onDelete }) {
+  const [lightbox, setLightbox] = useState(false)
+  return (
+    <div style={{ position: 'relative', display: 'inline-block' }}>
+      {lightbox && <ImageLightbox src={magnet.image} onClose={() => setLightbox(false)} />}
+      <img
+        src={magnet.image}
+        alt="Lead magnet"
+        onClick={() => setLightbox(true)}
+        style={{ width: '120px', height: '120px', objectFit: 'cover', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', display: 'block', cursor: 'zoom-in' }}
+      />
+      <button
+        type="button"
+        onClick={onDelete}
+        title="Remove image"
+        style={{
+          position: 'absolute', top: '6px', right: '6px',
+          background: 'rgba(0,0,0,0.6)', color: '#fff', border: 'none',
+          borderRadius: '50%', width: '20px', height: '20px',
+          fontSize: '12px', cursor: 'pointer', lineHeight: 1,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}
+      >✕</button>
+    </div>
+  )
+}
+
+function LeadMagnetGallery({ magnets = [], onAdd, onDelete }) {
+  const [adding, setAdding] = useState(false)
+
+  const handleAdd = async (image) => {
+    if (!image) return
+    setAdding(true)
+    try { await onAdd(image) } finally { setAdding(false) }
+  }
+
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+      {magnets.map(m => (
+        <MagnetThumb key={m.id} magnet={m} onDelete={() => onDelete(m.id)} />
+      ))}
+      <div style={{ width: '120px' }}>
+        <ImagePasteZone value={null} onChange={handleAdd} accentColor="#0a66c2" />
+        {adding && <div style={{ fontSize: '11px', color: '#8a8680', marginTop: '4px' }}>Saving…</div>}
       </div>
     </div>
   )
@@ -781,6 +836,16 @@ export default function LinkedInLeadDrawer({
   const handleDeleteReply = async (id) => {
     await deleteReply(leadId, id)
     setLead(prev => ({ ...prev, replies: (prev.replies || []).filter(r => r.id !== id) }))
+  }
+
+  const handleAddMagnet = async (image) => {
+    const created = await createLeadMagnet(leadId, { image })
+    setLead(prev => ({ ...prev, magnets: [...(prev.magnets || []), created] }))
+  }
+
+  const handleDeleteMagnet = async (id) => {
+    await deleteLeadMagnet(leadId, id)
+    setLead(prev => ({ ...prev, magnets: (prev.magnets || []).filter(m => m.id !== id) }))
   }
 
   // Read state now depends on which side of the conversation the viewer is on
@@ -1212,6 +1277,13 @@ export default function LinkedInLeadDrawer({
                           }}
                           accentColor="#0a66c2"
                         />
+                      </div>
+
+                      <div style={{ gridColumn: '1 / -1' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          Lead Magnet <span style={{ color: '#555', textTransform: 'none', letterSpacing: 'normal' }}>(paste multiple images)</span>
+                        </label>
+                        <LeadMagnetGallery magnets={lead.magnets || []} onAdd={handleAddMagnet} onDelete={handleDeleteMagnet} />
                       </div>
                     </div>
 

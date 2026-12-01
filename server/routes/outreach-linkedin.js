@@ -321,7 +321,11 @@ router.get('/leads/:id', (req, res) => {
     ).all(id);
     const comments = annotateCommentsForViewer(rawComments, lead.specialist_id, reqUser);
 
-    res.json({ ...lead, engagements, history, followups, replies, comments });
+    const magnets = db.prepare(
+      'SELECT * FROM linkedin_lead_magnets WHERE lead_id = ? ORDER BY created_at ASC'
+    ).all(id);
+
+    res.json({ ...lead, engagements, history, followups, replies, comments, magnets });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch lead' });
@@ -454,6 +458,7 @@ router.delete('/trash/permanent/:id', (req, res) => {
     db.prepare('DELETE FROM linkedin_followups WHERE lead_id = ?').run(id);
     db.prepare('DELETE FROM linkedin_lead_replies WHERE lead_id = ?').run(id);
     db.prepare('DELETE FROM linkedin_lead_comments WHERE lead_id = ?').run(id);
+    db.prepare('DELETE FROM linkedin_lead_magnets WHERE lead_id = ?').run(id);
     db.prepare('DELETE FROM linkedin_leads WHERE id = ?').run(id);
     res.json({ success: true });
   } catch (err) {
@@ -619,6 +624,55 @@ router.delete('/leads/:leadId/replies/:id', (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to delete reply' });
+  }
+});
+
+// ─── LEAD MAGNETS ─────────────────────────────────────────────────────────────
+// A gallery of reference images for the lead (e.g. content ideas to pitch as a
+// lead magnet) — unlike source_image, multiple images can be attached.
+
+router.get('/leads/:leadId/magnets', (req, res) => {
+  try {
+    const { leadId } = req.params;
+    const magnets = db.prepare('SELECT * FROM linkedin_lead_magnets WHERE lead_id = ? ORDER BY created_at ASC').all(leadId);
+    res.json(magnets);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch lead magnets' });
+  }
+});
+
+router.post('/leads/:leadId/magnets', (req, res) => {
+  try {
+    const { leadId } = req.params;
+    const { image, caption } = req.body;
+    if (!image) return res.status(400).json({ error: 'Image required' });
+    const lead = db.prepare('SELECT id FROM linkedin_leads WHERE id = ?').get(leadId);
+    if (!lead) return res.status(404).json({ error: 'Lead not found' });
+
+    const result = db.prepare(`
+      INSERT INTO linkedin_lead_magnets (lead_id, image, caption)
+      VALUES (?, ?, ?)
+    `).run(leadId, image, caption || null);
+
+    const created = db.prepare('SELECT * FROM linkedin_lead_magnets WHERE id = ?').get(result.lastInsertRowid);
+    res.status(201).json(created);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to save lead magnet' });
+  }
+});
+
+router.delete('/leads/:leadId/magnets/:id', (req, res) => {
+  try {
+    const { leadId, id } = req.params;
+    const existing = db.prepare('SELECT id FROM linkedin_lead_magnets WHERE id = ? AND lead_id = ?').get(id, leadId);
+    if (!existing) return res.status(404).json({ error: 'Lead magnet not found' });
+    db.prepare('DELETE FROM linkedin_lead_magnets WHERE id = ?').run(id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to delete lead magnet' });
   }
 });
 
