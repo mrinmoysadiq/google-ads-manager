@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import FbNav from './shared/FbNav'
 
 const CARDS = [
   {
@@ -26,8 +27,8 @@ const CARDS = [
     accent: '#a78bfa',
     accentAlpha: 'rgba(167,139,250,0.18)',
     label: 'Accounts',
-    desc: 'Master sheet of all Facebook ad accounts — custom fields, target CPL, performance data, and change history at a glance.',
-    tags: ['Custom Fields', 'CPL Tracking', 'Change History'],
+    desc: 'Every ad account, grouped into client folders (one per agency) — custom fields, target CPL, performance and history at a glance.',
+    tags: ['Client Folders', 'CPL Tracking', 'Quick Add'],
   },
   {
     to: '/facebook/audit-log',
@@ -54,14 +55,16 @@ const CARDS = [
     accent: '#fb923c',
     accentAlpha: 'rgba(251,146,60,0.18)',
     label: 'Change Log',
-    desc: 'Full history of changes made across all accounts — account, campaign, ad set, and ad level entries with reasons and media buyer.',
-    tags: ['All Levels', 'Filtered View', 'Auto-logged Ads'],
+    desc: 'A day-by-day timeline of every change, browsable by agency folder or account — log a change in seconds, with the why.',
+    tags: ['By Client', 'Timeline', 'Export CSV'],
   },
 ]
 
 export default function FbHome() {
   return (
-    <div style={{ minHeight: '100vh', background: '#1b1b1b', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
+    <div style={{ minHeight: '100vh', background: '#1b1b1b' }}>
+    <FbNav />
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '56px 20px' }}>
 
       {/* Badge */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#242424', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: '12px 24px', marginBottom: 40 }}>
@@ -112,6 +115,7 @@ export default function FbHome() {
           </Link>
         ))}
       </div>
+    </div>
     </div>
   )
 }

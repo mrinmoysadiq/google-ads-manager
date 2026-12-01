@@ -4,6 +4,8 @@ import Select from 'react-select'
 import toast from 'react-hot-toast'
 import api from '../../utils/api'
 import { fmtDate, todayLocal, daysAgoLocal } from '../../utils/dates'
+import FbNav from './shared/FbNav'
+import { groupAccountOptions } from './shared/fbUi'
 
 function isoDate(d) {
   const y = d.getFullYear()
@@ -49,6 +51,7 @@ export default function FbAuditLog() {
   const [loading, setLoading] = useState(false)
   const [adAccounts, setAdAccounts] = useState([])
   const [mediaBuyers, setMediaBuyers] = useState([])
+  const [folders, setFolders] = useState([])
 
   const [selectedAccount, setSelectedAccount] = useState(null)
   const [selectedBuyer, setSelectedBuyer] = useState(null)
@@ -60,8 +63,9 @@ export default function FbAuditLog() {
   const [viewMode, setViewMode] = useState('calendar') // 'calendar' | 'table'
 
   useEffect(() => {
-    Promise.all([api.get('/facebook/ad-accounts'), api.get('/facebook/media-buyers')])
-      .then(([a, b]) => {
+    Promise.all([api.get('/facebook/ad-accounts'), api.get('/facebook/media-buyers'), api.get('/facebook/folders')])
+      .then(([a, b, f]) => {
+        setFolders(f.data || [])
         setAdAccounts(a.data.filter(x => x.active))
         setMediaBuyers(b.data.filter(x => x.active).map(x => ({ value: x.name, label: x.name })))
       })
@@ -145,14 +149,12 @@ export default function FbAuditLog() {
 
   return (
     <div className="min-h-screen bg-[#1b1b1b]">
+      <FbNav />
       <div className="max-w-7xl mx-auto px-4 py-6">
 
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <div className="mb-1">
-              <Link to="/facebook" className="text-[#8a8680] hover:text-[#c5c1b9] transition-colors text-sm">← Facebook & Meta Ads</Link>
-            </div>
             <h1 className="text-2xl font-bold text-[#c5c1b9]">Daily Audit Log</h1>
             <p className="text-[#8a8680] text-sm mt-0.5">Track completed daily audits — red cells = missing audit for that day</p>
           </div>
@@ -169,7 +171,7 @@ export default function FbAuditLog() {
                 : <><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>Calendar View</>
               }
             </button>
-            <Link to="/facebook/trash"
+            <Link to="/facebook/admin?section=trash"
               className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all"
               style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#8a8680', border: '1px solid rgba(255,255,255,0.08)' }}
               onMouseEnter={e => { e.currentTarget.style.color = '#c5c1b9'; e.currentTarget.style.borderColor = 'rgba(239,68,68,0.4)' }}
@@ -187,9 +189,9 @@ export default function FbAuditLog() {
         {/* Filters row */}
         <div className="rounded-xl p-4 mb-5" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' }}>
           <div className="flex flex-wrap items-end gap-3">
-            <div className="w-48">
+            <div className="w-56">
               <label className="block text-xs text-[#8a8680] mb-1">Ad Account</label>
-              <Select options={[{ value: '', label: 'All Accounts' }, ...adAccounts.map(a => ({ value: a.name, label: a.name }))]}
+              <Select options={[{ value: '', label: 'All Accounts' }, ...groupAccountOptions(adAccounts, folders)]}
                 value={selectedAccount} onChange={handleAccountFilter}
                 placeholder="All…" styles={selectStyles} isClearable />
             </div>

@@ -368,6 +368,22 @@ PATCH  /settings
 
 ---
 
+## 6b. Meta (Facebook) Ads module
+
+- **Client folders**: `fb_folders` (name, color, notes) — one per agency; `fb_ad_accounts.folder_id` (NULL = no folder).
+  Deleting a folder only un-files its accounts. API: `/api/facebook/folders`, `POST /ad-accounts/move { ids, folder_id }`.
+- History rows (`fb_change_log`, `fb_audit_sessions`) reference accounts **by name** — `PATCH /ad-accounts/:id` with a new
+  name rewrites them. Change levels are always `'Account Level' | 'Campaign Level' | 'Ad Set Level' | 'Ad Level'`.
+- Accounts can be added from anywhere: `shared/AccountSelect.jsx` (type a new name) and `shared/QuickAccountModal.jsx`
+  (can also create a folder inline). A non-admin who adds an account is auto-assigned to it as media buyer.
+- Shared client code lives in `pages/facebook/shared/` (`fbApi.js`, `fbUi.js` = colours/levels/change types/select styles,
+  `FbNav.jsx` = module tab bar on every page, `useFbDirectory.js`). Change log UI is `FbChangeLog.jsx` + `changelog/`
+  (client sidebar, day-grouped timeline, slide-in form). Scope is in the URL: `?folder=<id>`, `?account=<name>`, `?unfiled=1`.
+- `GET /change-log/stats` respects the current filters; `/change-log/account-counts` feeds sidebar counts;
+  `/change-log/suggestions?ad_account=` returns previously used campaign / ad set / ad names.
+
+---
+
 ## 7. Database Schema Quick Reference
 
 ### App Users (JWT auth)

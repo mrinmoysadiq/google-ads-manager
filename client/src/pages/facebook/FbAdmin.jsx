@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../../utils/api'
 import { fmtDate } from '../../utils/dates'
+import FbNav from './shared/FbNav'
+import FolderModal from './shared/FolderModal'
+import { folderColor } from './shared/fbUi'
 
 const fb = {
   get: (path, cfg) => api.get(`/facebook${path}`, cfg),
@@ -59,7 +62,7 @@ function Spinner() {
 
 function AdminCard({ id, title, subtitle, children }) {
   return (
-    <div id={id} className="bg-[#242424] border border-white/[0.08] rounded-xl p-6 scroll-mt-6">
+    <div id={id} className="bg-[#242424] border border-white/[0.08] rounded-xl p-6 scroll-mt-32">
       <h2 className="text-base font-semibold text-[#c5c1b9] mb-1">{title}</h2>
       {subtitle && <p className="text-xs text-[#8a8680] mb-5">{subtitle}</p>}
       {children}
@@ -336,7 +339,42 @@ function CampaignGroupsPanel({ account }) {
 }
 
 // ── Ad Accounts (full CRUD: name, website, notes, custom fields) + nested campaign groups ──
-function ManageAccounts({ accounts, fields, onSaved }) {
+function ManageFolders({ folders, accounts, onSaved }) {
+  const [modal, setModal] = useState(null)
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+        <button onClick={() => setModal({})} style={{ background: '#575ECF', border: 'none', borderRadius: 8, padding: '8px 16px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 13 }}>+ New folder</button>
+      </div>
+      {folders.length === 0 ? (
+        <p style={{ color: '#8a8680', textAlign: 'center', padding: 16, fontSize: 13 }}>No folders yet. Create one per agency and put its clients’ ad accounts inside.</p>
+      ) : folders.map(f => {
+        const inFolder = accounts.filter(a => a.folder_id === f.id)
+        return (
+          <div key={f.id} style={{ background: '#2a2a2a', borderRadius: 8, marginBottom: 8, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 3, background: folderColor(f), flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ color: '#c5c1b9', fontWeight: 500 }}>{f.name}</span>
+              <span style={{ color: '#8a8680', fontSize: 12, marginLeft: 8 }}>{inFolder.length} account{inFolder.length === 1 ? '' : 's'}</span>
+              {inFolder.length > 0 && (
+                <div style={{ color: '#5f5c57', fontSize: 12, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{inFolder.map(a => a.name).join(' · ')}</div>
+              )}
+            </div>
+            <button onClick={() => setModal(f)} style={smallBtn}>Edit</button>
+          </div>
+        )
+      })}
+      {modal && (
+        <FolderModal folder={modal.id ? { ...modal, account_count: accounts.filter(a => a.folder_id === modal.id).length } : null}
+          onClose={() => setModal(null)}
+          onSaved={() => { setModal(null); onSaved() }}
+          onDeleted={() => { setModal(null); onSaved() }} />
+      )}
+    </div>
+  )
+}
+
+function ManageAccounts({ accounts, fields, folders, onSaved }) {
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -344,12 +382,12 @@ function ManageAccounts({ accounts, fields, onSaved }) {
 
   function openAdd() {
     setEditingId('new')
-    setForm({ name: '', website: '', notes: '', custom_fields: {} })
+    setForm({ name: '', website: '', notes: '', folder_id: '', custom_fields: {} })
   }
 
   function openEdit(a) {
     setEditingId(a.id)
-    setForm({ name: a.name, website: a.website || '', notes: a.notes || '', custom_fields: a.custom_fields || {} })
+    setForm({ name: a.name, website: a.website || '', notes: a.notes || '', folder_id: a.folder_id || '', custom_fields: a.custom_fields || {} })
   }
 
   function close() { setEditingId(null); setForm(null) }
@@ -358,11 +396,12 @@ function ManageAccounts({ accounts, fields, onSaved }) {
     if (!form?.name?.trim()) { toast.error('Name is required'); return }
     setSaving(true)
     try {
+      const payload = { ...form, folder_id: form.folder_id || null }
       if (editingId === 'new') {
-        await fb.post('/ad-accounts', form)
+        await fb.post('/ad-accounts', payload)
         toast.success('Account created')
       } else {
-        await fb.patch(`/ad-accounts/${editingId}`, form)
+        await fb.patch(`/ad-accounts/${editingId}`, payload)
         toast.success('Account updated')
       }
       onSaved()
@@ -408,6 +447,13 @@ function ManageAccounts({ accounts, fields, onSaved }) {
               <input value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="e.g. Acme Corp" style={inputStyle} />
             </div>
             <div>
+              <label style={labelStyle}>FOLDER</label>
+              <select value={form.folder_id} onChange={e => setForm(p => ({ ...p, folder_id: e.target.value ? Number(e.target.value) : '' }))} style={inputStyle}>
+                <option value="">No folder</option>
+                {folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+              </select>
+            </div>
+            <div>
               <label style={labelStyle}>WEBSITE</label>
               <input value={form.website} onChange={e => setForm(p => ({ ...p, website: e.target.value }))} placeholder="https://example.com" style={inputStyle} />
             </div>
@@ -438,6 +484,11 @@ function ManageAccounts({ accounts, fields, onSaved }) {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
               <span style={{ color: '#c5c1b9', fontWeight: 500 }}>{a.name}</span>
+              {a.folder_name && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#8a8680', fontSize: 12, marginLeft: 10 }}>
+                  <span style={{ width: 7, height: 7, borderRadius: 2, background: a.folder_color || '#575ECF' }} />{a.folder_name}
+                </span>
+              )}
               {!a.active && <span style={{ color: '#8a8680', fontSize: 11, marginLeft: 8 }}>inactive</span>}
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -797,17 +848,20 @@ export default function FbAdmin() {
   const [fields, setFields] = useState([])
   const [trashSessions, setTrashSessions] = useState([])
   const [trashAccounts, setTrashAccounts] = useState([])
+  const [folders, setFolders] = useState([])
   const [loading, setLoading] = useState(true)
 
   const fetchAll = useCallback(async () => {
     setLoading(true)
     try {
-      const [b, a, f, t] = await Promise.all([
+      const [b, a, f, t, fo] = await Promise.all([
         fb.get('/media-buyers'),
         fb.get('/ad-accounts?all=1'),
         fb.get('/account-fields?all=1'),
         fb.get('/trash'),
+        fb.get('/folders'),
       ])
+      setFolders(Array.isArray(fo.data) ? fo.data : [])
       setBuyers(b.data)
       setAccounts(Array.isArray(a.data) ? a.data : [])
       setFields(Array.isArray(f.data) ? f.data : [])
@@ -823,8 +877,8 @@ export default function FbAdmin() {
     if (loading) return
     const section = searchParams.get('section')
     if (!section) return
-    const el = document.getElementById(section)
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // Wait a frame so the cards have laid out, then jump (smooth scroll can stall right after load)
+    requestAnimationFrame(() => document.getElementById(section)?.scrollIntoView({ block: 'start' }))
   }, [loading, searchParams])
 
   async function restoreTrash(type, id, label) {
@@ -854,6 +908,7 @@ export default function FbAdmin() {
     return ['__last_audit__', '__7d_cpl__', '__3d_cpl__', ...pf.map(f => f.field_key), '__notes__']
   }
   function reconcileColOrder(saved, pf) {
+    if (!saved || !saved.length) return defaultColOrder(pf)
     const validKeys = new Set([...BUILTIN_COLS.map(c => c.key), ...pf.map(f => f.field_key)])
     const filtered = (saved || []).filter(k => validKeys.has(k))
     for (const k of validKeys) {
@@ -885,15 +940,17 @@ export default function FbAdmin() {
 
   return (
     <div className="min-h-screen bg-[#1b1b1b] text-[#c5c1b9]">
+      <FbNav />
       <div className="max-w-4xl mx-auto px-6 py-8">
-        <nav className="flex items-center gap-2 text-sm text-[#8a8680] mb-6">
-          <Link to="/facebook" className="hover:text-[#c5c1b9] transition-colors">Facebook Ads</Link>
-          <span className="text-white/20">/</span>
-          <span className="text-[#c5c1b9] font-medium">Admin</span>
-        </nav>
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-[#c5c1b9] tracking-tight">Facebook Ads Admin</h1>
-          <p className="text-sm text-[#8a8680] mt-1">Manage media buyers, ad accounts, custom fields, columns and trash.</p>
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-[#c5c1b9] tracking-tight">Meta Ads settings</h1>
+          <p className="text-sm text-[#8a8680] mt-1">Media buyers, client folders, ad accounts, custom fields, columns and trash.</p>
+          <div className="flex flex-wrap gap-2 mt-4">
+            {[['media-buyers', 'Media buyers'], ['folders', 'Folders'], ['ad-accounts', 'Ad accounts'], ['custom-fields', 'Custom fields'], ['column-order', 'Columns'], ['trash', 'Trash']].map(([id, label]) => (
+              <a key={id} href={`#${id}`} onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
+                className="px-3 py-1.5 rounded-full text-xs font-medium text-[#8a8680] hover:text-[#c5c1b9] border border-white/10 hover:border-white/20 transition-colors">{label}</a>
+            ))}
+          </div>
         </div>
         {loading ? (
           <div className="flex items-center justify-center py-24"><Spinner /></div>
@@ -904,8 +961,12 @@ export default function FbAdmin() {
                 items={buyers} setItems={setBuyers} endpoint="/media-buyers" />
             </AdminCard>
 
-            <AdminCard id="ad-accounts" title="Ad Accounts" subtitle="Facebook/Meta ad accounts to review. Expand any account to manage its campaign groups and target CPLs.">
-              <ManageAccounts accounts={accounts} fields={activeFields} onSaved={fetchAll} />
+            <AdminCard id="folders" title="Client Folders" subtitle="Group the ad accounts that belong to one agency. Deleting a folder keeps its accounts.">
+              <ManageFolders folders={folders} accounts={accounts} onSaved={fetchAll} />
+            </AdminCard>
+
+            <AdminCard id="ad-accounts" title="Ad Accounts" subtitle="Facebook/Meta ad accounts to review. Expand any account to manage its campaign groups and target CPLs. (You can also add accounts straight from Accounts or the Change log.)">
+              <ManageAccounts accounts={accounts} fields={activeFields} folders={folders} onSaved={fetchAll} />
             </AdminCard>
 
             <AdminCard id="custom-fields" title="Custom Fields" subtitle="Define extra fields tracked per ad account, and pin any of them as a column in the accounts table.">

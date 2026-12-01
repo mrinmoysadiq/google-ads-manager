@@ -1,9 +1,14 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../../utils/api';
 import { getUser } from '../../utils/auth';
 import { todayLocal, fmtDate } from '../../utils/dates';
+import FbNav from './shared/FbNav';
+import FolderModal from './shared/FolderModal';
+import QuickAccountModal from './shared/QuickAccountModal';
+import { fbApi } from './shared/fbApi';
+import { C, btn as fbBtn, folderColor, levelMeta } from './shared/fbUi';
 
 const fb = {
   get: (path, cfg) => api.get(`/facebook${path}`, cfg),
@@ -12,15 +17,6 @@ const fb = {
   delete: (path) => api.delete(`/facebook${path}`),
 };
 
-const NAV_LINKS = [
-  { label: '← Hub', path: '/facebook' },
-  { label: 'Daily Checklist', path: '/facebook/start' },
-  { label: 'Accounts', path: '/facebook/accounts' },
-  { label: 'Audit Log', path: '/facebook/audit-log' },
-  { label: 'Change Log', path: '/facebook/changelog' },
-  { label: 'Admin', path: '/facebook/admin' },
-  { label: '🗑 Trash', path: '/facebook/admin?section=trash' },
-];
 
 const FIELD_TYPES = [
   { value: 'text', label: 'Short Text', icon: 'T' },
@@ -56,6 +52,7 @@ function defaultColOrder(pinnedFields) {
 }
 
 function reconcileColOrder(saved, pinnedFields) {
+  if (!saved || !saved.length) return defaultColOrder(pinnedFields);
   const valid = new Set([...BUILTIN_KEYS, ...pinnedFields.map(f => f.field_key)]);
   const filtered = (saved || []).filter(k => valid.has(k));
   // Add any valid keys missing from saved order
@@ -331,7 +328,8 @@ function PerfEditModal({ sessionId, initialData, onSave, onClose }) {
 }
 
 // ─── Account Drawer ───────────────────────────────────────────────────────────
-function AccountDrawer({ accountId, fields, onClose, onFieldsSaved, onDelete }) {
+function AccountDrawer({ accountId, fields, folders, onClose, onFieldsSaved, onDelete }) {
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('info');
@@ -358,6 +356,25 @@ function AccountDrawer({ accountId, fields, onClose, onFieldsSaved, onDelete }) 
               <>
                 <h2 style={{ color: '#c5c1b9', margin: 0, fontSize: 18, fontWeight: 700 }}>{data?.name}</h2>
                 {data?.website && <a href={data.website} target="_blank" rel="noopener noreferrer" style={{ color: '#575ECF', fontSize: 13, textDecoration: 'none' }}>{data.website.replace(/^https?:\/\//, '')}</a>}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: 2, background: data?.folder_id ? folderColor(folders.find(f => f.id === data.folder_id)) : C.faint }} />
+                  <select value={data?.folder_id || ''} aria-label="Folder"
+                    onChange={async e => {
+                      const folder_id = e.target.value ? Number(e.target.value) : null;
+                      try {
+                        await fbApi.updateAccount(data.id, { folder_id });
+                        setData(d => ({ ...d, folder_id }));
+                        toast.success(folder_id ? `Moved to ${folders.find(f => f.id === folder_id)?.name}` : 'Removed from folder');
+                        onFieldsSaved?.();
+                      } catch { toast.error('Failed to move account'); }
+                    }}
+                    style={{ background: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, padding: '4px 8px', color: '#c5c1b9', fontSize: 12.5, cursor: 'pointer' }}>
+                    <option value="">No folder</option>
+                    {folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+                  </select>
+                  <button onClick={() => navigate(`/facebook/changelog?account=${encodeURIComponent(data.name)}`)}
+                    style={{ ...smallBtn, fontSize: 12.5, color: '#a5aaee' }}>Open change log →</button>
+                </div>
               </>
             )}
           </div>
@@ -610,14 +627,13 @@ function DrawerAudit({ sessions }) {
 
 function DrawerChangelog({ entries }) {
   if (!entries?.length) return <p style={{ color: '#8a8680', fontSize: 13 }}>No change log entries recorded for this account yet.</p>;
-  const levelColor = { Account: '#3b82f6', Campaign: '#8b5cf6', 'Ad Set': '#f59e0b', Ad: '#22c55e' };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {entries.map(e => (
         <div key={e.id} style={{ background: '#242424', borderRadius: 8, padding: '12px 16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-            <span style={{ color: '#c5c1b9', fontWeight: 500, fontSize: 14 }}>{e.date}</span>
-            <span style={{ background: `${levelColor[e.change_level] || '#8a8680'}22`, color: levelColor[e.change_level] || '#8a8680', borderRadius: 20, padding: '2px 10px', fontSize: 11, fontWeight: 600 }}>{e.change_level}</span>
+            <span style={{ color: '#c5c1b9', fontWeight: 500, fontSize: 14 }}>{fmtDate(e.date)}</span>
+            <span style={{ background: `${levelMeta(e.change_level).color}22`, color: levelMeta(e.change_level).color, borderRadius: 20, padding: '2px 10px', fontSize: 11, fontWeight: 600 }}>{levelMeta(e.change_level).short}</span>
           </div>
           {e.what_changed && <p style={{ color: '#c5c1b9', fontSize: 13, margin: '4px 0', lineHeight: 1.5 }}>{e.what_changed}</p>}
           {e.why_changed && <p style={{ color: '#8a8680', fontSize: 12, margin: 0 }}>Why: {e.why_changed}</p>}
@@ -653,15 +669,28 @@ export default function FbAccounts() {
   const [cellEdit, setCellEdit] = useState(null); // { accountId, fieldDef, value }
   const [perfEdit, setPerfEdit] = useState(null); // { sessionId, data, accountId }
   const [campaignBreakdown, setCampaignBreakdown] = useState(null); // { account, data }
+  const [folders, setFolders] = useState([]);
+  const [folderFilter, setFolderFilter] = useState(''); // '' = all, folder id, or 'none'
+  const [folderModal, setFolderModal] = useState(null); // {} new | folder edit
+  const [accountModal, setAccountModal] = useState(null); // { folderId }
+  const [collapsed, setCollapsed] = useState(() => { try { return new Set(JSON.parse(localStorage.getItem('fb_accounts_collapsed') || '[]')); } catch { return new Set(); } });
+  const toggleGroup = key => setCollapsed(prev => {
+    const next = new Set(prev);
+    next.has(key) ? next.delete(key) : next.add(key);
+    try { localStorage.setItem('fb_accounts_collapsed', JSON.stringify([...next])); } catch { /* ignore */ }
+    return next;
+  });
 
   const fetchAll = useCallback(async () => {
     try {
-      const [acctRes, fieldRes] = await Promise.all([
+      const [acctRes, fieldRes, folderRes] = await Promise.all([
         fb.get('/ad-accounts?all=1'),
         fb.get('/account-fields?all=1'),
+        fb.get('/folders'),
       ]);
       setAccounts(Array.isArray(acctRes.data) ? acctRes.data : []);
       setFields(Array.isArray(fieldRes.data) ? fieldRes.data : []);
+      setFolders(Array.isArray(folderRes.data) ? folderRes.data : []);
     } catch {
       toast.error('Failed to load accounts');
     } finally { setLoading(false); }
@@ -707,8 +736,10 @@ export default function FbAccounts() {
     // Search
     if (search) {
       const q = search.toLowerCase();
-      if (!a.name.toLowerCase().includes(q) && !(a.website || '').toLowerCase().includes(q) && !(a.notes || '').toLowerCase().includes(q)) return false;
+      if (![a.name, a.website, a.notes, a.folder_name].some(v => (v || '').toLowerCase().includes(q))) return false;
     }
+    if (folderFilter === 'none' && a.folder_id) return false;
+    if (folderFilter && folderFilter !== 'none' && a.folder_id !== folderFilter) return false;
     // Tag filter — account must have ALL selected tags
     if (selectedTags.length > 0) {
       const acctTags = tagFields.flatMap(f => {
@@ -721,6 +752,14 @@ export default function FbAccounts() {
     return true;
   });
 
+  // Rows grouped by client folder; accounts outside a folder come last
+  const groups = [
+    ...folders.map(f => ({ key: f.id, folder: f, accounts: filtered.filter(a => a.folder_id === f.id) })),
+    { key: 'none', folder: null, accounts: filtered.filter(a => !a.folder_id) },
+  ].filter(g => g.accounts.length > 0 || (g.folder && !search && !buyerFilter && !selectedTags.length && (!folderFilter || folderFilter === g.key)));
+  const colCount = columnOrder.length + 2;
+  const anyFilter = search || selectedTags.length || buyerFilter || folderFilter;
+
   function toggleTag(tag) {
     setSelectedTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);
   }
@@ -729,32 +768,21 @@ export default function FbAccounts() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#1b1b1b' }}>
-      {/* Nav */}
-      <div style={{ background: '#1e1e1e', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 28px', display: 'flex', alignItems: 'center', gap: 2 }}>
-          {NAV_LINKS.map(link => (
-            <button key={link.path} onClick={() => navigate(link.path)}
-              style={{ background: 'none', border: 'none', padding: '16px 14px', cursor: 'pointer', fontSize: 14, fontWeight: 500, borderBottom: link.path === '/facebook/accounts' ? '2px solid #575ECF' : '2px solid transparent', color: link.path === '/facebook/accounts' ? '#575ECF' : link.path === '/facebook' ? '#555' : '#8a8680', transition: 'color 0.15s' }}>
-              {link.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <FbNav />
 
-      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '32px 28px' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '28px 28px' }}>
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, gap: 16, flexWrap: 'wrap' }}>
           <div>
-            <h1 style={{ color: '#c5c1b9', margin: 0, fontSize: 22, fontWeight: 700 }}>Facebook Ad Accounts</h1>
-            <p style={{ color: '#8a8680', margin: '5px 0 0', fontSize: 14 }}>Click any row to view details, audit history, and change log</p>
+            <h1 style={{ color: '#c5c1b9', margin: 0, fontSize: 22, fontWeight: 700 }}>Ad accounts</h1>
+            <p style={{ color: '#8a8680', margin: '5px 0 0', fontSize: 14 }}>
+              {accounts.filter(a => a.active).length} accounts in {folders.length} folder{folders.length === 1 ? '' : 's'} · click a row for details, history and change log
+            </p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={() => navigate('/facebook/admin?section=column-order')} title="Reorder table columns" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '10px 16px', color: '#c5c1b9', cursor: 'pointer', fontSize: 14 }}>
-              <span>↕</span> Columns
-            </button>
-            <button onClick={() => navigate('/facebook/admin')} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '10px 18px', color: '#c5c1b9', cursor: 'pointer', fontSize: 14 }}>
-              <span>⚙</span> Admin
-            </button>
+            <button onClick={() => navigate('/facebook/admin?section=column-order')} title="Reorder table columns" style={fbBtn.ghost}>↕ Columns</button>
+            <button onClick={() => setFolderModal({})} style={fbBtn.ghost}>+ New folder</button>
+            <button onClick={() => setAccountModal({ folderId: typeof folderFilter === 'number' ? folderFilter : null })} style={fbBtn.primary}>+ Add account</button>
           </div>
         </div>
 
@@ -766,6 +794,16 @@ export default function FbAccounts() {
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search accounts…"
               style={{ width: '100%', background: '#242424', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '8px 12px 8px 32px', color: '#c5c1b9', fontSize: 13, boxSizing: 'border-box' }} />
           </div>
+
+          {/* Folder filter */}
+          {folders.length > 0 && (
+            <select value={folderFilter} onChange={e => setFolderFilter(e.target.value === '' || e.target.value === 'none' ? e.target.value : Number(e.target.value))}
+              style={{ background: folderFilter ? 'rgba(87,94,207,0.15)' : '#242424', border: `1px solid ${folderFilter ? '#575ECF' : 'rgba(255,255,255,0.1)'}`, borderRadius: 8, padding: '8px 12px', color: folderFilter ? '#a5aaee' : '#8a8680', fontSize: 13, cursor: 'pointer' }}>
+              <option value="">All folders</option>
+              {folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+              <option value="none">Not in a folder</option>
+            </select>
+          )}
 
           {/* Media buyer filter */}
           {allBuyers.length > 0 && (
@@ -779,7 +817,7 @@ export default function FbAccounts() {
           {/* Result count */}
           <span style={{ color: '#8a8680', fontSize: 13, marginLeft: 'auto' }}>
             {filtered.length} account{filtered.length !== 1 ? 's' : ''}
-            {(search || selectedTags.length || buyerFilter) && <button onClick={() => { setSearch(''); setSelectedTags([]); setBuyerFilter(''); }} style={{ marginLeft: 10, background: 'none', border: 'none', color: '#575ECF', cursor: 'pointer', fontSize: 12 }}>Clear filters</button>}
+            {anyFilter && <button onClick={() => { setSearch(''); setSelectedTags([]); setBuyerFilter(''); setFolderFilter(''); }} style={{ marginLeft: 10, background: 'none', border: 'none', color: '#575ECF', cursor: 'pointer', fontSize: 12 }}>Clear filters</button>}
           </span>
         </div>
 
@@ -802,10 +840,17 @@ export default function FbAccounts() {
         {/* Table */}
         {loading ? (
           <div style={{ textAlign: 'center', padding: 80, color: '#8a8680' }}>Loading accounts…</div>
-        ) : filtered.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: 80, color: '#8a8680' }}>
+        ) : groups.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: 70, color: '#8a8680', background: '#1e1e1e', border: '1px dashed rgba(255,255,255,0.12)', borderRadius: 12 }}>
             {accounts.filter(a => a.active).length === 0
-              ? 'No active accounts yet — open Admin to add one.'
+              ? <>
+                  <p style={{ color: '#c5c1b9', fontWeight: 600, fontSize: 15, margin: '0 0 6px' }}>No ad accounts yet</p>
+                  <p style={{ margin: '0 0 16px', fontSize: 13 }}>Create a folder per agency, then add each client’s ad account inside it.</p>
+                  <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+                    <button onClick={() => setFolderModal({})} style={fbBtn.ghost}>+ New folder</button>
+                    <button onClick={() => setAccountModal({ folderId: null })} style={fbBtn.primary}>+ Add account</button>
+                  </div>
+                </>
               : 'No accounts match your filters.'}
           </div>
         ) : (
@@ -824,7 +869,31 @@ export default function FbAccounts() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((acct, idx) => {
+                {groups.map(g => (
+                  <Fragment key={g.key}>
+                    {(folders.length > 0) && (
+                      <tr style={{ background: '#1b1b1b', borderTop: '1px solid rgba(255,255,255,0.06)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                        <td colSpan={colCount} style={{ padding: '8px 16px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <button onClick={() => toggleGroup(g.key)} aria-label={collapsed.has(g.key) ? 'Expand folder' : 'Collapse folder'}
+                              style={{ background: 'none', border: 'none', color: '#5f5c57', cursor: 'pointer', fontSize: 10, padding: 0, width: 14, transform: collapsed.has(g.key) ? 'none' : 'rotate(90deg)', transition: 'transform .12s' }}>▶</button>
+                            {g.folder
+                              ? <svg width="15" height="15" viewBox="0 0 24 24" fill={folderColor(g.folder)}><path d="M3 6.5A2.5 2.5 0 015.5 4h3.6c.6 0 1.2.2 1.6.7L12 6h6.5A2.5 2.5 0 0121 8.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5v-11z" /></svg>
+                              : <span style={{ width: 15 }} />}
+                            <span onClick={() => toggleGroup(g.key)} style={{ color: '#c5c1b9', fontWeight: 650, fontSize: 13, cursor: 'pointer' }}>{g.folder ? g.folder.name : 'Not in a folder'}</span>
+                            <span style={{ color: '#5f5c57', fontSize: 12 }}>{g.accounts.length} account{g.accounts.length === 1 ? '' : 's'}</span>
+                            {g.folder && (
+                              <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+                                <button onClick={() => setAccountModal({ folderId: g.folder.id })} style={{ ...smallBtn, fontSize: 11.5 }}>+ Add account</button>
+                                <button onClick={() => navigate(`/facebook/changelog?folder=${g.folder.id}`)} style={{ ...smallBtn, fontSize: 11.5 }}>Change log</button>
+                                <button onClick={() => setFolderModal(g.folder)} style={{ ...smallBtn, fontSize: 11.5 }} aria-label="Edit folder">⋯</button>
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                    {!collapsed.has(g.key) && g.accounts.map((acct, idx) => {
                   const health = getHealth(acct.last_audit_date);
                   const isMyAccount = currentUserName && (acct.assigned_buyers || []).includes(currentUserName);
                   const pd = acct.last_performance_data;
@@ -832,7 +901,7 @@ export default function FbAccounts() {
                   return (
                     <tr key={acct.id}
                       onClick={() => setDrawerAccountId(acct.id)}
-                      style={{ borderBottom: idx < filtered.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none', cursor: 'pointer', transition: 'background 0.12s', background: isMyAccount ? 'rgba(87,94,207,0.04)' : 'transparent', borderLeft: isMyAccount ? '3px solid rgba(87,94,207,0.5)' : '3px solid transparent' }}
+                      style={{ borderBottom: idx < g.accounts.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none', cursor: 'pointer', transition: 'background 0.12s', background: isMyAccount ? 'rgba(87,94,207,0.04)' : 'transparent', borderLeft: isMyAccount ? '3px solid rgba(87,94,207,0.5)' : '3px solid transparent' }}
                       onMouseEnter={e => e.currentTarget.style.background = isMyAccount ? 'rgba(87,94,207,0.08)' : 'rgba(255,255,255,0.03)'}
                       onMouseLeave={e => e.currentTarget.style.background = isMyAccount ? 'rgba(87,94,207,0.04)' : 'transparent'}>
                       {/* Fixed: Account name */}
@@ -913,6 +982,13 @@ export default function FbAccounts() {
                     </tr>
                   );
                 })}
+                    {!collapsed.has(g.key) && g.folder && g.accounts.length === 0 && (
+                      <tr><td colSpan={colCount} style={{ padding: '12px 16px 12px 56px', color: '#5f5c57', fontSize: 13 }}>
+                        Empty folder — <button onClick={() => setAccountModal({ folderId: g.folder.id })} style={{ background: 'none', border: 'none', color: '#a5aaee', cursor: 'pointer', fontSize: 13, padding: 0 }}>add its first account</button>
+                      </td></tr>
+                    )}
+                  </Fragment>
+                ))}
               </tbody>
             </table>
           </div>
@@ -924,6 +1000,7 @@ export default function FbAccounts() {
         <AccountDrawer
           accountId={drawerAccountId}
           fields={activeFields}
+          folders={folders}
           onClose={() => setDrawerAccountId(null)}
           onFieldsSaved={fetchAll}
           onDelete={(acct) => {
@@ -964,6 +1041,20 @@ export default function FbAccounts() {
           onClose={() => setPerfEdit(null)}
           onSave={() => { setPerfEdit(null); fetchAll(); }}
         />
+      )}
+
+      {folderModal && (
+        <FolderModal folder={folderModal.id ? folderModal : null}
+          onClose={() => setFolderModal(null)}
+          onSaved={() => { setFolderModal(null); fetchAll(); }}
+          onDeleted={() => { setFolderModal(null); setFolderFilter(''); fetchAll(); }} />
+      )}
+
+      {accountModal && (
+        <QuickAccountModal initialFolderId={accountModal.folderId} folders={folders}
+          onClose={() => setAccountModal(null)}
+          onFolderCreated={() => fetchAll()}
+          onCreated={(acct, { keepOpen }) => { fetchAll(); if (!keepOpen) { setAccountModal(null); setDrawerAccountId(acct.id); } }} />
       )}
 
       {campaignBreakdown && (

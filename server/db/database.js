@@ -757,6 +757,9 @@ function initializeDatabase() {
     'ALTER TABLE outreach_leads ADD COLUMN source_id INTEGER REFERENCES outreach_lead_sources(id)',
     // Custom card order within a Kanban column (NULL = not placed yet, shown at the top)
     'ALTER TABLE outreach_leads ADD COLUMN board_position REAL',
+    // Meta ads: client folders + who logged a change
+    'ALTER TABLE fb_ad_accounts ADD COLUMN folder_id INTEGER REFERENCES fb_folders(id) ON DELETE SET NULL',
+    'ALTER TABLE fb_change_log ADD COLUMN logged_by TEXT',
   ];
 
   // Explicit buyer-account assignment table
@@ -781,6 +784,19 @@ function initializeDatabase() {
     const ins = db.prepare('INSERT OR IGNORE INTO fb_account_buyers (account_id, buyer_id) VALUES (?, ?)');
     for (const p of pairs) ins.run(p.account_id, p.buyer_id);
   } catch (e) { /* ignore */ }
+
+  // Client folders — an agency (or any grouping) that holds several ad accounts.
+  // fb_ad_accounts.folder_id points here; NULL = not in a folder.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS fb_folders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      color TEXT,
+      notes TEXT,
+      sort_order INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
 
   // Campaign groups table (per-account, optional)
   db.exec(`
@@ -807,6 +823,11 @@ function initializeDatabase() {
       .forEach(stage => setType.run(inferOutreachStageType(stage.name), stage.id));
   } catch (e) { console.error('Stage type backfill failed', e); }
   seedOutreachBuiltinFields();
+  // Meta change log: auto-logged rows used 'Ad' / 'Campaign' etc. while the UI uses 'Ad Level'.
+  try {
+    db.exec(`UPDATE fb_change_log SET change_level = change_level || ' Level'
+             WHERE change_level IN ('Ad', 'Ad Set', 'Campaign', 'Account')`);
+  } catch (e) { /* ignore */ }
   // Ensure exactly one locked, un-deletable default LinkedIn stage exists — new leads
   // always land here. Re-creates it if it was deleted before this protection existed.
   try {
@@ -1029,6 +1050,14 @@ function initializeDatabase() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  // On a brand-new database the column migrations above run before these tables exist — repeat the Meta ones here.
+  [
+    'ALTER TABLE fb_ad_accounts ADD COLUMN website TEXT',
+    'ALTER TABLE fb_ad_accounts ADD COLUMN notes TEXT',
+    'ALTER TABLE fb_ad_accounts ADD COLUMN deleted_at TEXT DEFAULT NULL',
+    'ALTER TABLE fb_ad_accounts ADD COLUMN folder_id INTEGER REFERENCES fb_folders(id) ON DELETE SET NULL',
+    'ALTER TABLE fb_change_log ADD COLUMN logged_by TEXT',
+  ].forEach(sql => { try { db.exec(sql); } catch (e) { /* already exists */ } });
 
   // ── App Users (JWT auth) ─────────────────────────────────────────────────
   db.prepare(`CREATE TABLE IF NOT EXISTS app_users (

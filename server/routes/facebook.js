@@ -1,6 +1,24 @@
 const express = require('express');
 const router = express.Router();
+const jwt = require('jsonwebtoken');
 const { db } = require('../db/database');
+
+const SECRET = process.env.JWT_SECRET || 'infinix_secret_key_v2';
+
+// Signed-in app user from the JWT (or null). Routes here are not hard-gated; this is for attribution and scoping.
+function getRequestUser(req) {
+  const token = (req.headers.authorization || '').replace('Bearer ', '');
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, SECRET);
+    return db.prepare('SELECT id, name, role FROM app_users WHERE id = ? AND active = 1').get(payload.id) || null;
+  } catch { return null; }
+}
+
+function buyerForUser(user) {
+  if (!user) return null;
+  return db.prepare('SELECT id, name FROM fb_media_buyers WHERE LOWER(name) = LOWER(?) AND active = 1').get(user.name) || null;
+}
 
 // ─── MEDIA BUYERS ─────────────────────────────────────────────────────────────
 
@@ -80,20 +98,7 @@ router.get('/ad-accounts', (req, res) => {
     const params = [];
     // Non-admin: filter to accounts explicitly assigned to this buyer
     if (my_only === '1') {
-      const token = (req.headers.authorization || '').replace('Bearer ', '');
-      let buyerId = null;
-      if (token) {
-        try {
-          const jwt = require('jsonwebtoken');
-          const SECRET = process.env.JWT_SECRET || 'infinix_secret_key_v2';
-          const payload = jwt.verify(token, SECRET);
-          const appUser = db.prepare('SELECT name FROM app_users WHERE id = ? AND active = 1').get(payload.id);
-          if (appUser) {
-            const buyer = db.prepare('SELECT id FROM fb_media_buyers WHERE LOWER(name) = LOWER(?) AND active = 1').get(appUser.name);
-            if (buyer) buyerId = buyer.id;
-          }
-        } catch { /* invalid token */ }
-      }
+      const buyerId = buyerForUser(getRequestUser(req))?.id;
       if (buyerId) {
         conditions.push('a.id IN (SELECT account_id FROM fb_account_buyers WHERE buyer_id = ?)');
         params.push(buyerId);
@@ -104,13 +109,16 @@ router.get('/ad-accounts', (req, res) => {
 
     const where = 'WHERE ' + conditions.join(' AND ');
     const accounts = db.prepare(`
-      SELECT a.*,
-        (SELECT MAX(s.date) FROM fb_audit_sessions s WHERE s.ad_account = a.name) AS last_audit_date,
+      SELECT a.*, f.name AS folder_name, f.color AS folder_color,
+        (SELECT MAX(s.date) FROM fb_audit_sessions s WHERE s.ad_account = a.name AND s.deleted_at IS NULL) AS last_audit_date,
+        (SELECT MAX(c.date) FROM fb_change_log c WHERE c.ad_account = a.name) AS last_change_date,
+        (SELECT COUNT(*) FROM fb_change_log c WHERE c.ad_account = a.name) AS change_count,
         (SELECT s.performance_data FROM fb_audit_sessions s WHERE s.ad_account = a.name AND s.performance_data IS NOT NULL ORDER BY s.date DESC, s.created_at DESC LIMIT 1) AS last_performance_data,
         (SELECT s.id FROM fb_audit_sessions s WHERE s.ad_account = a.name AND s.performance_data IS NOT NULL ORDER BY s.date DESC, s.created_at DESC LIMIT 1) AS last_performance_session_id
       FROM fb_ad_accounts a
+      LEFT JOIN fb_folders f ON f.id = a.folder_id
       ${where}
-      ORDER BY a.name ASC
+      ORDER BY a.name COLLATE NOCASE ASC
     `).all(...params).map(a => {
       const enriched = enrichAccountWithFieldValues(a);
       return { ...enriched, last_performance_data: a.last_performance_data ? JSON.parse(a.last_performance_data) : null };
@@ -134,14 +142,49 @@ router.get('/ad-accounts', (req, res) => {
   }
 });
 
+function folderIdOrNull(value) {
+  if (value === undefined || value === null || value === '' || value === 'none') return null;
+  const folder = db.prepare('SELECT id FROM fb_folders WHERE id = ?').get(value);
+  if (!folder) throw Object.assign(new Error('Folder not found'), { status: 400 });
+  return folder.id;
+}
+
+function accountRow(id) {
+  const row = db.prepare(`
+    SELECT a.*, f.name AS folder_name, f.color AS folder_color
+    FROM fb_ad_accounts a LEFT JOIN fb_folders f ON f.id = a.folder_id WHERE a.id = ?
+  `).get(id);
+  if (!row) return null;
+  const buyers = db.prepare(
+    'SELECT b.name FROM fb_account_buyers ab JOIN fb_media_buyers b ON b.id = ab.buyer_id WHERE ab.account_id = ? ORDER BY b.name'
+  ).all(id).map(b => b.name);
+  return { ...enrichAccountWithFieldValues(row), assigned_buyers: buyers };
+}
+
 router.post('/ad-accounts', (req, res) => {
   try {
-    const { name, website, notes } = req.body;
-    if (!name || !name.trim()) return res.status(400).json({ error: 'Name is required' });
-    const result = db.prepare('INSERT INTO fb_ad_accounts (name, website, notes) VALUES (?, ?, ?)').run(name.trim(), website || null, notes || null);
-    const created = enrichAccountWithFieldValues(db.prepare('SELECT * FROM fb_ad_accounts WHERE id = ?').get(result.lastInsertRowid));
-    res.status(201).json(created);
+    const { name, website, notes, folder_id } = req.body;
+    const clean = (name || '').trim();
+    if (!clean) return res.status(400).json({ error: 'Name is required' });
+    const existing = db.prepare('SELECT id, deleted_at FROM fb_ad_accounts WHERE LOWER(name) = LOWER(?)').get(clean);
+    if (existing) {
+      return res.status(409).json({
+        error: existing.deleted_at
+          ? 'An account with this name is in the trash — restore it from Admin → Trash'
+          : 'An ad account with this name already exists',
+      });
+    }
+    const result = db.prepare('INSERT INTO fb_ad_accounts (name, website, notes, folder_id) VALUES (?, ?, ?, ?)')
+      .run(clean, website || null, notes || null, folderIdOrNull(folder_id));
+    // A media buyer who adds an account is assigned to it, so it shows up in their own lists straight away.
+    const user = getRequestUser(req);
+    if (user && user.role !== 'admin') {
+      const buyer = buyerForUser(user);
+      if (buyer) db.prepare('INSERT OR IGNORE INTO fb_account_buyers (account_id, buyer_id) VALUES (?, ?)').run(result.lastInsertRowid, buyer.id);
+    }
+    res.status(201).json(accountRow(result.lastInsertRowid));
   } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
     if (err.message && err.message.includes('UNIQUE')) {
       return res.status(409).json({ error: 'An ad account with this name already exists' });
     }
@@ -156,20 +199,119 @@ router.patch('/ad-accounts/:id', (req, res) => {
     const { name, active, website, notes, custom_fields } = req.body;
     const existing = db.prepare('SELECT * FROM fb_ad_accounts WHERE id = ?').get(id);
     if (!existing) return res.status(404).json({ error: 'Ad account not found' });
-    db.prepare('UPDATE fb_ad_accounts SET name = COALESCE(?, name), active = COALESCE(?, active), website = COALESCE(?, website), notes = COALESCE(?, notes) WHERE id = ?')
-      .run(name || null, active !== undefined ? active : null, website !== undefined ? (website || null) : null, notes !== undefined ? (notes || null) : null, id);
-    if (custom_fields && typeof custom_fields === 'object') {
-      const upsert = db.prepare('INSERT INTO fb_account_field_values (account_id, field_key, value) VALUES (?, ?, ?) ON CONFLICT(account_id, field_key) DO UPDATE SET value = excluded.value');
-      Object.entries(custom_fields).forEach(([key, val]) => upsert.run(id, key, val || null));
-    }
-    const updated = enrichAccountWithFieldValues(db.prepare('SELECT * FROM fb_ad_accounts WHERE id = ?').get(id));
-    res.json(updated);
+    const newName = name !== undefined ? String(name).trim() : null;
+    if (name !== undefined && !newName) return res.status(400).json({ error: 'Name is required' });
+    const run = db.transaction(() => {
+      db.prepare('UPDATE fb_ad_accounts SET name = COALESCE(?, name), active = COALESCE(?, active), website = COALESCE(?, website), notes = COALESCE(?, notes) WHERE id = ?')
+        .run(newName || null, active !== undefined ? active : null, website !== undefined ? (website || null) : null, notes !== undefined ? (notes || null) : null, id);
+      if (website !== undefined && !website) db.prepare('UPDATE fb_ad_accounts SET website = NULL WHERE id = ?').run(id);
+      if (notes !== undefined && !notes) db.prepare('UPDATE fb_ad_accounts SET notes = NULL WHERE id = ?').run(id);
+      if ('folder_id' in req.body) {
+        db.prepare('UPDATE fb_ad_accounts SET folder_id = ? WHERE id = ?').run(folderIdOrNull(req.body.folder_id), id);
+      }
+      // History rows reference the account by name — carry them along on a rename.
+      if (newName && newName !== existing.name) {
+        db.prepare('UPDATE fb_change_log SET ad_account = ? WHERE ad_account = ?').run(newName, existing.name);
+        db.prepare('UPDATE fb_audit_sessions SET ad_account = ? WHERE ad_account = ?').run(newName, existing.name);
+      }
+      if (custom_fields && typeof custom_fields === 'object') {
+        const upsert = db.prepare('INSERT INTO fb_account_field_values (account_id, field_key, value) VALUES (?, ?, ?) ON CONFLICT(account_id, field_key) DO UPDATE SET value = excluded.value');
+        Object.entries(custom_fields).forEach(([key, val]) => upsert.run(id, key, val || null));
+      }
+    });
+    run();
+    res.json(accountRow(id));
   } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
     if (err.message && err.message.includes('UNIQUE')) {
       return res.status(409).json({ error: 'An ad account with this name already exists' });
     }
     console.error(err);
     res.status(500).json({ error: 'Failed to update ad account' });
+  }
+});
+
+// Move several accounts into a folder at once (folder_id null = take them out of any folder)
+router.post('/ad-accounts/move', (req, res) => {
+  try {
+    const { ids, folder_id } = req.body;
+    if (!Array.isArray(ids) || !ids.length) return res.status(400).json({ error: 'ids required' });
+    const folderId = folderIdOrNull(folder_id);
+    const update = db.prepare('UPDATE fb_ad_accounts SET folder_id = ? WHERE id = ?');
+    db.transaction(() => ids.forEach(id => update.run(folderId, id)))();
+    res.json({ success: true });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: 'Failed to move accounts' });
+  }
+});
+
+// ─── CLIENT FOLDERS ───────────────────────────────────────────────────────────
+
+router.get('/folders', (req, res) => {
+  try {
+    const folders = db.prepare(`
+      SELECT f.*,
+        (SELECT COUNT(*) FROM fb_ad_accounts a WHERE a.folder_id = f.id AND a.deleted_at IS NULL) AS account_count
+      FROM fb_folders f ORDER BY f.sort_order ASC, f.name COLLATE NOCASE ASC
+    `).all();
+    res.json(folders);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch folders' });
+  }
+});
+
+router.post('/folders', (req, res) => {
+  try {
+    const name = (req.body.name || '').trim();
+    if (!name) return res.status(400).json({ error: 'Name is required' });
+    const max = db.prepare('SELECT MAX(sort_order) AS m FROM fb_folders').get().m || 0;
+    const result = db.prepare('INSERT INTO fb_folders (name, color, notes, sort_order) VALUES (?, ?, ?, ?)')
+      .run(name, req.body.color || null, req.body.notes || null, max + 1);
+    res.status(201).json({ ...db.prepare('SELECT * FROM fb_folders WHERE id = ?').get(result.lastInsertRowid), account_count: 0 });
+  } catch (err) {
+    if (err.message && err.message.includes('UNIQUE')) return res.status(409).json({ error: 'A folder with this name already exists' });
+    console.error(err);
+    res.status(500).json({ error: 'Failed to create folder' });
+  }
+});
+
+router.patch('/folders/:id', (req, res) => {
+  try {
+    const folder = db.prepare('SELECT * FROM fb_folders WHERE id = ?').get(req.params.id);
+    if (!folder) return res.status(404).json({ error: 'Folder not found' });
+    const name = req.body.name !== undefined ? String(req.body.name).trim() : folder.name;
+    if (!name) return res.status(400).json({ error: 'Name is required' });
+    db.prepare('UPDATE fb_folders SET name = ?, color = ?, notes = ?, sort_order = ? WHERE id = ?').run(
+      name,
+      req.body.color !== undefined ? (req.body.color || null) : folder.color,
+      req.body.notes !== undefined ? (req.body.notes || null) : folder.notes,
+      req.body.sort_order !== undefined ? req.body.sort_order : folder.sort_order,
+      folder.id
+    );
+    res.json(db.prepare('SELECT * FROM fb_folders WHERE id = ?').get(folder.id));
+  } catch (err) {
+    if (err.message && err.message.includes('UNIQUE')) return res.status(409).json({ error: 'A folder with this name already exists' });
+    console.error(err);
+    res.status(500).json({ error: 'Failed to update folder' });
+  }
+});
+
+// Deleting a folder never deletes accounts — they just leave the folder.
+router.delete('/folders/:id', (req, res) => {
+  try {
+    const folder = db.prepare('SELECT id FROM fb_folders WHERE id = ?').get(req.params.id);
+    if (!folder) return res.status(404).json({ error: 'Folder not found' });
+    db.transaction(() => {
+      db.prepare('UPDATE fb_ad_accounts SET folder_id = NULL WHERE folder_id = ?').run(folder.id);
+      db.prepare('DELETE FROM fb_folders WHERE id = ?').run(folder.id);
+    })();
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to delete folder' });
   }
 });
 
@@ -357,7 +499,10 @@ router.delete('/account-fields/:id', (req, res) => {
 router.get('/ad-accounts/:id/detail', (req, res) => {
   try {
     const { id } = req.params;
-    const account = db.prepare('SELECT * FROM fb_ad_accounts WHERE id = ?').get(id);
+    const account = db.prepare(`
+      SELECT a.*, f.name AS folder_name, f.color AS folder_color
+      FROM fb_ad_accounts a LEFT JOIN fb_folders f ON f.id = a.folder_id WHERE a.id = ?
+    `).get(id);
     if (!account) return res.status(404).json({ error: 'Account not found' });
 
     const enriched = enrichAccountWithFieldValues(account);
@@ -369,7 +514,7 @@ router.get('/ad-accounts/:id/detail', (req, res) => {
 
     // Recent audit sessions (last 20)
     const auditSessions = db.prepare(
-      'SELECT * FROM fb_audit_sessions WHERE ad_account = ? ORDER BY date DESC, created_at DESC LIMIT 20'
+      'SELECT * FROM fb_audit_sessions WHERE ad_account = ? AND deleted_at IS NULL ORDER BY date DESC, created_at DESC LIMIT 20'
     ).all(account.name).map(r => ({
       ...r,
       answers: JSON.parse(r.answers),
@@ -395,7 +540,7 @@ function autoLogFlaggedAds(flaggedAds, { date, media_buyer, ad_account }) {
   if (!Array.isArray(flaggedAds) || !flaggedAds.length) return;
   const insert = db.prepare(`
     INSERT INTO fb_change_log (date, change_level, media_buyer, ad_account, campaign_name, ad_name, changes_made_to, what_changed, why_changed)
-    VALUES (?, 'Ad', ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, 'Ad Level', ?, ?, ?, ?, ?, ?, ?)
   `);
   flaggedAds.forEach(ad => {
     insert.run(
@@ -463,7 +608,14 @@ router.patch('/audit-sessions/:id', (req, res) => {
       flagged_ads ? JSON.stringify(flagged_ads) : null,
       id
     );
-    if (flagged_ads?.length) autoLogFlaggedAds(flagged_ads, { date: resolvedDate, media_buyer: resolvedBuyer, ad_account: resolvedAccount });
+    // Only log ads that weren't already flagged on this session — re-saving must not duplicate change log rows.
+    if (flagged_ads?.length) {
+      const key = ad => `${ad.campaign_name || ''}|${ad.ad_name || ''}`;
+      let previous = [];
+      try { previous = JSON.parse(row.flagged_ads || '[]') || []; } catch { /* ignore */ }
+      const seen = new Set(previous.map(key));
+      autoLogFlaggedAds(flagged_ads.filter(ad => !seen.has(key(ad))), { date: resolvedDate, media_buyer: resolvedBuyer, ad_account: resolvedAccount });
+    }
     const updated = db.prepare('SELECT * FROM fb_audit_sessions WHERE id = ?').get(id);
     res.json({ ...updated, answers: JSON.parse(updated.answers) });
   } catch (err) {
@@ -566,59 +718,121 @@ router.delete('/trash/permanent', (req, res) => {
 
 // ─── CHANGE LOG ───────────────────────────────────────────────────────────────
 
-function buildChangeLogFilter(query, forCount = false) {
-  const { ad_account, media_buyer, date_from, date_to, change_level, changes_made_to, search } = query;
+const CHANGE_FIELDS = ['date', 'change_level', 'media_buyer', 'ad_account', 'campaign_name', 'ad_set_name', 'ad_name', 'changes_made_to', 'what_changed', 'why_changed'];
+
+// `skip` lets the stats endpoint leave out one filter so its own chips keep showing every option's count.
+function buildChangeLogFilter(query, skip = []) {
+  const { ad_account, media_buyer, date_from, date_to, change_level, changes_made_to, search, folder_id } = query;
   const conditions = [];
   const params = [];
+  const use = key => !skip.includes(key);
 
-  if (ad_account) { conditions.push('ad_account = ?'); params.push(ad_account); }
-  if (media_buyer) { conditions.push('media_buyer = ?'); params.push(media_buyer); }
-  if (date_from) { conditions.push('date >= ?'); params.push(date_from); }
-  if (date_to) { conditions.push('date <= ?'); params.push(date_to); }
-  if (change_level) { conditions.push('change_level = ?'); params.push(change_level); }
-  if (changes_made_to) { conditions.push('changes_made_to = ?'); params.push(changes_made_to); }
-  if (search) {
+  if (ad_account && use('ad_account')) { conditions.push('c.ad_account = ?'); params.push(ad_account); }
+  if (folder_id && use('folder_id')) {
+    if (folder_id === 'none') {
+      conditions.push('(c.ad_account IS NULL OR c.ad_account NOT IN (SELECT name FROM fb_ad_accounts WHERE folder_id IS NOT NULL))');
+    } else {
+      conditions.push('c.ad_account IN (SELECT name FROM fb_ad_accounts WHERE folder_id = ?)');
+      params.push(folder_id);
+    }
+  }
+  if (media_buyer && use('media_buyer')) { conditions.push('c.media_buyer = ?'); params.push(media_buyer); }
+  if (date_from && use('date')) { conditions.push('c.date >= ?'); params.push(date_from); }
+  if (date_to && use('date')) { conditions.push('c.date <= ?'); params.push(date_to); }
+  if (change_level && use('change_level')) { conditions.push('c.change_level = ?'); params.push(change_level); }
+  if (changes_made_to && use('changes_made_to')) { conditions.push('c.changes_made_to = ?'); params.push(changes_made_to); }
+  if (search && use('search')) {
     const like = `%${search}%`;
-    conditions.push('(campaign_name LIKE ? OR ad_set_name LIKE ? OR ad_name LIKE ? OR what_changed LIKE ? OR why_changed LIKE ?)');
-    params.push(like, like, like, like, like);
+    conditions.push('(c.campaign_name LIKE ? OR c.ad_set_name LIKE ? OR c.ad_name LIKE ? OR c.what_changed LIKE ? OR c.why_changed LIKE ? OR c.ad_account LIKE ? OR c.media_buyer LIKE ?)');
+    params.push(like, like, like, like, like, like, like);
   }
 
-  const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
-  if (forCount) return { sql: `SELECT COUNT(*) as total FROM fb_change_log ${where}`, params };
-  return { where, params };
+  return { where: conditions.length ? 'WHERE ' + conditions.join(' AND ') : '', params };
 }
 
+const CHANGE_SELECT = `
+  SELECT c.*, a.id AS account_id, a.folder_id, f.name AS folder_name, f.color AS folder_color
+  FROM fb_change_log c
+  LEFT JOIN fb_ad_accounts a ON a.name = c.ad_account
+  LEFT JOIN fb_folders f ON f.id = a.folder_id`;
+
+function changeRow(id) {
+  return db.prepare(`${CHANGE_SELECT} WHERE c.id = ?`).get(id);
+}
+
+function cleanChange(body) {
+  const out = {};
+  CHANGE_FIELDS.forEach(k => {
+    if (k in body) out[k] = typeof body[k] === 'string' ? (body[k].trim() || null) : (body[k] ?? null);
+  });
+  return out;
+}
+
+// Counts for the current filters: by level / type ignore their own filter, so every chip shows what clicking it gives.
 router.get('/change-log/stats', (req, res) => {
   try {
-    const rows = db.prepare(
-      `SELECT change_level, changes_made_to, COUNT(*) as cnt FROM fb_change_log GROUP BY change_level, changes_made_to`
-    ).all();
-    const total = db.prepare('SELECT COUNT(*) as cnt FROM fb_change_log').get().cnt;
-    const byLevel = {};
-    const byType = {};
-    rows.forEach(r => {
-      byLevel[r.change_level] = (byLevel[r.change_level] || 0) + r.cnt;
-      if (r.changes_made_to) byType[r.changes_made_to] = (byType[r.changes_made_to] || 0) + r.cnt;
+    const count = (skip, group) => {
+      const { where, params } = buildChangeLogFilter(req.query, skip);
+      return db.prepare(`SELECT ${group} AS k, COUNT(*) AS cnt FROM fb_change_log c ${where} GROUP BY ${group}`).all(...params);
+    };
+    const toMap = rows => Object.fromEntries(rows.filter(r => r.k).map(r => [r.k, r.cnt]));
+    const { where, params } = buildChangeLogFilter(req.query);
+    const total = db.prepare(`SELECT COUNT(*) AS cnt FROM fb_change_log c ${where}`).get(...params).cnt;
+    res.json({
+      total,
+      byLevel: toMap(count(['change_level'], 'c.change_level')),
+      byType: toMap(count(['changes_made_to'], 'c.changes_made_to')),
+      byBuyer: toMap(count(['media_buyer'], 'c.media_buyer')),
     });
-    res.json({ total, byLevel, byType });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch stats' });
   }
 });
 
+// Change count + last change date per account, for the client sidebar (respects date/search filters only).
+router.get('/change-log/account-counts', (req, res) => {
+  try {
+    const { where, params } = buildChangeLogFilter(req.query, ['ad_account', 'folder_id']);
+    const rows = db.prepare(`
+      SELECT c.ad_account AS name, COUNT(*) AS cnt, MAX(c.date) AS last_date
+      FROM fb_change_log c ${where} GROUP BY c.ad_account
+    `).all(...params);
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch counts' });
+  }
+});
+
+// Names used before on this account — offered as suggestions in the log form.
+router.get('/change-log/suggestions', (req, res) => {
+  try {
+    const { ad_account } = req.query;
+    if (!ad_account) return res.json({ campaigns: [], ad_sets: [], ads: [] });
+    const distinct = col => db.prepare(`
+      SELECT ${col} AS v, MAX(date) AS d FROM fb_change_log
+      WHERE ad_account = ? AND ${col} IS NOT NULL AND ${col} != ''
+      GROUP BY ${col} ORDER BY d DESC LIMIT 30
+    `).all(ad_account).map(r => r.v);
+    res.json({ campaigns: distinct('campaign_name'), ad_sets: distinct('ad_set_name'), ads: distinct('ad_name') });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch suggestions' });
+  }
+});
+
 router.get('/change-log', (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 25;
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(200, parseInt(req.query.limit) || 25);
     const offset = (page - 1) * limit;
     const { where, params } = buildChangeLogFilter(req.query);
-    const { sql: countSql, params: countParams } = buildChangeLogFilter(req.query, true);
-    const total = db.prepare(countSql).get(...countParams).total;
+    const total = db.prepare(`SELECT COUNT(*) AS total FROM fb_change_log c ${where}`).get(...params).total;
     const data = db.prepare(
-      `SELECT * FROM fb_change_log ${where} ORDER BY date DESC, created_at DESC LIMIT ? OFFSET ?`
+      `${CHANGE_SELECT} ${where} ORDER BY c.date DESC, c.created_at DESC, c.id DESC LIMIT ? OFFSET ?`
     ).all(...params, limit, offset);
-    res.json({ data, total, page, totalPages: Math.ceil(total / limit) });
+    res.json({ data, total, page, totalPages: Math.max(1, Math.ceil(total / limit)) });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch change log' });
@@ -627,14 +841,16 @@ router.get('/change-log', (req, res) => {
 
 router.post('/change-log', (req, res) => {
   try {
-    const { date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed } = req.body;
-    if (!date || !change_level) return res.status(400).json({ error: 'date and change_level are required' });
+    const c = cleanChange(req.body);
+    if (!c.date || !c.change_level) return res.status(400).json({ error: 'date and change_level are required' });
+    if (!c.what_changed) return res.status(400).json({ error: 'Describe what changed' });
+    const user = getRequestUser(req);
     const result = db.prepare(`
-      INSERT INTO fb_change_log (date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(date, change_level, media_buyer || null, ad_account || null, campaign_name || null, ad_set_name || null, ad_name || null, changes_made_to || null, what_changed || null, why_changed || null);
-    const inserted = db.prepare('SELECT * FROM fb_change_log WHERE id = ?').get(result.lastInsertRowid);
-    res.status(201).json(inserted);
+      INSERT INTO fb_change_log (date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed, logged_by)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(c.date, c.change_level, c.media_buyer ?? null, c.ad_account ?? null, c.campaign_name ?? null, c.ad_set_name ?? null,
+      c.ad_name ?? null, c.changes_made_to ?? null, c.what_changed, c.why_changed ?? null, user?.name || null);
+    res.status(201).json(changeRow(result.lastInsertRowid));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to create change log entry' });
@@ -643,19 +859,17 @@ router.post('/change-log', (req, res) => {
 
 router.patch('/change-log/:id', (req, res) => {
   try {
-    const { id } = req.params;
-    const entry = db.prepare('SELECT * FROM fb_change_log WHERE id = ?').get(id);
+    const entry = db.prepare('SELECT * FROM fb_change_log WHERE id = ?').get(req.params.id);
     if (!entry) return res.status(404).json({ error: 'Entry not found' });
-    const { date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed } = req.body;
+    const next = { ...entry, ...cleanChange(req.body) };
+    if (!next.date || !next.change_level) return res.status(400).json({ error: 'date and change_level are required' });
+    if (!next.what_changed) return res.status(400).json({ error: 'Describe what changed' });
     db.prepare(`
-      UPDATE fb_change_log SET
-        date = COALESCE(?, date), change_level = COALESCE(?, change_level),
-        media_buyer = ?, ad_account = ?, campaign_name = ?, ad_set_name = ?,
-        ad_name = ?, changes_made_to = ?, what_changed = ?, why_changed = ?
+      UPDATE fb_change_log SET date = ?, change_level = ?, media_buyer = ?, ad_account = ?, campaign_name = ?,
+        ad_set_name = ?, ad_name = ?, changes_made_to = ?, what_changed = ?, why_changed = ?
       WHERE id = ?
-    `).run(date || null, change_level || null, media_buyer ?? entry.media_buyer, ad_account ?? entry.ad_account, campaign_name ?? entry.campaign_name, ad_set_name ?? entry.ad_set_name, ad_name ?? entry.ad_name, changes_made_to ?? entry.changes_made_to, what_changed ?? entry.what_changed, why_changed ?? entry.why_changed, id);
-    const updated = db.prepare('SELECT * FROM fb_change_log WHERE id = ?').get(id);
-    res.json(updated);
+    `).run(...CHANGE_FIELDS.map(k => next[k] ?? null), entry.id);
+    res.json(changeRow(entry.id));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to update change log entry' });
@@ -680,10 +894,13 @@ router.get('/change-log/export', (req, res) => {
     const { Parser } = require('json2csv');
     const { where, params } = buildChangeLogFilter(req.query);
     const data = db.prepare(
-      `SELECT id, date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed, created_at FROM fb_change_log ${where} ORDER BY date DESC, created_at DESC`
+      `SELECT c.id, c.date, f.name AS client_folder, c.ad_account, c.change_level, c.changes_made_to, c.campaign_name, c.ad_set_name, c.ad_name,
+              c.what_changed, c.why_changed, c.media_buyer, c.logged_by, c.created_at
+       FROM fb_change_log c LEFT JOIN fb_ad_accounts a ON a.name = c.ad_account LEFT JOIN fb_folders f ON f.id = a.folder_id
+       ${where} ORDER BY c.date DESC, c.created_at DESC`
     ).all(...params);
     if (data.length === 0) return res.status(204).send();
-    const parser = new Parser({ fields: ['id','date','change_level','media_buyer','ad_account','campaign_name','ad_set_name','ad_name','changes_made_to','what_changed','why_changed','created_at'] });
+    const parser = new Parser({ fields: ['id','date','client_folder','ad_account','change_level','changes_made_to','campaign_name','ad_set_name','ad_name','what_changed','why_changed','media_buyer','logged_by','created_at'] });
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', 'attachment; filename=fb-change-log.csv');
     res.send(parser.parse(data));

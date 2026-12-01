@@ -5,6 +5,9 @@ import toast from 'react-hot-toast'
 import api from '../../utils/api'
 import { fbState, resetFbState, mkCampaignPerf } from './fbState'
 import { getUser, isAdmin } from '../../utils/auth'
+import { todayLocal } from '../../utils/dates'
+import FbNav from './shared/FbNav'
+import AccountSelect from './shared/AccountSelect'
 
 const selectStyles = {
   control: (base, { isFocused }) => ({
@@ -29,10 +32,11 @@ const inputClass = 'w-full rounded-lg px-4 py-3 text-sm focus:outline-none bg-[#
 
 export default function FbSessionStart() {
   const navigate = useNavigate()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayLocal()
 
   const [buyers, setBuyers] = useState([])
   const [accounts, setAccounts] = useState([])
+  const [folders, setFolders] = useState([])
   const [loading, setLoading] = useState(true)
 
   const [buyer, setBuyer] = useState(fbState.buyer ? { value: fbState.buyer, label: fbState.buyer } : null)
@@ -44,9 +48,11 @@ export default function FbSessionStart() {
     Promise.all([
       api.get('/facebook/media-buyers'),
       api.get('/facebook/ad-accounts', { params: isAdmin() ? {} : { my_only: '1' } }),
-    ]).then(async ([b, a]) => {
+      api.get('/facebook/folders'),
+    ]).then(async ([b, a, f]) => {
       setBuyers(b.data)
       setAccounts(a.data)
+      setFolders(f.data || [])
       // Pre-fill from logged-in user — auto-create if not in list yet
       if (appUser && !fbState.buyer) {
         const match = b.data.find(m => m.name.toLowerCase() === appUser.name.toLowerCase())
@@ -65,7 +71,6 @@ export default function FbSessionStart() {
   }, [])
 
   const buyerOptions = buyers.map(b => ({ value: b.name, label: b.name }))
-  const accountOptions = accounts.map(a => ({ value: a.name, label: a.name }))
 
   const canStart = buyer && date && account
 
@@ -89,6 +94,7 @@ export default function FbSessionStart() {
 
   return (
     <div className="min-h-screen bg-[#1b1b1b]">
+      <FbNav />
       <div className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
           {/* Logo badge */}
@@ -140,14 +146,16 @@ export default function FbSessionStart() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#8a8680] uppercase tracking-wider mb-2">Ad Account</label>
-                  <Select
-                    styles={selectStyles}
-                    options={accountOptions}
-                    value={account}
-                    onChange={setAccount}
-                    placeholder="Select ad account…"
-                    isClearable
+                  <AccountSelect
+                    value={account?.value || null}
+                    onChange={name => setAccount(name ? { value: name, label: name } : null)}
+                    accounts={accounts}
+                    folders={folders}
+                    onAccountCreated={acct => setAccounts(prev => [...prev, acct].sort((x, y) => x.name.localeCompare(y.name)))}
+                    onFolderCreated={f => setFolders(prev => [...prev, f])}
+                    placeholder="Select or add an ad account…"
                   />
+                  <p className="text-[11px] text-[#5f5c57] mt-1.5">Not listed? Type its name to add it.</p>
                 </div>
                 <button
                   onClick={handleStart}
