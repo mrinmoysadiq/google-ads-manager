@@ -112,6 +112,9 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'what_changed', label: 'Update', width: 340, type: 'longtext', placeholder: 'Type the update…', sticky: !showAccount,
       render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500 }}>{r.what_changed}</span> },
+    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.why_changed}</span> },
+    { key: 'date', label: 'Date', width: 118, type: 'date', render: r => <DateCell value={r.date} /> },
+    { key: 'media_buyer', label: 'By', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.media_buyer} /> },
     { key: 'changes_made_to', label: 'Type', width: 186, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
       render: r => <Pill color={typeMeta(r.changes_made_to).color}>{r.changes_made_to}</Pill> },
     { key: 'change_level', label: 'Level', width: 120, type: 'select', options: LEVELS.map(l => ({ value: l.value, label: l.short })),
@@ -119,9 +122,6 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     nameCol('campaign_name', 'Campaign', 260, C.text),
     nameCol('ad_set_name', 'Ad set', 240, '#c9c4bb'),
     nameCol('ad_name', 'Ad', 230, '#bdb8ae'),
-    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.why_changed}</span> },
-    { key: 'date', label: 'Date', width: 118, type: 'date', render: r => <DateCell value={r.date} /> },
-    { key: 'media_buyer', label: 'By', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.media_buyer} /> },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [showAccount, accounts, buyers, me, names.items])
 

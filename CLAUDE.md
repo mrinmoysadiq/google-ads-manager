@@ -398,7 +398,8 @@ PATCH  /settings
   due date, assignee (media buyer name), stored by account **name**. Page `/facebook/actions` (same component as `/facebook/changelog`,
   tab chosen by path; Table/Board view per tab saved in localStorage). Done is only reachable through
   `POST /action-items/:id/complete { change }`, which writes the change-log entry in the same transaction (`change: null` closes it
-  without logging). Re-completing a reopened item updates its existing entry (`change_log_id`) rather than adding a second one.
+  without logging). Moving a done item back to To do / In progress deletes the change it logged and clears `change_log_id`
+  (the PATCH response carries `removed_change_id` so the page reloads the log); the same applies in the Google module.
   Deleting an item keeps its change; deleting the change unlinks the item. Client: `pages/facebook/actions/`; the mark-done form is
   `ChangeDrawer` in `mode="complete"`.
 - Default view on both tabs is a spreadsheet (`shared/SheetGrid.jsx`, configured in `changelog/LogSheets.jsx`): cells save on

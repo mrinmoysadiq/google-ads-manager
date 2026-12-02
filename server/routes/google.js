@@ -444,14 +444,20 @@ router.patch('/action-items/:id', (req, res) => {
       status = req.body.status;
     }
     const reopened = item.status === 'done' && status !== 'done' ? 1 : 0;
-    db.prepare(`
-      UPDATE gads_action_items SET ad_account = ?, title = ?, details = ?, requested_by = ?, requested_date = ?, due_date = ?,
-        priority = ?, assignee = ?, status = ?, updated_at = CURRENT_TIMESTAMP,
-        completed_at = CASE WHEN ? THEN NULL ELSE completed_at END,
-        completed_by = CASE WHEN ? THEN NULL ELSE completed_by END
-      WHERE id = ?
-    `).run(...ACTION_FIELDS.map(k => next[k] ?? null), status, reopened, reopened, item.id);
-    res.json(actionRow(item.id));
+    // Reopening undoes the completion: the change it logged comes out of the change log.
+    const removedChangeId = reopened ? item.change_log_id : null;
+    db.transaction(() => {
+      db.prepare(`
+        UPDATE gads_action_items SET ad_account = ?, title = ?, details = ?, requested_by = ?, requested_date = ?, due_date = ?,
+          priority = ?, assignee = ?, status = ?, updated_at = CURRENT_TIMESTAMP,
+          completed_at = CASE WHEN ? THEN NULL ELSE completed_at END,
+          completed_by = CASE WHEN ? THEN NULL ELSE completed_by END,
+          change_log_id = CASE WHEN ? THEN NULL ELSE change_log_id END
+        WHERE id = ?
+      `).run(...ACTION_FIELDS.map(k => next[k] ?? null), status, reopened, reopened, reopened, item.id);
+      if (removedChangeId) db.prepare('DELETE FROM gads_change_log WHERE id = ?').run(removedChangeId);
+    })();
+    res.json({ ...actionRow(item.id), removed_change_id: removedChangeId || null });
   } catch (err) { fail(res, err, 'Failed to update action item'); }
 });
 

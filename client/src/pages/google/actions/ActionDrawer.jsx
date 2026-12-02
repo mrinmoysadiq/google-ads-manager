@@ -93,7 +93,7 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
     setSaving(true)
     try {
       const saved = await gApi.updateAction(item.id, { status: 'todo' })
-      toast.success('Reopened — the logged change stays in the change log')
+      toast.success(saved.removed_change_id ? 'Reopened · removed from the change log' : 'Reopened')
       onSaved(saved, { isEdit: true })
       onClose()
     } catch (err) { toast.error(apiError(err, 'Could not reopen')) }

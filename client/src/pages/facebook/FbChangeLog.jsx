@@ -229,7 +229,11 @@ export default function FbChangeLog() {
     return out
   }, [actions])
 
-  const upsertAction = saved => setActions(prev => prev.some(i => i.id === saved.id) ? prev.map(i => i.id === saved.id ? saved : i) : [saved, ...prev])
+  const upsertAction = saved => {
+    setActions(prev => prev.some(i => i.id === saved.id) ? prev.map(i => i.id === saved.id ? saved : i) : [saved, ...prev])
+    // Reopened: the server removed the change it had logged.
+    if (saved.removed_change_id) { load(1); loadSide() }
+  }
   async function moveAction(item, status) {
     setActions(prev => prev.map(i => i.id === item.id ? { ...i, status } : i))
     try { upsertAction(await fbApi.updateAction(item.id, { status })) }

@@ -112,12 +112,15 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'what_changed', label: 'Update', width: 340, type: 'longtext', placeholder: 'Type the update…', sticky: !showAccount,
       render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500 }}>{r.what_changed}</span> },
-    { key: 'changes_made_to', label: 'Type', width: 186, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
-      render: r => <Pill color={typeMeta(r.changes_made_to).color}>{r.changes_made_to}</Pill> },
     { key: 'before_value', label: 'Before', width: 120, type: 'text', placeholder: 'e.g. $50/day',
       render: r => <span style={{ color: C.muted }}>{r.before_value}</span> },
     { key: 'after_value', label: 'After', width: 140, type: 'text', placeholder: 'e.g. $80/day',
       render: r => r.after_value ? <span style={{ display: 'inline-flex', gap: 6, fontWeight: 600 }}>{r.before_value && <span style={{ color: C.faint, fontWeight: 400 }}>→</span>}{r.after_value}</span> : null },
+    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.why_changed}</span> },
+    { key: 'date', label: 'Date', width: 118, type: 'date', render: r => <DateCell value={r.date} /> },
+    { key: 'media_buyer', label: 'By', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.media_buyer} /> },
+    { key: 'changes_made_to', label: 'Type', width: 186, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
+      render: r => <Pill color={typeMeta(r.changes_made_to).color}>{r.changes_made_to}</Pill> },
     { key: 'campaign_type', label: 'Campaign type', width: 150, type: 'select', options: CAMPAIGN_TYPES.map(t => ({ value: t.value, label: t.value })),
       render: r => <Pill color={campaignTypeMeta(r.campaign_type).color}>{campaignTypeMeta(r.campaign_type).short}</Pill> },
     { key: 'change_level', label: 'Level', width: 120, type: 'select', options: LEVELS.map(l => ({ value: l.value, label: l.short })),
@@ -125,9 +128,6 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     nameCol('campaign_name', 'Campaign', 260, C.text),
     { ...nameCol('ad_group_name', row => isPmax(row.campaign_type) ? 'Asset group' : 'Ad group', 240, '#c9c4bb'), label: 'Ad group / asset group' },
     { ...nameCol('ad_name', () => 'Ad / keyword', 230, '#bdb8ae'), label: 'Ad / keyword' },
-    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.why_changed}</span> },
-    { key: 'date', label: 'Date', width: 118, type: 'date', render: r => <DateCell value={r.date} /> },
-    { key: 'media_buyer', label: 'By', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.media_buyer} /> },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [showAccount, accounts, buyers, me, names.items])
 
