@@ -55,7 +55,7 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const isAudit = path === '/audit' || path.startsWith('/checklist') || path.startsWith('/complete') || path === '/changelog' || path === '/admin'
+  const isAudit = path.startsWith('/google') || path.startsWith('/checklist') || path.startsWith('/complete')
   const isLearning = path.startsWith('/learning')
   const isLinkedIn = path.startsWith('/outreach/linkedin')
   const isOutreach = path.startsWith('/outreach') && !isLinkedIn
@@ -86,7 +86,7 @@ export default function Navbar() {
           </Link>
 
           <div className="flex items-center gap-1">
-            {isAudit && <>{navLink('/changelog', 'Change Log')}{navLink('/admin', 'Admin')}</>}
+            {isAudit && navLink('/google/admin', 'Admin', '#4285F4')}
             {isLearning && navLink('/learning/admin', 'Admin')}
             {isOutreach && user?.role === 'admin' && navLink('/outreach/admin', 'Admin', '#e05d0a')}
             {isLinkedIn && navLink('/outreach/linkedin/admin', 'Admin', '#0a66c2')}

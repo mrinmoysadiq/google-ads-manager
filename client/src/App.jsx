@@ -19,6 +19,9 @@ import OutreachAdmin from './pages/outreach/OutreachAdmin'
 import LinkedInHome from './pages/outreach/linkedin/LinkedInHome'
 import LinkedInAdmin from './pages/outreach/linkedin/LinkedInAdmin'
 import FbHome from './pages/facebook/FbHome'
+import GadsHome from './pages/google/GadsHome'
+import GadsChangeLog from './pages/google/GadsChangeLog'
+import GadsNav from './pages/google/shared/GadsNav'
 import FbSessionStart from './pages/facebook/FbSessionStart'
 import FbChecklist from './pages/facebook/FbChecklist'
 import FbComplete from './pages/facebook/FbComplete'
@@ -99,11 +102,19 @@ export default function App() {
           <Route path="/" element={<ProtectedRoute><ModuleHome /></ProtectedRoute>} />
 
           {/* ── Google Ads Audit module ────────────────────────────────── */}
-          <Route path="/audit" element={<ProtectedRoute><SessionStart /></ProtectedRoute>} />
+          {/* ── Google Ads module ──────────────────────────────────────── */}
+          <Route path="/google" element={<ProtectedRoute><GadsHome /></ProtectedRoute>} />
+          <Route path="/google/audit" element={<ProtectedRoute><GadsNav /><SessionStart /></ProtectedRoute>} />
+          <Route path="/google/changelog" element={<ProtectedRoute><GadsChangeLog /></ProtectedRoute>} />
+          <Route path="/google/actions" element={<ProtectedRoute><GadsChangeLog /></ProtectedRoute>} />
+          <Route path="/google/audit-history" element={<ProtectedRoute><GadsNav /><ChangeLog /></ProtectedRoute>} />
+          <Route path="/google/admin" element={<ProtectedRoute><GadsNav /><Admin /></ProtectedRoute>} />
           <Route path="/checklist/:sessionId" element={<ProtectedRoute><ChecklistWrapper /></ProtectedRoute>} />
           <Route path="/complete/:sessionId" element={<ProtectedRoute><SessionComplete /></ProtectedRoute>} />
-          <Route path="/changelog" element={<ProtectedRoute><ChangeLog /></ProtectedRoute>} />
-          <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
+          {/* Old Google audit addresses */}
+          <Route path="/audit" element={<Navigate to="/google/audit" replace />} />
+          <Route path="/changelog" element={<Navigate to="/google/audit-history" replace />} />
+          <Route path="/admin" element={<Navigate to="/google/admin" replace />} />
 
           {/* ── LMS module ─────────────────────────────────────────────── */}
           <Route path="/learning" element={<ProtectedRoute><LmsStart /></ProtectedRoute>} />

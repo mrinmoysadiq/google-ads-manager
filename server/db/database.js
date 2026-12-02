@@ -1110,6 +1110,70 @@ function initializeDatabase() {
   // One-time data imports (each runs once, recorded in app_data_imports).
   require('./imports/cloverleads-2026-12').runCloverleadsImport(db);
 
+  // ── Google Ads module: client folders, change log, action items, saved names ──
+  // Client accounts and people are the Google audit's own `accounts` and `team_members` tables.
+  // Like Meta, history rows reference accounts by name (renames are carried across in routes/google.js).
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS gads_folders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      color TEXT,
+      notes TEXT,
+      sort_order INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS gads_change_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date TEXT NOT NULL,
+      change_level TEXT NOT NULL DEFAULT '',
+      campaign_type TEXT,
+      media_buyer TEXT,
+      ad_account TEXT,
+      campaign_name TEXT,
+      ad_group_name TEXT,
+      ad_name TEXT,
+      changes_made_to TEXT,
+      what_changed TEXT,
+      before_value TEXT,
+      after_value TEXT,
+      why_changed TEXT,
+      logged_by TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_gads_change_log_account ON gads_change_log(ad_account, date);
+    CREATE TABLE IF NOT EXISTS gads_action_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ad_account TEXT,
+      title TEXT NOT NULL,
+      details TEXT,
+      requested_by TEXT,
+      requested_date TEXT,
+      due_date TEXT,
+      priority TEXT NOT NULL DEFAULT 'normal',
+      status TEXT NOT NULL DEFAULT 'todo',
+      assignee TEXT,
+      change_log_id INTEGER,
+      created_by TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      completed_at DATETIME,
+      completed_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS gads_saved_names (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ad_account TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      name TEXT NOT NULL,
+      parent TEXT,
+      campaign_type TEXT,
+      hidden INTEGER NOT NULL DEFAULT 0,
+      last_used_at TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(ad_account, kind, name)
+    );
+  `);
+  try { db.exec('ALTER TABLE accounts ADD COLUMN folder_id INTEGER REFERENCES gads_folders(id) ON DELETE SET NULL'); } catch (e) { /* already exists */ }
+
   // ── App Users (JWT auth) ─────────────────────────────────────────────────
   db.prepare(`CREATE TABLE IF NOT EXISTS app_users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

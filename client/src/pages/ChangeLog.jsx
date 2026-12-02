@@ -343,8 +343,8 @@ export default function ChangeLog() {
     <div className="min-h-screen bg-[#1b1b1b]"><div className="max-w-7xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-[#c5c1b9]">Change Log</h1>
-          <p className="text-[#8a8680] text-sm mt-1">Track all changes made across accounts</p>
+          <h1 className="text-2xl font-bold text-[#c5c1b9]">Audit history</h1>
+          <p className="text-[#8a8680] text-sm mt-1">Changes recorded during daily checklist sessions</p>
         </div>
         <div className="flex gap-2">
           <button

@@ -209,8 +209,8 @@ export default function SessionStart() {
 
         {/* Footer links */}
         <div className="text-center mt-6 flex justify-center gap-6 text-sm text-[#8a8680]">
-          <a href="/changelog" className="transition-colors hover:text-[#575ECF]">View Change Log</a>
-          <a href="/admin" className="transition-colors hover:text-[#575ECF]">Admin Panel</a>
+          <a href="/google/changelog" className="transition-colors hover:text-[#575ECF]">View Change Log</a>
+          <a href="/google/admin" className="transition-colors hover:text-[#575ECF]">Admin Panel</a>
         </div>
       </div>
     </div>

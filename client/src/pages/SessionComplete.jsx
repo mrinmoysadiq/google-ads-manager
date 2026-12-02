@@ -198,7 +198,7 @@ export default function SessionComplete() {
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-3">
           <Link
-            to="/changelog"
+            to="/google/audit-history"
             className="flex-1 py-3 px-6 text-white rounded-xl font-semibold text-sm text-center transition-all"
             style={{ backgroundColor: '#575ECF' }}
             onMouseEnter={e => e.currentTarget.style.backgroundColor = '#6B72D8'}
@@ -207,7 +207,7 @@ export default function SessionComplete() {
             View Change Log
           </Link>
           <Link
-            to="/"
+            to="/google/audit"
             className="flex-1 py-3 px-6 rounded-xl font-semibold text-sm text-center transition-all text-[#c5c1b9]"
             style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)' }}
             onMouseEnter={e => e.currentTarget.style.borderColor = '#575ECF'}

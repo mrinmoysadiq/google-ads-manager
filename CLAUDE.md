@@ -11,13 +11,11 @@ An internal agency operations platform with multiple modules:
 
 | Module | Route | Purpose |
 |--------|-------|---------|
-| **Google Ads Audit** | `/audit` | Checklist-based session tracker for Google Ads account changes |
+| **Google Ads** | `/google` | Daily checklist (`/google/audit`), action items, change log, audit history, settings |
 | **Outreach CRM** | `/outreach` | Lead pipeline management (Kanban + Table) with dashboard analytics |
 | **LMS** | `/learning` | Learning management system — topics, assessments, notes |
 | **Facebook/Meta Ads** | `/facebook` | Meta ads audit checklist sessions |
 | **Tracking Audit** | `/tracking` | GA4, Google Ads, Meta pixel audit checklists |
-| **Change Log** | `/changelog` | History of all Google Ads changes |
-| **Admin** | `/admin` | Manage accounts & team members (Google Ads module) |
 | **App Admin** | `/admin-panel` | Manage app users (JWT auth) |
 
 All routes are protected by JWT auth. Login at `/login`. Default superadmin: `admin` / `admin123`.
@@ -367,6 +365,23 @@ PATCH  /settings
 - Status changes made via Claude are recorded with `performed_by = "<name> (via Claude)"`.
 
 ---
+
+## 6a. Google Ads module
+
+- Routes: `/google` (overview), `/google/audit` (SessionStart — daily checklist; the session itself stays at `/checklist/:id`
+  and `/complete/:id`), `/google/actions` + `/google/changelog` (one component, `GadsChangeLog`), `/google/audit-history`
+  (the old session-based `ChangeLog.jsx`), `/google/admin` (old `Admin.jsx`). Old `/audit`, `/changelog`, `/admin` redirect.
+  Every page shows `pages/google/shared/GadsNav.jsx`.
+- Server: `server/routes/google.js` at `/api/google`. Clients are the audit's `accounts` table (+ `folder_id` → `gads_folders`),
+  people are `team_members`. Tables: `gads_folders`, `gads_change_log`, `gads_action_items`, `gads_saved_names`.
+  History rows store the account **by name** — renames (here or via `/api/admin/accounts/:id`) rewrite sessions, change_log and gads tables.
+- Change log fields are Google-specific: `campaign_type` (Search, Performance Max, …), level (Account / Campaign / Ad group /
+  Ad / asset / Keyword), `ad_group_name` (shown as "Asset group" for PMax), `ad_name` (ad, asset or keyword), Google change types,
+  and `before_value` → `after_value` for budget / bid changes. Vocabulary lives in `pages/google/shared/gUi.js`.
+- Saved names (`gads_saved_names`, kinds `campaign | ad_group | ad`): a campaign also remembers its campaign type, so picking a
+  campaign, ad group or ad fills in what sits above it (`parentsFor` in `pages/google/shared/names.js`).
+- Client code is a copy of the Meta change-log pages adapted for Google (`pages/google/changelog/`, `actions/`, `shared/`);
+  the generic `SheetGrid`, `NameCombo`, `Modal` and `actionUi` are imported from `pages/facebook/`.
 
 ## 6b. Meta (Facebook) Ads module
 

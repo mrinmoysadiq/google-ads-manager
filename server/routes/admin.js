@@ -46,7 +46,17 @@ router.patch('/accounts/:id', (req, res) => {
     const newName = name !== undefined ? name.trim() : account.name;
     const newActive = active !== undefined ? (active ? 1 : 0) : account.active;
 
-    db.prepare('UPDATE accounts SET name = ?, active = ? WHERE id = ?').run(newName, newActive, req.params.id);
+    db.transaction(() => {
+      db.prepare('UPDATE accounts SET name = ?, active = ? WHERE id = ?').run(newName, newActive, req.params.id);
+      // History rows store the account by name — carry a rename across them.
+      if (newName !== account.name) {
+        db.prepare('UPDATE sessions SET account_name = ? WHERE account_name = ?').run(newName, account.name);
+        db.prepare('UPDATE change_log SET account_name = ? WHERE account_name = ?').run(newName, account.name);
+        db.prepare('UPDATE gads_change_log SET ad_account = ? WHERE ad_account = ?').run(newName, account.name);
+        db.prepare('UPDATE gads_action_items SET ad_account = ? WHERE ad_account = ?').run(newName, account.name);
+        db.prepare('UPDATE OR IGNORE gads_saved_names SET ad_account = ? WHERE ad_account = ?').run(newName, account.name);
+      }
+    })();
     const updated = db.prepare('SELECT * FROM accounts WHERE id = ?').get(req.params.id);
     res.json(updated);
   } catch (err) {
@@ -68,7 +78,9 @@ router.delete('/accounts/:id', (req, res) => {
 
     // Check if referenced in sessions or change_log
     const sessionRef = db.prepare('SELECT id FROM sessions WHERE account_name = ? LIMIT 1').get(account.name);
-    const changeRef = db.prepare('SELECT id FROM change_log WHERE account_name = ? LIMIT 1').get(account.name);
+    const changeRef = db.prepare('SELECT id FROM change_log WHERE account_name = ? LIMIT 1').get(account.name)
+      || db.prepare('SELECT id FROM gads_change_log WHERE ad_account = ? LIMIT 1').get(account.name)
+      || db.prepare('SELECT id FROM gads_action_items WHERE ad_account = ? LIMIT 1').get(account.name);
 
     if (sessionRef || changeRef) {
       return res.status(409).json({
