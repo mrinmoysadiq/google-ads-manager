@@ -13,7 +13,6 @@ import { useGDirectory } from './shared/useGDirectory'
 import { gApi, apiError } from './shared/gApi'
 import { C, CAMPAIGN_TYPES, CHANGE_TYPES, LEVELS, btn, campaignTypeMeta, levelMeta, selectStyles } from './shared/gUi'
 import ClientSidebar from './changelog/ClientSidebar'
-import { ActionPulse, ChangePulse } from './changelog/Pulse'
 import { ChangeBoard, BOARD_GROUPS } from './changelog/ChangeViews'
 import { ChangeSheet, ActionSheet } from './changelog/LogSheets'
 import ActionDrawer from './actions/ActionDrawer'
@@ -43,15 +42,6 @@ function useNarrow(px = 960) {
     return () => window.removeEventListener('resize', on)
   }, [px])
   return narrow
-}
-
-function relDays(date) {
-  if (!date) return null
-  const [y, m, d] = date.split('-').map(Number)
-  const days = Math.round((new Date(todayLocal() + 'T00:00:00') - new Date(y, m - 1, d)) / 86400000)
-  if (days <= 0) return 'today'
-  if (days === 1) return 'yesterday'
-  return `${days} days ago`
 }
 
 // Button that opens a small panel underneath; closes on outside click / Esc.
@@ -377,7 +367,6 @@ export default function GadsChangeLog() {
     return { title: 'All clients', sub: `${accounts.length} client accounts · ${folders.length} folders` }
   }, [selection, accounts, folders])
 
-  const lastChange = entries[0]?.date
 
   const typeOptions = CHANGE_TYPES.map(t => ({ value: t.value, label: t.value, count: stats?.byType?.[t.value] || 0 }))
   const buyerOptions = buyers.map(b => ({ value: b.name, label: b.name, count: stats?.byBuyer?.[b.name] || 0 }))
@@ -450,16 +439,6 @@ export default function GadsChangeLog() {
                 {tab === 'actions' ? 'Action item' : 'Log change'}
               </button>
             </div>
-          </div>
-
-          {/* At a glance */}
-          <div style={{ marginBottom: 20 }}>
-            {tab === 'actions'
-              ? <ActionPulse items={scopedActions} />
-              : <ChangePulse stats={stats} rangeLabel={filters.preset === 'all' ? 'all time' : dateLabel.toLowerCase()}
-                  lastLabel={relDays(lastChange)}
-                  clients={selection.type === 'account' ? null : Object.keys(counts).filter(n => selection.type === 'all' || (selection.type === 'folder' ? accountFolder[n] === selection.id : !accountFolder[n])).length}
-                  topType={Object.entries(stats?.byType || {}).sort((a, b) => b[1] - a[1])[0]?.[0]} />}
           </div>
 
           {/* One toolbar: tabs · search · filters · view */}

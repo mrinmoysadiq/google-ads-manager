@@ -93,12 +93,6 @@ function useDraft(base, required, create, missingHint) {
 
 export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpdate, onCreate, onExpand }) {
   const showAccount = !scopeAccount
-  const [draftRow, changeDraft] = useDraft(
-    { date: todayLocal(), media_buyer: me || null, ...(scopeAccount ? { ad_account: scopeAccount } : {}) },
-    ['ad_account', 'what_changed'],
-    onCreate,
-    'Pick the client to save this row',
-  )
   const names = useSavedNames()
   const accountOf = row => row.ad_account || scopeAccount
   const nameCol = (key, label, width, tone) => ({
@@ -139,17 +133,16 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     return patch
   }
 
-  const rows = [draftRow, ...entries]
+  const rows = entries
   return (
     <SheetGrid columns={columns} rows={rows} groupBy={dayGroup}
       onChange={async (row, key, value) => {
         const patch = withParents(row, key, value)
-        if (row.__draft) await changeDraft(patch)
-        else await onUpdate(row, patch)
+        await onUpdate(row, patch)
         if (key in NAME_KIND || key === 'ad_account') names.refresh(key === 'ad_account' ? value : accountOf(row))
       }}
-      onExpand={row => !row.__draft && onExpand(row)}
-      emptyHint="No changes yet — type in the first row to add one." />
+      onExpand={onExpand}
+      emptyHint="No changes yet — use Log change to add one." />
   )
 }
 
