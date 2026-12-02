@@ -1107,6 +1107,9 @@ function initializeDatabase() {
     'ALTER TABLE fb_change_log ADD COLUMN logged_by TEXT',
   ].forEach(sql => { try { db.exec(sql); } catch (e) { /* already exists */ } });
 
+  // One-time data imports (each runs once, recorded in app_data_imports).
+  require('./imports/cloverleads-2026-12').runCloverleadsImport(db);
+
   // ── App Users (JWT auth) ─────────────────────────────────────────────────
   db.prepare(`CREATE TABLE IF NOT EXISTS app_users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
