@@ -30,16 +30,18 @@ export const levelMeta = (value) =>
   LEVELS.find(l => l.value === value) || { value, short: value || '—', color: C.muted, fields: ['campaign_name', 'ad_set_name', 'ad_name'] }
 
 export const CHANGE_TYPES = [
-  { value: 'Budget', icon: '$' },
-  { value: 'Ads / Creatives', icon: '▣' },
-  { value: 'Audience / Targeting', icon: '◎' },
-  { value: 'Bidding / Optimization', icon: '⇡' },
-  { value: 'Campaign Settings', icon: '⚙' },
-  { value: 'Ad Set Settings', icon: '⚙' },
-  { value: 'Placements', icon: '▦' },
-  { value: 'Schedule', icon: '◷' },
-  { value: 'Other', icon: '…' },
+  { value: 'Budget', icon: '$', color: '#4ade80' },
+  { value: 'Ads / Creatives', icon: '▣', color: '#fbbf24' },
+  { value: 'Audience / Targeting', icon: '◎', color: '#60a5fa' },
+  { value: 'Bidding / Optimization', icon: '⇡', color: '#f472b6' },
+  { value: 'Campaign Settings', icon: '⚙', color: '#818cf8' },
+  { value: 'Ad Set Settings', icon: '⚙', color: '#c084fc' },
+  { value: 'Placements', icon: '▦', color: '#2dd4bf' },
+  { value: 'Schedule', icon: '◷', color: '#fb923c' },
+  { value: 'Landing Page', icon: '⌂', color: '#38bdf8' },
+  { value: 'Other', icon: '…', color: '#8a8680' },
 ]
+export const typeMeta = (value) => CHANGE_TYPES.find(t => t.value === value) || { value, icon: '…', color: C.muted }
 
 export const FOLDER_COLORS = ['#575ECF', '#1877f2', '#22c55e', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#a78bfa', '#fb923c', '#8a8680']
 export const folderColor = (f) => f?.color || f?.folder_color || C.accent

@@ -3,6 +3,7 @@ import Select from 'react-select'
 import toast from 'react-hot-toast'
 import AccountSelect from '../shared/AccountSelect'
 import { fbApi, apiError } from '../shared/fbApi'
+import NameCombo, { NAME_KIND, PARENT_OF, nameOptions } from '../shared/NameCombo'
 import { C, CHANGE_TYPES, LEVELS, btn, inputStyle, labelStyle, levelMeta, selectStyles } from '../shared/fbUi'
 import { todayLocal } from '../../../utils/dates'
 
@@ -226,11 +227,14 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
                   <div key={f.key} style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: i * 14 }}>
                     {i > 0 && <span style={{ color: C.faint, fontSize: 14.5 }}>↳</span>}
                     <span style={{ width: 64, flexShrink: 0, color: C.muted, fontSize: 13.5 }}>{f.label}</span>
-                    <input list={`fb-sugg-${f.list}`} value={form[f.key]} onChange={e => set(f.key, e.target.value)}
-                      placeholder={f.placeholder} style={inputStyle()} />
-                    <datalist id={`fb-sugg-${f.list}`}>
-                      {suggestions[f.list].map(v => <option key={v} value={v} />)}
-                    </datalist>
+                    <NameCombo value={form[f.key]} onChange={v => set(f.key, v)} placeholder={f.placeholder} style={inputStyle()}
+                      options={nameOptions(suggestions.items || [], NAME_KIND[f.key], PARENT_OF[f.key] && form[PARENT_OF[f.key]])}
+                      emptyLabel={form.ad_account ? 'No saved names yet — type one, it’s saved with the change' : 'Pick the client first to see saved names'}
+                      onForget={name => {
+                        const kind = NAME_KIND[f.key]
+                        setSuggestions(p => ({ ...p, items: (p.items || []).filter(i => !(i.kind === kind && i.name === name)) }))
+                        fbApi.hideSavedName({ ad_account: form.ad_account, kind, name }).catch(() => {})
+                      }} />
                   </div>
                 ))}
               </div>

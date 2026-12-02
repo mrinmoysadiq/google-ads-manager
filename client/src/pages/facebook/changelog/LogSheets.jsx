@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import SheetGrid from '../shared/SheetGrid'
-import { C, CHANGE_TYPES, LEVELS, levelMeta } from '../shared/fbUi'
+import { C, CHANGE_TYPES, LEVELS, levelMeta, typeMeta } from '../shared/fbUi'
+import { NAME_KIND, PARENT_OF, nameOptions, useSavedNames } from '../shared/NameCombo'
 import { todayLocal } from '../../../utils/dates'
 import { PRIORITIES, STATUSES, dueInfo, priorityMeta, statusMeta } from '../actions/actionUi'
 
-const Dot = ({ color, children, textColor }) => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: textColor || C.text }}>
-    <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} />{children}
+// Soft coloured tag, Airtable-style.
+const Pill = ({ color, children }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', padding: '1px 9px 1px 7px', borderRadius: 999,
+    background: `${color}1f`, color, fontSize: 13, fontWeight: 550, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+    <span style={{ width: 6, height: 6, borderRadius: '50%', background: color, flexShrink: 0 }} />{children}
   </span>
 )
 
@@ -44,22 +47,36 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, onUpdate,
     ['ad_account', 'what_changed'],
     onCreate,
   )
+  const names = useSavedNames()
+  const accountOf = row => row.ad_account || scopeAccount
+  const nameCol = (key, label, width) => ({
+    key, label, width, type: 'combo',
+    suggest: row => nameOptions(names.items(accountOf(row)), NAME_KIND[key], PARENT_OF[key] && row[PARENT_OF[key]]),
+    onForget: (row, name) => names.hide(accountOf(row), NAME_KIND[key], name),
+  })
   const columns = useMemo(() => [
     ...(showAccount ? [accountCol(accounts)] : []),
-    { key: 'date', label: 'Date', width: 120, type: 'date' },
-    { key: 'what_changed', label: 'What changed', width: 380, type: 'longtext', placeholder: 'Type what you changed…' },
-    { key: 'why_changed', label: 'Why', width: 280, type: 'longtext' },
-    { key: 'change_level', label: 'Level', width: 120, type: 'select', options: LEVELS.map(l => ({ value: l.value, label: l.short })),
-      render: r => <Dot color={levelMeta(r.change_level).color}>{levelMeta(r.change_level).short}</Dot> },
-    { key: 'changes_made_to', label: 'Type', width: 180, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })) },
-    { key: 'campaign_name', label: 'Campaign', width: 220, type: 'text' },
+    { key: 'date', label: 'Date', width: 118, type: 'date' },
+    { key: 'what_changed', label: 'What changed', width: 360, type: 'longtext', placeholder: 'Type what you changed…' },
+    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext' },
+    { key: 'changes_made_to', label: 'Type', width: 190, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
+      render: r => <Pill color={typeMeta(r.changes_made_to).color}>{r.changes_made_to}</Pill> },
+    { key: 'change_level', label: 'Level', width: 116, type: 'select', options: LEVELS.map(l => ({ value: l.value, label: l.short })),
+      render: r => <Pill color={levelMeta(r.change_level).color}>{levelMeta(r.change_level).short}</Pill> },
+    nameCol('campaign_name', 'Campaign', 220),
+    nameCol('ad_set_name', 'Ad set', 200),
+    nameCol('ad_name', 'Ad', 190),
     { key: 'media_buyer', label: 'By', width: 140, type: 'select', options: buyerOptions(buyers) },
-  ], [showAccount, accounts, buyers])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [showAccount, accounts, buyers, names.items])
 
   const rows = [draftRow, ...entries]
   return (
     <SheetGrid columns={columns} rows={rows}
-      onChange={(row, key, value) => row.__draft ? changeDraft(key, value) : onUpdate(row, { [key]: value })}
+      onChange={async (row, key, value) => {
+        if (row.__draft) { await changeDraft(key, value) } else { await onUpdate(row, { [key]: value }) }
+        if (key in NAME_KIND || key === 'ad_account') names.refresh(accountOf({ ...row, [key]: key === 'ad_account' ? value : row.ad_account }))
+      }}
       onExpand={row => !row.__draft && onExpand(row)}
       emptyHint="No changes yet — type in the first row to add one." />
   )
@@ -78,12 +95,12 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, myBuyer, on
     { key: 'title', label: 'Action item', width: 340, type: 'longtext', placeholder: 'What does the client want?' },
     { key: 'details', label: 'Notes', width: 260, type: 'longtext' },
     { key: 'status', label: 'Status', width: 130, type: 'select', options: STATUSES.map(s => ({ value: s.value, label: s.label })),
-      render: r => <Dot color={statusMeta(r.status).color} textColor={r.status === 'done' ? '#4ade80' : C.text}>{statusMeta(r.status).label}{r.status === 'done' && r.change_log_id ? ' · logged' : ''}</Dot> },
+      render: r => <Pill color={statusMeta(r.status).color}>{statusMeta(r.status).label}{r.status === 'done' && r.change_log_id ? ' · logged' : ''}</Pill> },
     { key: 'assignee', label: 'Assigned', width: 140, type: 'select', options: buyerOptions(buyers) },
     { key: 'due_date', label: 'Due', width: 150, type: 'date',
       render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text }}>{d?.label}</span> } },
     { key: 'priority', label: 'Priority', width: 110, type: 'select', options: PRIORITIES.map(p => ({ value: p.value, label: p.label })),
-      render: r => <Dot color={priorityMeta(r.priority).color} textColor={r.priority === 'high' ? '#f87171' : C.text}>{priorityMeta(r.priority).label}</Dot> },
+      render: r => <Pill color={priorityMeta(r.priority).color}>{priorityMeta(r.priority).label}</Pill> },
     { key: 'requested_by', label: 'Requested by', width: 150, type: 'text' },
     { key: 'requested_date', label: 'Requested', width: 120, type: 'date' },
   ], [showAccount, accounts, buyers])

@@ -10,8 +10,8 @@ export const statusMeta = v => STATUSES.find(s => s.value === v) || STATUSES[0]
 
 export const PRIORITIES = [
   { value: 'high', label: 'High', color: '#ef4444' },
-  { value: 'normal', label: 'Normal', color: '#8a8680' },
-  { value: 'low', label: 'Low', color: '#5f5c57' },
+  { value: 'normal', label: 'Normal', color: '#a8a29e' },
+  { value: 'low', label: 'Low', color: '#78716c' },
 ]
 export const priorityMeta = v => PRIORITIES.find(p => p.value === v) || PRIORITIES[1]
 

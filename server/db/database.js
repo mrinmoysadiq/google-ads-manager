@@ -1072,6 +1072,32 @@ function initializeDatabase() {
     );
   `);
 
+  // ── Meta campaign / ad set / ad names, saved per account for quick picking ──
+  // kind: 'campaign' | 'ad_set' | 'ad'. parent = the campaign (for an ad set) or ad set (for an ad) it was last used under.
+  // hidden = removed from the pick list by a user; using the name again brings it back.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS fb_saved_names (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ad_account TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      name TEXT NOT NULL,
+      parent TEXT,
+      hidden INTEGER NOT NULL DEFAULT 0,
+      last_used_at TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(ad_account, kind, name)
+    );
+  `);
+  // Seed from names already in the change log (no-op for names already saved, so hidden ones stay hidden).
+  [['campaign', 'campaign_name', 'NULL'], ['ad_set', 'ad_set_name', 'campaign_name'], ['ad', 'ad_name', 'ad_set_name']].forEach(([kind, col, parent]) => {
+    db.exec(`
+      INSERT OR IGNORE INTO fb_saved_names (ad_account, kind, name, parent, last_used_at)
+      SELECT ad_account, '${kind}', ${col}, MAX(${parent}), MAX(date) FROM fb_change_log
+      WHERE ad_account IS NOT NULL AND ad_account != '' AND ${col} IS NOT NULL AND TRIM(${col}) != ''
+      GROUP BY ad_account, ${col}
+    `);
+  });
+
   // On a brand-new database the column migrations above run before these tables exist — repeat the Meta ones here.
   [
     'ALTER TABLE fb_ad_accounts ADD COLUMN website TEXT',

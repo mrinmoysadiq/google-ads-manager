@@ -214,6 +214,7 @@ router.patch('/ad-accounts/:id', (req, res) => {
         db.prepare('UPDATE fb_change_log SET ad_account = ? WHERE ad_account = ?').run(newName, existing.name);
         db.prepare('UPDATE fb_audit_sessions SET ad_account = ? WHERE ad_account = ?').run(newName, existing.name);
         db.prepare('UPDATE fb_action_items SET ad_account = ? WHERE ad_account = ?').run(newName, existing.name);
+        db.prepare('UPDATE OR IGNORE fb_saved_names SET ad_account = ? WHERE ad_account = ?').run(newName, existing.name);
       }
       if (custom_fields && typeof custom_fields === 'object') {
         const upsert = db.prepare('INSERT INTO fb_account_field_values (account_id, field_key, value) VALUES (?, ?, ?) ON CONFLICT(account_id, field_key) DO UPDATE SET value = excluded.value');
@@ -774,6 +775,22 @@ function cleanChange(body) {
   return out;
 }
 
+// Save the campaign / ad set / ad names on a change so they can be picked next time.
+const NAME_KINDS = [['campaign', 'campaign_name', null], ['ad_set', 'ad_set_name', 'campaign_name'], ['ad', 'ad_name', 'ad_set_name']];
+function rememberNames(c) {
+  if (!c.ad_account) return;
+  const up = db.prepare(`
+    INSERT INTO fb_saved_names (ad_account, kind, name, parent, last_used_at) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(ad_account, kind, name) DO UPDATE SET hidden = 0,
+      parent = COALESCE(excluded.parent, parent),
+      last_used_at = MAX(COALESCE(last_used_at, ''), excluded.last_used_at)
+  `);
+  NAME_KINDS.forEach(([kind, col, parentCol]) => {
+    const name = c[col] && String(c[col]).trim();
+    if (name) up.run(c.ad_account, kind, name, parentCol ? (c[parentCol] || null) : null, c.date || new Date().toISOString().slice(0, 10));
+  });
+}
+
 // Counts for the current filters: by level / type ignore their own filter, so every chip shows what clicking it gives.
 router.get('/change-log/stats', (req, res) => {
   try {
@@ -811,20 +828,46 @@ router.get('/change-log/account-counts', (req, res) => {
   }
 });
 
-// Names used before on this account — offered as suggestions in the log form.
+// Saved campaign / ad set / ad names for an account, most recently used first.
+// `campaigns` / `ad_sets` / `ads` are plain name lists; `items` adds kind + parent for smarter picking.
 router.get('/change-log/suggestions', (req, res) => {
   try {
     const { ad_account } = req.query;
-    if (!ad_account) return res.json({ campaigns: [], ad_sets: [], ads: [] });
-    const distinct = col => db.prepare(`
-      SELECT ${col} AS v, MAX(date) AS d FROM fb_change_log
-      WHERE ad_account = ? AND ${col} IS NOT NULL AND ${col} != ''
-      GROUP BY ${col} ORDER BY d DESC LIMIT 30
-    `).all(ad_account).map(r => r.v);
-    res.json({ campaigns: distinct('campaign_name'), ad_sets: distinct('ad_set_name'), ads: distinct('ad_name') });
+    if (!ad_account) return res.json({ campaigns: [], ad_sets: [], ads: [], items: [] });
+    const items = db.prepare(`
+      SELECT kind, name, parent, last_used_at FROM fb_saved_names
+      WHERE ad_account = ? AND hidden = 0 ORDER BY last_used_at DESC, name COLLATE NOCASE
+    `).all(ad_account);
+    const of = k => items.filter(i => i.kind === k).map(i => i.name);
+    res.json({ campaigns: of('campaign'), ad_sets: of('ad_set'), ads: of('ad'), items });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch suggestions' });
+  }
+});
+
+// Add a name ahead of time, or take one off the pick list (logged changes keep it).
+router.post('/saved-names', (req, res) => {
+  try {
+    const { ad_account, kind, name, parent } = req.body || {};
+    if (!ad_account || !['campaign', 'ad_set', 'ad'].includes(kind) || !name?.trim()) return res.status(400).json({ error: 'ad_account, kind and name are required' });
+    rememberNames({ ad_account, date: new Date().toISOString().slice(0, 10), [NAME_KINDS.find(k => k[0] === kind)[1]]: name.trim(), ...(kind === 'ad_set' ? { campaign_name: parent } : kind === 'ad' ? { ad_set_name: parent } : {}) });
+    res.status(201).json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to save name' });
+  }
+});
+
+router.post('/saved-names/hide', (req, res) => {
+  try {
+    const { ad_account, kind, name } = req.body || {};
+    if (!ad_account || !kind || !name) return res.status(400).json({ error: 'ad_account, kind and name are required' });
+    db.prepare('UPDATE fb_saved_names SET hidden = 1 WHERE ad_account = ? AND kind = ? AND name = ?').run(ad_account, kind, name);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to remove name' });
   }
 });
 
@@ -855,6 +898,7 @@ router.post('/change-log', (req, res) => {
       INSERT INTO fb_change_log (date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed, logged_by)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(...changeValues(c), user?.name || null);
+    rememberNames(c);
     res.status(201).json(changeRow(result.lastInsertRowid));
   } catch (err) {
     console.error(err);
@@ -874,6 +918,7 @@ router.patch('/change-log/:id', (req, res) => {
         ad_set_name = ?, ad_name = ?, changes_made_to = ?, what_changed = ?, why_changed = ?
       WHERE id = ?
     `).run(...changeValues(next), entry.id);
+    rememberNames(next);
     res.json(changeRow(entry.id));
   } catch (err) {
     console.error(err);
@@ -1039,6 +1084,7 @@ router.post('/action-items/:id/complete', (req, res) => {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           `).run(...changeValues(c), user?.name || null).lastInsertRowid;
         }
+        rememberNames(c);
       }
       db.prepare(`UPDATE fb_action_items SET status = 'done', change_log_id = ?, completed_at = CURRENT_TIMESTAMP,
         completed_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(changeId, user?.name || null, item.id);

@@ -389,6 +389,10 @@ PATCH  /settings
 - Default view on both tabs is a spreadsheet (`shared/SheetGrid.jsx`, configured in `changelog/LogSheets.jsx`): cells save on
   commit (one-field PATCH), the top row is a draft that is created once its required cells are filled, ticking an action item
   completes it instantly with a change built by `changeSeedFromAction`. Change **level is optional** (`''` stored; column is NOT NULL).
+- **Saved names**: `fb_saved_names` (ad_account, kind `campaign|ad_set|ad`, name, parent, hidden) — every logged change saves its
+  campaign / ad set / ad names (`rememberNames` in `facebook.js`); seeded from the change log at startup. `GET /change-log/suggestions`
+  returns them (`items` with parent); `POST /saved-names/hide` takes one off the pick list. Client: `shared/NameCombo.jsx`
+  (`useSavedNames`, `nameOptions`, the `NameCombo` input) — used by the drawer and by SheetGrid's `combo` cell type.
 - `GET /change-log/stats` respects the current filters; `/change-log/account-counts` feeds sidebar counts;
   `/change-log/suggestions?ad_account=` returns previously used campaign / ad set / ad names.
 

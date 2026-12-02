@@ -20,6 +20,8 @@ export const fbApi = {
   changeStats: (params) => api.get('/facebook/change-log/stats', { params }).then(r => r.data),
   changeAccountCounts: (params) => api.get('/facebook/change-log/account-counts', { params }).then(r => r.data),
   changeSuggestions: (ad_account) => api.get('/facebook/change-log/suggestions', { params: { ad_account } }).then(r => r.data),
+  saveName: (data) => api.post('/facebook/saved-names', data).then(r => r.data),
+  hideSavedName: (data) => api.post('/facebook/saved-names/hide', data).then(r => r.data),
   createChange: (data) => api.post('/facebook/change-log', data).then(r => r.data),
   updateChange: (id, data) => api.patch(`/facebook/change-log/${id}`, data).then(r => r.data),
   deleteChange: (id) => api.delete(`/facebook/change-log/${id}`).then(r => r.data),

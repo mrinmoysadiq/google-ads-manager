@@ -68,7 +68,7 @@ function Popover({ label, active, align = 'left', width = 300, children }) {
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button onClick={() => setOpen(o => !o)} aria-expanded={open}
-        style={{ ...btn.ghost, height: 42, boxSizing: 'border-box', background: active ? C.accentSoft : btn.ghost.background, borderColor: active ? 'rgba(87,94,207,0.5)' : C.borderStrong }}>
+        style={{ ...btn.ghost, height: 38, padding: '0 13px', borderRadius: 9, boxSizing: 'border-box', background: active ? C.accentSoft : C.card, borderColor: active ? 'rgba(87,94,207,0.5)' : C.border }}>
         {label}
         <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4} style={{ opacity: 0.6 }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>
       </button>
@@ -393,7 +393,7 @@ export default function FbChangeLog() {
   return (
     <div style={{ minHeight: '100vh', background: C.page }}>
       <FbNav />
-      <div style={{ maxWidth: 1400, margin: '0 auto', display: 'flex', alignItems: 'stretch' }}>
+      <div style={{ display: 'flex', alignItems: 'stretch' }}>
         {/* Sidebar */}
         {!narrow && !sidebarHidden && (
           <aside style={{ width: 280, flexShrink: 0, borderRight: `1px solid ${C.border}`, position: 'sticky', top: NAV_OFFSET, height: `calc(100vh - ${NAV_OFFSET}px)`, alignSelf: 'flex-start' }}>
@@ -408,7 +408,7 @@ export default function FbChangeLog() {
         )}
 
         {/* Main */}
-        <main style={{ flex: 1, minWidth: 0, padding: narrow ? '20px 16px 64px' : '32px 40px 64px' }}>
+        <main style={{ flex: 1, minWidth: 0, padding: narrow ? '20px 16px 64px' : '28px 32px 64px' }}>
           {/* Header */}
           {narrow && (
             <button onClick={() => setSidebarOpen(true)} style={{ ...btn.ghost, padding: '7px 12px', marginBottom: 16 }}>☰ Clients</button>
@@ -418,10 +418,10 @@ export default function FbChangeLog() {
               ← {heading.folder.name}
             </button>
           )}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 28 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 22 }}>
             <div style={{ minWidth: 0 }}>
-              <h1 style={{ margin: 0, color: C.text, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>{heading.title}</h1>
-              <p style={{ margin: '6px 0 0', color: C.muted, fontSize: 15 }}>
+              <h1 style={{ margin: 0, color: C.text, fontSize: 25, fontWeight: 700, letterSpacing: '-0.025em', overflow: 'hidden', textOverflow: 'ellipsis' }}>{heading.title}</h1>
+              <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 14 }}>
                 {tab === 'actions'
                   ? (actionsLoading ? 'Loading…' : <>
                       {openCount} open
@@ -452,56 +452,31 @@ export default function FbChangeLog() {
             </div>
           </div>
 
-          {/* Tabs + view switch */}
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderBottom: `1px solid ${C.border}`, marginBottom: 20 }}>
-            <div role="tablist" style={{ display: 'flex', gap: 24 }}>
+          {/* One toolbar: tabs · search · filters · view */}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div role="tablist" style={{ display: 'flex', background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: 3, marginRight: 4 }}>
               {[{ key: 'actions', label: 'Action items', count: openCount }, { key: 'changes', label: 'Change log' }].map(t => {
                 const on = tab === t.key
                 return (
                   <button key={t.key} role="tab" aria-selected={on} onClick={() => switchTab(t.key)}
-                    style={{ border: 'none', background: 'none', padding: '0 0 12px', marginBottom: -1, cursor: 'pointer', fontSize: 15.5, fontWeight: on ? 600 : 500, color: on ? C.text : C.muted, borderBottom: `2px solid ${on ? C.accent : 'transparent'}`, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    style={{ border: 'none', borderRadius: 7, padding: '0 14px', height: 32, cursor: 'pointer', fontSize: 14, fontWeight: on ? 600 : 500, color: on ? C.text : C.muted, background: on ? 'rgba(255,255,255,0.09)' : 'transparent', display: 'inline-flex', alignItems: 'center', gap: 8, transition: 'background .12s' }}>
                     {t.label}
-                    {t.count > 0 && <span style={{ background: on ? C.accentSoft : 'rgba(255,255,255,0.07)', color: on ? C.accentText : C.muted, borderRadius: 999, fontSize: 12.5, fontWeight: 600, padding: '1px 8px' }}>{t.count}</span>}
+                    {t.count > 0 && <span style={{ background: on ? C.accent : 'rgba(255,255,255,0.08)', color: on ? '#fff' : C.muted, borderRadius: 999, fontSize: 11.5, fontWeight: 700, minWidth: 18, height: 18, padding: '0 6px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.count}</span>}
                   </button>
                 )
               })}
             </div>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-            {!narrow && (
-              <button onClick={toggleSidebar} title={sidebarHidden ? 'Show the client list' : 'Hide the client list for a wider sheet'}
-                style={{ ...btn.ghost, padding: '0 12px', height: 38, color: C.muted }}>
-                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M4 5h16v14H4zM9 5v14" /></svg>
-                {sidebarHidden ? 'Clients' : 'Hide clients'}
-              </button>
-            )}
-            <div role="group" aria-label="View" style={{ display: 'flex', background: C.card, border: `1px solid ${C.borderStrong}`, borderRadius: 9, padding: 3 }}>
-              {[{ key: 'table', label: 'Sheet', d: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14' }, { key: 'board', label: 'Board', d: 'M4 4h5v16H4zM10.5 4h5v10h-5zM17 4h3v13h-3z' }].map(v => {
-                const on = view === v.key
-                return (
-                  <button key={v.key} onClick={() => setView(v.key)} aria-pressed={on}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', borderRadius: 7, padding: '6px 12px', fontSize: 14, cursor: 'pointer', background: on ? 'rgba(255,255,255,0.1)' : 'transparent', color: on ? C.text : C.muted, fontWeight: on ? 600 : 500 }}>
-                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d={v.d} /></svg>
-                    {v.label}
-                  </button>
-                )
-              })}
-            </div>
-            </div>
-          </div>
-
-          {/* Toolbar: search · date · filters */}
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ position: 'relative', flex: '1 1 260px' }}>
+            <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 420 }}>
               <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke={C.muted} strokeWidth={2} style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)' }}><path strokeLinecap="round" d="M21 21l-5-5m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
               <input id="fb-cl-search" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder={tab === 'actions' ? 'Search action items' : 'Search changes'}
-                style={{ width: '100%', height: 42, boxSizing: 'border-box', background: C.card, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '0 34px 0 38px', color: C.text, fontSize: 14.5, outline: 'none' }} />
+                style={{ width: '100%', height: 38, boxSizing: 'border-box', background: C.card, border: `1px solid ${C.border}`, borderRadius: 9, padding: '0 34px 0 38px', color: C.text, fontSize: 14.5, outline: 'none' }} />
               {searchInput && <button onClick={() => setSearchInput('')} aria-label="Clear search" style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', ...btn.icon, fontSize: 18 }}>×</button>}
             </div>
 
             {tab === 'actions' && <>
               <div style={{ width: 200 }}>
                 <Select options={buyers.map(b => ({ value: b.name, label: b.name }))} value={actionAssignee ? { value: actionAssignee, label: actionAssignee } : null}
-                  onChange={v => setActionAssignee(v?.value || '')} placeholder="Anyone" isClearable styles={selectStyles()} menuPortalTarget={document.body} />
+                  onChange={v => setActionAssignee(v?.value || '')} placeholder="Anyone" isClearable styles={selectStyles({ compact: true })} menuPortalTarget={document.body} />
               </div>
               {view === 'table' && (
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: C.muted, fontSize: 14.5, cursor: 'pointer', userSelect: 'none' }}>
@@ -513,7 +488,7 @@ export default function FbChangeLog() {
             {tab === 'changes' && view === 'board' && (
               <div style={{ width: 190 }}>
                 <Select options={BOARD_GROUPS.map(g => ({ value: g.key, label: `By ${g.label.toLowerCase()}` }))} value={{ value: boardGroup, label: `By ${(BOARD_GROUPS.find(g => g.key === boardGroup) || BOARD_GROUPS[0]).label.toLowerCase()}` }}
-                  onChange={v => setBoardGroup(v.value)} isSearchable={false} styles={selectStyles()} menuPortalTarget={document.body} />
+                  onChange={v => setBoardGroup(v.value)} isSearchable={false} styles={selectStyles({ compact: true })} menuPortalTarget={document.body} />
               </div>
             )}
             {tab === 'changes' && <>
@@ -558,6 +533,26 @@ export default function FbChangeLog() {
                 placeholder="Anyone" isClearable styles={selectStyles()} menuPortalTarget={document.body} />
             </Popover>
             </>}
+            <div style={{ display: 'flex', gap: 6, marginLeft: 'auto' }}>
+              {!narrow && (
+                <button onClick={toggleSidebar} title={sidebarHidden ? 'Show the client list' : 'Hide the client list for a wider sheet'} aria-label={sidebarHidden ? 'Show clients' : 'Hide clients'}
+                  style={{ ...btn.ghost, padding: '0 10px', height: 38, color: sidebarHidden ? C.accentText : C.muted, background: 'transparent', borderColor: C.border }}>
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M4 5h16v14H4zM9 5v14" /></svg>
+                </button>
+              )}
+              <div role="group" aria-label="View" style={{ display: 'flex', background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: 3 }}>
+                {[{ key: 'table', label: 'Sheet', d: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14' }, { key: 'board', label: 'Board', d: 'M4 4h5v16H4zM10.5 4h5v10h-5zM17 4h3v13h-3z' }].map(v => {
+                  const on = view === v.key
+                  return (
+                    <button key={v.key} onClick={() => setView(v.key)} aria-pressed={on}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', borderRadius: 7, padding: '0 12px', height: 30, fontSize: 13.5, cursor: 'pointer', background: on ? 'rgba(255,255,255,0.09)' : 'transparent', color: on ? C.text : C.muted, fontWeight: on ? 600 : 500 }}>
+                      <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d={v.d} /></svg>
+                      {v.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Active filters */}
@@ -571,7 +566,7 @@ export default function FbChangeLog() {
             </div>
           )}
 
-          <div style={{ height: 22 }} />
+          <div style={{ height: 18 }} />
 
           {tab === 'actions' ? (
             actionsLoading ? <Skeleton /> : scopedActions.length === 0 && view === 'board' ? (
