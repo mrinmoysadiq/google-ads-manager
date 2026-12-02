@@ -110,7 +110,7 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
   })
   const columns = useMemo(() => [
     ...(showAccount ? [accountCol(accounts)] : []),
-    { key: 'what_changed', label: 'What changed', width: 340, type: 'longtext', placeholder: 'Type what you changed…', sticky: !showAccount,
+    { key: 'what_changed', label: 'Update', width: 340, type: 'longtext', placeholder: 'Type the update…', sticky: !showAccount,
       render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500 }}>{r.what_changed}</span> },
     { key: 'changes_made_to', label: 'Type', width: 186, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
       render: r => <Pill color={typeMeta(r.changes_made_to).color}>{r.changes_made_to}</Pill> },

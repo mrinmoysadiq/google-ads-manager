@@ -892,7 +892,7 @@ router.post('/change-log', (req, res) => {
   try {
     const c = cleanChange(req.body);
     if (!c.date) return res.status(400).json({ error: 'date is required' });
-    if (!c.what_changed) return res.status(400).json({ error: 'Describe what changed' });
+    if (!c.what_changed) return res.status(400).json({ error: 'Add the update' });
     const user = getRequestUser(req);
     const result = db.prepare(`
       INSERT INTO fb_change_log (date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed, logged_by)
@@ -912,7 +912,7 @@ router.patch('/change-log/:id', (req, res) => {
     if (!entry) return res.status(404).json({ error: 'Entry not found' });
     const next = { ...entry, ...cleanChange(req.body) };
     if (!next.date) return res.status(400).json({ error: 'date is required' });
-    if (!next.what_changed) return res.status(400).json({ error: 'Describe what changed' });
+    if (!next.what_changed) return res.status(400).json({ error: 'Add the update' });
     db.prepare(`
       UPDATE fb_change_log SET date = ?, change_level = ?, media_buyer = ?, ad_account = ?, campaign_name = ?,
         ad_set_name = ?, ad_name = ?, changes_made_to = ?, what_changed = ?, why_changed = ?
@@ -1073,7 +1073,7 @@ router.post('/action-items/:id/complete', (req, res) => {
       if (req.body.change) {
         const c = { ad_account: item.ad_account, ...cleanChange(req.body.change) };
         if (!c.date) { const e = new Error('date is required'); e.status = 400; throw e; }
-        if (!c.what_changed) { const e = new Error('Describe what changed'); e.status = 400; throw e; }
+        if (!c.what_changed) { const e = new Error('Add the update'); e.status = 400; throw e; }
         if (changeId) {
           db.prepare(`UPDATE fb_change_log SET date = ?, change_level = ?, media_buyer = ?, ad_account = ?, campaign_name = ?,
             ad_set_name = ?, ad_name = ?, changes_made_to = ?, what_changed = ?, why_changed = ? WHERE id = ?`)

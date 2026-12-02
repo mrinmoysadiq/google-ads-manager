@@ -93,7 +93,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
     const errs = {}
     if (!form.ad_account) errs.ad_account = 'Choose the ad account'
     if (!form.date) errs.date = 'Required'
-    if (!form.what_changed.trim()) errs.what_changed = 'Describe what you changed'
+    if (!form.what_changed.trim()) errs.what_changed = 'Add the update'
     if (Object.keys(errs).length) { setErrors(errs); return }
 
     const payload = { ...form }
@@ -248,7 +248,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
 
           {/* What */}
           <section>
-            <label style={labelStyle}>What did you change?</label>
+            <label style={labelStyle}>Update</label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {CHANGE_TYPES.map(t => {
                 const on = form.changes_made_to === t.value
