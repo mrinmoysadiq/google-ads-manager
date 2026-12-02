@@ -163,7 +163,7 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
           <div>
             <label style={labelStyle}>Details <span style={{ color: C.faint }}>(optional)</span></label>
             <textarea rows={4} value={form.details} onChange={e => set('details', e.target.value)}
-              placeholder="Paste the client’s message or add specifics" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
+              placeholder="Details" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>

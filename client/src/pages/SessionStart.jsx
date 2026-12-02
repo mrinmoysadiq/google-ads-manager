@@ -106,13 +106,7 @@ export default function SessionStart() {
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-[#1b1b1f] rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
-            <span className="text-[#575ECF] font-bold text-2xl leading-none">IO</span>
-          </div>
-          <h1 className="text-3xl font-bold text-[#dcd8d1]">Start Your Daily Session</h1>
-          <p className="text-[#9a968f] mt-2 text-sm">Complete your daily Google Ads review checklist</p>
-        </div>
+        <h1 className="text-[28px] font-bold text-[#ece9e3] tracking-tight mb-7 text-center">Start daily checklist</h1>
 
         {/* Card */}
         <div className="rounded-2xl p-8" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.08)' }}>

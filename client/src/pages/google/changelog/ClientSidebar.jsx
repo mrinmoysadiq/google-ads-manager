@@ -97,7 +97,7 @@ export default function ClientSidebar({ folders, accounts, counts, selection, on
         </div>
         {tree.groups.length === 0 && !q && (
           <button onClick={onAddFolder} style={{ width: '100%', textAlign: 'left', border: `1px dashed ${C.borderStrong}`, borderRadius: 8, background: 'transparent', color: C.muted, fontSize: 13.5, lineHeight: 1.5, padding: '10px 12px', cursor: 'pointer', margin: '2px 0 6px' }}>
-            Create a folder for each agency, then add its accounts inside.
+            No folders yet
           </button>
         )}
         {tree.groups.map(({ folder, accounts: list, total }) => {

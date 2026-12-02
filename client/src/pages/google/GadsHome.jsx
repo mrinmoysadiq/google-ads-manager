@@ -41,8 +41,7 @@ export default function GadsHome() {
     <div style={{ minHeight: '100vh' }}>
       <GadsNav />
       <div style={{ maxWidth: 880, margin: '0 auto', padding: '52px 20px 80px' }}>
-        <HubHero title="Google Ads" color={C.google} mark={<GoogleMark size={56} />}
-          subtitle="Daily account audits, client requests and every budget, bid, keyword and asset change — with the why." />
+        <HubHero title="Google Ads" color={C.google} mark={<GoogleMark size={56} />} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 }}>
           {CARDS.map((card, i) => (
             <HubCard key={card.to} index={i} to={card.to} color={card.color} label={card.label} desc={card.desc}

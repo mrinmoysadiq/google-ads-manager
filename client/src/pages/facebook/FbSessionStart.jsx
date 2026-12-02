@@ -100,8 +100,7 @@ export default function FbSessionStart() {
         <div className="w-full max-w-md">
           {/* Card */}
           <div className="bg-[#1b1b1f] border border-white/[0.08] rounded-xl p-8">
-            <h1 className="text-[28px] font-bold text-[#ece9e3] tracking-tight mb-1">Start daily checklist</h1>
-            <p className="text-[#9a968f] text-[15px] mb-8">Pick who, when and which account.</p>
+            <h1 className="text-[28px] font-bold text-[#ece9e3] tracking-tight mb-7">Start daily checklist</h1>
 
             {loading ? (
               <div className="flex justify-center py-8">
@@ -143,7 +142,6 @@ export default function FbSessionStart() {
                     onFolderCreated={f => setFolders(prev => [...prev, f])}
                     placeholder="Select or add an ad account…"
                   />
-                  <p className="text-[12.5px] text-[#6a665f] mt-1.5">Not listed? Type its name to add it.</p>
                 </div>
                 <button
                   onClick={handleStart}
@@ -159,9 +157,6 @@ export default function FbSessionStart() {
             )}
           </div>
 
-          <div className="mt-4 text-center">
-            <Link to="/facebook" className="text-[13px] text-[#9a968f] hover:text-[#dcd8d1] transition-colors">← Back to Facebook & Meta Ads</Link>
-          </div>
         </div>
       </div>
     </div>

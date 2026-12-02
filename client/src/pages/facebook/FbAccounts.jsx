@@ -484,7 +484,7 @@ function BuyerAssignPanel({ accountId, initialBuyers }) {
           ))}
         </div>
       ) : (
-        <p style={{ color: '#9a968f', fontSize: 14.5, margin: 0 }}>No buyers assigned — click + Assign to add one.</p>
+        <p style={{ color: '#9a968f', fontSize: 14.5, margin: 0 }}>No buyers</p>
       )}
     </div>
   );
@@ -588,7 +588,7 @@ function DrawerInfo({ data, fields, onFieldsSaved }) {
           ))}
 
           {fields.length === 0 && !editMode && (
-            <p style={{ color: '#9a968f', fontSize: 14.5, margin: 0 }}>No custom fields yet — add them in Admin.</p>
+            <p style={{ color: '#9a968f', fontSize: 14.5, margin: 0 }}>No custom fields</p>
           )}
         </div>
       </div>
@@ -597,7 +597,7 @@ function DrawerInfo({ data, fields, onFieldsSaved }) {
 }
 
 function DrawerAudit({ sessions }) {
-  if (!sessions?.length) return <p style={{ color: '#9a968f', fontSize: 14.5 }}>No audit sessions recorded for this account yet.</p>;
+  if (!sessions?.length) return <p style={{ color: '#9a968f', fontSize: 14.5 }}>No audits yet</p>;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {sessions.map(s => (
@@ -627,7 +627,7 @@ function DrawerAudit({ sessions }) {
 }
 
 function DrawerChangelog({ entries }) {
-  if (!entries?.length) return <p style={{ color: '#9a968f', fontSize: 14.5 }}>No change log entries recorded for this account yet.</p>;
+  if (!entries?.length) return <p style={{ color: '#9a968f', fontSize: 14.5 }}>No changes yet</p>;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {entries.map(e => (
@@ -845,7 +845,6 @@ export default function FbAccounts() {
             {accounts.filter(a => a.active).length === 0
               ? <>
                   <p style={{ color: '#dcd8d1', fontWeight: 600, fontSize: 15, margin: '0 0 6px' }}>No ad accounts yet</p>
-                  <p style={{ margin: '0 0 16px', fontSize: 14.5 }}>Create a folder per agency, then add each client’s ad account inside it.</p>
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
                     <button onClick={() => setFolderModal({})} style={fbBtn.ghost}>+ New folder</button>
                     <button onClick={() => setAccountModal({ folderId: null })} style={fbBtn.primary}>+ Add account</button>
@@ -942,7 +941,7 @@ export default function FbAccounts() {
                           }
                           const d = pd?.[period];
                           return (
-                            <td key={key} style={{ ...td, cursor: 'pointer' }} onClick={e => { e.stopPropagation(); if (sessId) setPerfEdit({ sessionId: sessId, data: pd, accountId: acct.id }); else toast('No performance session yet — complete a checklist first.'); }}>
+                            <td key={key} style={{ ...td, cursor: 'pointer' }} onClick={e => { e.stopPropagation(); if (sessId) setPerfEdit({ sessionId: sessId, data: pd, accountId: acct.id }); else toast('No performance data yet'); }}>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                                 <span style={{ color: d?.cpl ? '#22c55e' : '#3a3835', fontSize: 14.5, fontWeight: d?.cpl ? 600 : 400 }}>
                                   {d?.cpl ? `$${parseFloat(d.cpl).toFixed(2)}` : '—'}

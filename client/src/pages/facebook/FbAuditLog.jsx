@@ -157,7 +157,6 @@ export default function FbAuditLog() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-[28px] font-bold text-[#ece9e3] tracking-tight">Daily Audit Log</h1>
-            <p className="text-[#9a968f] text-[15px] mt-0.5">Track completed daily audits — red cells = missing audit for that day</p>
           </div>
           <div className="flex gap-2">
             <button

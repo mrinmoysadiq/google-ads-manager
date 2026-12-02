@@ -178,7 +178,6 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
             <h2 style={{ margin: 0, color: C.text, fontSize: 19, fontWeight: 650 }}>{title}</h2>
             {isEdit && entry.logged_by && <p style={{ margin: '2px 0 0', color: C.muted, fontSize: 13.5 }}>Logged by {entry.logged_by}</p>}
             {isEdit && entry.action_item_title && <p style={{ margin: '2px 0 0', color: C.muted, fontSize: 13.5 }}>From action item: {entry.action_item_title}</p>}
-            {isComplete && <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 14 }}>Check the details — this is saved to the change log.</p>}
           </div>
           <button onClick={requestClose} aria-label="Close" style={btn.icon}>
             <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>

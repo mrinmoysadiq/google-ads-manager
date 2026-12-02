@@ -71,7 +71,7 @@ export default function TrkOverview() {
   let deadline
   if (!workday) deadline = { text: 'Not a check day', color: C.muted }
   else if (doneSteps >= totalSteps && totalSteps) deadline = last && new Date(last) > due ? { text: `Finished late · ${timeOf(last)}`, color: C.open } : { text: `On time · ${timeOf(last)}`, color: C.working }
-  else if (overdue) deadline = { text: isPast ? 'Missed' : `Overdue · due ${fmtTime(settings.due_time)}`, color: '#f87171' }
+  else if (overdue) deadline = { text: isPast ? 'Missed' : 'Overdue', color: '#f87171' }
   else deadline = { text: `Due ${fmtTime(settings.due_time)}`, color: C.text }
 
   return (
@@ -79,26 +79,24 @@ export default function TrkOverview() {
       <DateBar date={date} setDate={setDate} />
 
       {clients.length === 0 ? (
-        <Empty title="No tracking clients yet" action={<Link to="/tracking/settings" style={{ ...btn.primary, textDecoration: 'none' }}>Open settings</Link>}>
-          Add the clients to check every day in Settings.
-        </Empty>
+        <Empty title="No tracking clients yet" action={<Link to="/tracking/settings" style={{ ...btn.primary, textDecoration: 'none' }}>Open settings</Link>} />
       ) : (
         <>
           {/* Summary */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 18 }}>
-            <Stat label="Clients checked" value={`${clientsDone} / ${clients.length}`} sub={`${doneSteps} of ${totalSteps} steps`} color={clientsDone === clients.length ? C.working : C.text} />
-            <Stat label="Deadline" value={deadline.text} color={deadline.color} sub={workday ? `${doneAfterDue ? `${doneAfterDue} steps after ${fmtTime(settings.due_time)}` : `Due by ${fmtTime(settings.due_time)}`}` : 'Weekend / day off'} small />
+            <Stat label="Clients checked" value={`${clientsDone} / ${clients.length}`} sub={`${doneSteps} / ${totalSteps} steps`} color={clientsDone === clients.length ? C.working : C.text} />
+            <Stat label="Deadline" value={deadline.text} color={deadline.color} sub={workday && doneAfterDue ? `${doneAfterDue} late` : null} small />
             <Stat label="Broken found" value={brokenToday} color={brokenToday ? '#f87171' : C.text}
-              sub={data.fixed_today.length ? `${data.fixed_today.length} fixed this day` : 'steps marked broken'} />
+              sub={data.fixed_today.length ? `${data.fixed_today.length} fixed` : null} />
             <Stat label="Open issues" value={data.open_issues.length} color={data.open_issues.length ? C.open : C.text}
-              sub={uninformed ? <span style={{ color: '#f87171' }}>{uninformed} not reported yet</span> : 'all reported'} />
-            <Stat label="Activity" value={first ? `${timeOf(first)} – ${timeOf(last)}` : 'No checks yet'} small
-              sub={first ? `${people.join(', ')} · ${durationLabel(new Date(last) - new Date(first))} · ${shotsToday} screenshots` : '—'} />
+              sub={uninformed ? <span style={{ color: '#f87171' }}>{uninformed} not reported</span> : null} />
+            <Stat label="Activity" value={first ? `${timeOf(first)} – ${timeOf(last)}` : '—'} small
+              sub={first ? people.join(', ') : null} />
           </div>
 
           {quickIds.size > 0 && (
             <div style={{ border: '1px solid rgba(245,158,11,0.35)', background: C.openSoft, color: '#f5d29a', borderRadius: 10, padding: '10px 14px', fontSize: 13.5, marginBottom: 16 }}>
-              <strong>⚡ {quickIds.size} step{quickIds.size > 1 ? 's were' : ' was'} saved less than {QUICK_SECONDS}s after the previous one.</strong> Worth opening their screenshots to make sure they were really checked.
+              <strong>⚡ {quickIds.size} step{quickIds.size > 1 ? 's' : ''} saved under {QUICK_SECONDS}s apart</strong>
             </div>
           )}
 
@@ -195,8 +193,7 @@ function DateBar({ date, setDate }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
       <div>
-        <div style={{ color: C.muted, fontSize: 13, fontWeight: 600, letterSpacing: 0.4, textTransform: 'uppercase' }}>{dayLabel(date)}</div>
-        <h1 style={{ margin: '4px 0 0', color: C.text, fontSize: 26, fontWeight: 700 }}>{longDate(date)}</h1>
+        <h1 style={{ margin: 0, color: C.text, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>{longDate(date)}</h1>
       </div>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
         <button onClick={() => setDate(addDays(date, -1))} aria-label="Previous day" style={{ ...btn.ghost, padding: '8px 12px' }}>‹</button>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import Select from 'react-select'
 import toast from 'react-hot-toast'
 import Modal from '../facebook/shared/Modal'
@@ -16,22 +17,30 @@ export default function TrkSettings() {
   const [settings, setSettings] = useState(null)
   const [editClient, setEditClient] = useState(null) // {} for new
   const [editStep, setEditStep] = useState(null)
+  const [params, setParams] = useSearchParams()
 
   const load = () => Promise.all([trkApi.clients(), trkApi.accounts(), trkApi.steps(), trkApi.settings()])
     .then(([c, a, s, st]) => { setClients(c); setAccounts(a); setSteps(s); setSettings(st) })
     .catch(e => toast.error(apiError(e, "Couldn't load settings")))
   useEffect(() => { load() }, [])
 
+  // /tracking/settings?edit=<clientId> opens that client's form (linked from the daily check).
+  useEffect(() => {
+    const id = Number(params.get('edit'))
+    if (!id || !clients) return
+    const c = clients.find(x => x.id === id)
+    if (c) setEditClient(c)
+    setParams({}, { replace: true })
+  }, [params, clients, setParams])
+
   if (!clients || !steps || !settings) return <Page><Loading /></Page>
 
   return (
     <Page width={1100}>
-      <div style={{ marginBottom: 22 }}>
-        <div style={{ color: C.muted, fontSize: 13, fontWeight: 600, letterSpacing: 0.4, textTransform: 'uppercase' }}>Tracking</div>
-        <h1 style={{ margin: '4px 0 0', color: C.text, fontSize: 26, fontWeight: 700 }}>Settings</h1>
-      </div>
+      <h1 style={{ margin: '0 0 22px', color: C.text, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>Settings</h1>
 
       <ClientsSection clients={clients} accounts={accounts} onEdit={setEditClient}
+        onUpdated={rows => setClients(list => list.map(x => rows.find(r => r.id === x.id) || x))}
         onAdded={rows => setClients(c => [...c, ...rows].sort((a, b) => b.active - a.active || a.name.localeCompare(b.name)))}
         onToggle={async c => {
           try { const u = await trkApi.updateClient(c.id, { active: !c.active }); setClients(list => list.map(x => (x.id === u.id ? u : x))) }
@@ -73,7 +82,7 @@ function Section({ title, subtitle, action, children }) {
 
 // ─── clients ─────────────────────────────────────────────────────────────────
 
-function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded }) {
+function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded, onUpdated }) {
   const [picked, setPicked] = useState(null)
   const [adding, setAdding] = useState(false)
 
@@ -87,6 +96,33 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded }) {
   }, [clients, accounts])
   const sel = picked || new Set(suggestions.map(s => s.key))
 
+  // Existing clients with no Meta / Google account whose name matches an unlinked account.
+  const missingLinks = useMemo(() => {
+    const usedG = new Set(clients.map(c => c.gads_account_id).filter(Boolean))
+    const usedM = new Set(clients.map(c => c.meta_account_id).filter(Boolean))
+    const match = (name, list, used) => {
+      const n = norm(name)
+      const free = list.filter(a => !used.has(a.id))
+      return free.find(a => norm(a.name) === n) || (n.length >= 4 ? free.find(a => norm(a.name).includes(n) || (norm(a.name).length >= 4 && n.includes(norm(a.name)))) : null)
+    }
+    return clients.flatMap(c => {
+      const patch = {}
+      if (!c.meta_account_id) { const m = match(c.name, accounts.meta, usedM); if (m) { patch.meta_account_id = m.id; usedM.add(m.id) } }
+      if (!c.gads_account_id) { const g = match(c.name, accounts.google, usedG); if (g) { patch.gads_account_id = g.id; usedG.add(g.id) } }
+      return Object.keys(patch).length ? [{ client: c, patch }] : []
+    })
+  }, [clients, accounts])
+  const [linking, setLinking] = useState(false)
+  const linkAll = async () => {
+    setLinking(true)
+    try {
+      const rows = await Promise.all(missingLinks.map(m => trkApi.updateClient(m.client.id, m.patch)))
+      onUpdated(rows); toast.success(`Linked ${rows.length} client${rows.length > 1 ? 's' : ''}`)
+    } catch (e) { toast.error(apiError(e, "Couldn't link")) }
+    finally { setLinking(false) }
+  }
+  const nameOf = (list, id) => list.find(a => a.id === id)?.name
+
   const addMatched = async () => {
     const rows = suggestions.filter(s => sel.has(s.key)).map(({ key, ...r }) => r)
     if (!rows.length) return
@@ -98,13 +134,12 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded }) {
 
   const active = clients.filter(c => c.active).length
   return (
-    <Section title={`Clients · ${active} checked daily`}
-      subtitle="Each tracking client links a Google Ads account, a Meta ad account, or both. Steps for a platform only show up when that account is linked."
+    <Section title={`Clients · ${active}`}
       action={<button onClick={() => onEdit({})} style={btn.primary}>+ Add client</button>}>
       {suggestions.length > 0 && (
         <div style={{ padding: '14px 18px', borderBottom: `1px solid ${C.border}`, background: 'rgba(101,219,56,0.05)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            <div style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{suggestions.length} client{suggestions.length > 1 ? 's have' : ' has'} the same name on Google Ads and Meta</div>
+            <div style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{suggestions.length} matched on Google Ads and Meta</div>
             <button onClick={addMatched} disabled={adding || !sel.size} style={{ ...btn.primary, padding: '7px 12px', fontSize: 13, opacity: sel.size ? 1 : 0.5 }}>
               {adding ? 'Adding…' : `Add ${sel.size} linked`}
             </button>
@@ -122,8 +157,25 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded }) {
           </div>
         </div>
       )}
+      {missingLinks.length > 0 && (
+        <div style={{ padding: '14px 18px', borderBottom: `1px solid ${C.border}`, background: 'rgba(24,119,242,0.06)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <div style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{missingLinks.length} client{missingLinks.length > 1 ? 's' : ''} missing an ad account</div>
+            <button onClick={linkAll} disabled={linking} style={{ ...btn.primary, padding: '7px 12px', fontSize: 13 }}>{linking ? 'Linking…' : 'Link all'}</button>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+            {missingLinks.map(({ client: c, patch }) => (
+              <span key={c.id} style={{ padding: '5px 10px', borderRadius: 999, border: `1px solid ${C.borderStrong}`, color: C.muted, fontSize: 13 }}>
+                <span style={{ color: C.text }}>{c.name}</span>
+                {patch.meta_account_id ? <> · <span style={{ color: '#5b9cf5' }}>Meta</span> {nameOf(accounts.meta, patch.meta_account_id)}</> : null}
+                {patch.gads_account_id ? <> · <span style={{ color: '#4285F4' }}>Google</span> {nameOf(accounts.google, patch.gads_account_id)}</> : null}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
       {clients.length === 0 ? (
-        <div style={{ padding: '28px 18px', color: C.muted, fontSize: 14, textAlign: 'center' }}>No clients yet. Add the clients whose tracking should be checked every day.</div>
+        <div style={{ padding: '28px 18px', color: C.muted, fontSize: 14, textAlign: 'center' }}>No clients yet</div>
       ) : (
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 720 }}>
@@ -134,8 +186,8 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded }) {
               {clients.map(c => (
                 <tr key={c.id} style={{ opacity: c.active ? 1 : 0.5 }}>
                   <td style={{ ...td, color: C.text, fontWeight: 600 }}>{c.name}{c.website && <div style={{ color: C.faint, fontSize: 12, fontWeight: 400 }}>{c.website}</div>}</td>
-                  <td style={td}>{c.gads_account_name || <span style={{ color: C.faint }}>—</span>}</td>
-                  <td style={td}>{c.meta_account_name || <span style={{ color: C.faint }}>—</span>}</td>
+                  <td style={td}>{c.gads_account_name || <button onClick={() => onEdit(c)} style={linkMissing}>+ Link</button>}</td>
+                  <td style={td}>{c.meta_account_name || <button onClick={() => onEdit(c)} style={linkMissing}>+ Link</button>}</td>
                   <td style={{ ...td, color: C.muted, fontSize: 13, maxWidth: 260 }}>
                     <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.test_notes || <span style={{ color: C.faint }}>—</span>}</span>
                   </td>
@@ -151,6 +203,7 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded }) {
   )
 }
 
+const linkMissing = { background: 'none', border: `1px dashed ${C.borderStrong}`, borderRadius: 7, color: C.muted, fontSize: 12.5, padding: '3px 9px', cursor: 'pointer' }
 const th = { textAlign: 'left', padding: '10px 18px', color: C.faint, fontSize: 11.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, borderBottom: `1px solid ${C.border}` }
 const td = { padding: '11px 18px', borderBottom: `1px solid ${C.border}`, color: '#c9c4bb', fontSize: 14, verticalAlign: 'top' }
 
@@ -223,19 +276,19 @@ function ClientModal({ client, accounts, clients, onClose, onSaved, onDeleted })
         </div>
         <div>
           <label style={labelStyle}>Client name</label>
-          <input value={f.name} onChange={e => { setNameTouched(true); setF({ ...f, name: e.target.value }) }} style={inputStyle(false)} placeholder="Filled from the account you pick" />
+          <input value={f.name} onChange={e => { setNameTouched(true); setF({ ...f, name: e.target.value }) }} style={inputStyle(false)}  />
         </div>
         <div>
           <label style={labelStyle}>Website <span style={{ color: C.faint }}>(optional)</span></label>
           <input value={f.website} onChange={e => setF({ ...f, website: e.target.value })} style={inputStyle(false)} placeholder="example.com" />
         </div>
         <div>
-          <label style={labelStyle}>How to test this client <span style={{ color: C.faint }}>(optional)</span></label>
+          <label style={labelStyle}>How to test <span style={{ color: C.faint }}>(optional)</span></label>
           <textarea value={f.test_notes} onChange={e => setF({ ...f, test_notes: e.target.value })} rows={3} style={{ ...inputStyle(false), resize: 'vertical' }}
-            placeholder="e.g. Use the quote form on /contact, name 'Test Infinix', phone 0000. Thank-you page: /thank-you" />
+            placeholder="Which form, test name, thank-you page" />
         </div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 10, color: C.text, fontSize: 14, cursor: 'pointer' }}>
-          <Toggle on={f.active} onClick={() => setF({ ...f, active: !f.active })} label="Check daily" /> Check this client every day
+          <Toggle on={f.active} onClick={() => setF({ ...f, active: !f.active })} label="Check daily" /> Check daily
         </label>
       </div>
     </Modal>
@@ -259,7 +312,6 @@ function StepsSection({ steps, setSteps, onEdit }) {
   }
   return (
     <Section title="Daily steps"
-      subtitle="Run in this order for every client, every day. Each step needs at least one screenshot. Google / Meta steps only apply when the client has that account linked."
       action={<button onClick={() => onEdit({})} style={btn.ghost}>+ Add step</button>}>
       {steps.map((s, i) => (
         <div key={s.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 18px', borderBottom: i < steps.length - 1 ? `1px solid ${C.border}` : 'none', opacity: s.active ? 1 : 0.5 }}>
@@ -321,12 +373,11 @@ function StepModal({ step, onClose, onSaved, onDeleted }) {
               </button>
             ))}
           </div>
-          <div style={{ color: C.faint, fontSize: 12.5, marginTop: 6 }}>Website steps apply to every client; Google Ads / Meta steps only to clients with that account linked.</div>
         </div>
         <div>
           <label style={labelStyle}>How to check it</label>
           <textarea value={f.help} onChange={e => setF({ ...f, help: e.target.value })} rows={3} style={{ ...inputStyle(false), resize: 'vertical' }}
-            placeholder="What to open, what to look for, what the screenshot should show" />
+            placeholder="What to check" />
         </div>
       </div>
     </Modal>
@@ -363,12 +414,10 @@ function RulesSection({ settings, onSaved }) {
         <div>
           <label style={labelStyle}>Due by</label>
           <input type="time" value={f.due_time} onChange={e => setF({ ...f, due_time: e.target.value })} style={{ ...inputStyle(false), colorScheme: 'dark', maxWidth: 160 }} />
-          <div style={{ color: C.faint, fontSize: 12.5, marginTop: 6 }}>After this, unchecked clients show as overdue / missed.</div>
         </div>
         <div>
-          <label style={labelStyle}>Who to inform when tracking breaks</label>
+          <label style={labelStyle}>Inform on ClickUp</label>
           <input value={f.inform_name} onChange={e => setF({ ...f, inform_name: e.target.value })} style={inputStyle(false)} />
-          <div style={{ color: C.faint, fontSize: 12.5, marginTop: 6 }}>Shown as “Inform … on ClickUp now”.</div>
         </div>
         <div>
           <label style={labelStyle}>Keep screenshots for</label>
@@ -376,7 +425,6 @@ function RulesSection({ settings, onSaved }) {
             <input type="number" min={7} value={f.retention_days} onChange={e => setF({ ...f, retention_days: Number(e.target.value) })} style={{ ...inputStyle(false), maxWidth: 110 }} />
             <span style={{ color: C.muted, fontSize: 14 }}>days</span>
           </div>
-          <div style={{ color: C.faint, fontSize: 12.5, marginTop: 6 }}>Screenshots attached to an issue are always kept.</div>
         </div>
       </div>
     </Section>

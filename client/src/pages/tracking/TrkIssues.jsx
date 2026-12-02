@@ -28,8 +28,7 @@ export default function TrkIssues() {
     <Page openIssues={openCount} width={1000}>
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
         <div>
-          <div style={{ color: C.muted, fontSize: 13, fontWeight: 600, letterSpacing: 0.4, textTransform: 'uppercase' }}>Tracking issues</div>
-          <h1 style={{ margin: '4px 0 0', color: C.text, fontSize: 26, fontWeight: 700 }}>{tab === 'open' ? 'Still broken' : 'Fixed'}</h1>
+          <h1 style={{ margin: 0, color: C.text, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>{tab === 'open' ? 'Still broken' : 'Fixed'}</h1>
         </div>
         <div role="tablist" style={{ display: 'inline-flex', padding: 3, borderRadius: 10, background: C.card, border: `1px solid ${C.border}` }}>
           {[['open', `Open${openCount !== undefined ? ` · ${openCount}` : ''}`], ['fixed', 'Fixed']].map(([v, l]) => (
@@ -41,14 +40,14 @@ export default function TrkIssues() {
 
       {uninformed > 0 && (
         <div style={{ border: '1px solid rgba(239,68,68,0.4)', background: 'rgba(239,68,68,0.08)', color: '#fca5a5', borderRadius: 10, padding: '10px 14px', fontSize: 14, marginBottom: 14, fontWeight: 600 }}>
-          {uninformed} issue{uninformed > 1 ? 's haven’t' : ' hasn’t'} been reported to {informName} yet.
+          {uninformed} not reported to {informName}
         </div>
       )}
 
       {!issues ? <Loading /> : issues.length === 0 ? (
         tab === 'open'
-          ? <Empty title="No open issues" action={<Link to="/tracking" style={{ ...btn.ghost, textDecoration: 'none' }}>Go to today’s check</Link>}>All tracking checked so far is working.</Empty>
-          : <Empty title="Nothing fixed yet">Issues show up here once a broken step works again.</Empty>
+          ? <Empty title="No open issues" action={<Link to="/tracking" style={{ ...btn.ghost, textDecoration: 'none' }}>Go to today’s check</Link>}/>
+          : <Empty title="Nothing fixed yet" />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {issues.map(i => <IssueCard key={i.id} issue={i} informName={informName} onChange={replace} onFix={() => setFixing(i)} />)}

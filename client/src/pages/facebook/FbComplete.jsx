@@ -55,10 +55,9 @@ export default function FbComplete() {
             </div>
           </div>
 
-          <h1 className="text-2xl font-bold text-[#dcd8d1] mb-1 text-center">
+          <h1 className="text-2xl font-bold text-[#dcd8d1] mb-6 text-center">
             {wasEditing ? 'Audit Updated!' : 'Audit Submitted!'}
           </h1>
-          <p className="text-[#9a968f] text-[15px] mb-6 text-center">Daily checklist saved successfully.</p>
 
           {/* Summary card */}
           <div className="bg-[#1b1b1f] border border-white/[0.08] rounded-xl p-5 mb-6">

@@ -56,7 +56,7 @@ export default function QuickAccountModal({ initialName = '', initialFolderId = 
   )
 
   return (
-    <Modal title="Add ad account" subtitle="It’s available everywhere in Meta Ads right away" onClose={onClose}
+    <Modal title="Add ad account" onClose={onClose}
       footer={<>
         <button onClick={onClose} style={btn.ghost}>Cancel</button>
         <button onClick={() => save(true)} disabled={saving || creatingFolder} style={btn.ghost} title="Keep this folder and add another account">Add & another</button>
@@ -70,7 +70,7 @@ export default function QuickAccountModal({ initialName = '', initialFolderId = 
             placeholder="e.g. Smile Dental – Leeds" style={inputStyle()} />
         </div>
         <div>
-          <label style={labelStyle}>Folder <span style={{ fontWeight: 400 }}>— the agency or group it belongs to</span></label>
+          <label style={labelStyle}>Folder</label>
           <CreatableSelect
             options={folderOptions}
             value={folder}

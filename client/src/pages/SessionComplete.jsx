@@ -99,7 +99,6 @@ export default function SessionComplete() {
             </svg>
           </div>
           <h1 className="text-3xl font-bold text-[#dcd8d1]">Session Complete!</h1>
-          <p className="text-[#9a968f] mt-2">Your daily Google Ads review has been saved.</p>
         </div>
 
         {/* PDF Status */}

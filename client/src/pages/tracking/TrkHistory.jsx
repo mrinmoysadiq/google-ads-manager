@@ -72,8 +72,7 @@ export default function TrkHistory() {
     <Page>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
         <div>
-          <div style={{ color: C.muted, fontSize: 13, fontWeight: 600, letterSpacing: 0.4, textTransform: 'uppercase' }}>History</div>
-          <h1 style={{ margin: '4px 0 0', color: C.text, fontSize: 26, fontWeight: 700 }}>{monthName}</h1>
+          <h1 style={{ margin: 0, color: C.text, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>{monthName}</h1>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <button onClick={() => setParams({ month: shiftMonth(month, -1) })} aria-label="Previous month" style={{ ...btn.ghost, padding: '8px 12px' }}>‹</button>
@@ -83,7 +82,7 @@ export default function TrkHistory() {
       </div>
 
       {error ? <Empty title="Something went wrong">{error}</Empty> : !model ? <Loading /> : model.grid.length === 0 ? (
-        <Empty title="No tracking clients yet">Add clients in Settings to start the daily check.</Empty>
+        <Empty title="No tracking clients yet" />
       ) : (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
@@ -179,9 +178,8 @@ function Legend() {
         </span>
       ))}
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-        <span style={{ width: 8, height: 8, borderRadius: '50%', background: C.open, display: 'inline-block' }} />Finished after the deadline
+        <span style={{ width: 8, height: 8, borderRadius: '50%', background: C.open, display: 'inline-block' }} />Late
       </span>
-      <span style={{ color: C.faint }}>Click a day or a square to see the screenshots.</span>
     </div>
   )
 }

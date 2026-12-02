@@ -371,7 +371,6 @@ function DataManagementTab() {
       <div className="flex items-center justify-between pt-2 border-t" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
         <div>
           <p className="text-sm font-medium text-[#dcd8d1]">Delete data older than 90 days</p>
-          <p className="text-xs mt-0.5" style={{ color: '#9a968f' }}>Disk space is reclaimed immediately after deletion</p>
         </div>
         <button
           onClick={handleCleanup}
@@ -433,7 +432,6 @@ export default function Admin() {
     <div className="min-h-screen"><div className="max-w-4xl mx-auto px-4 py-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-[#dcd8d1]">Admin Panel</h1>
-        <p className="text-[#9a968f] text-sm mt-1">Manage accounts, team members and data retention</p>
       </div>
 
       {/* Tabs */}

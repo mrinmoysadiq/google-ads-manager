@@ -85,8 +85,7 @@ export default function FbHome() {
     <div style={{ minHeight: '100vh' }}>
       <FbNav />
       <div style={{ maxWidth: 880, margin: '0 auto', padding: '52px 20px 80px' }}>
-        <HubHero title="Meta Ads" color="#1877f2" mark={<MetaMark size={56} />}
-          subtitle="Daily account checks, client requests and a record of every change — all in one place." />
+        <HubHero title="Meta Ads" color="#1877f2" mark={<MetaMark size={56} />} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 }}>
           {cards.map((card, i) => (
             <HubCard key={card.to} index={i} to={card.to} color={card.accent} label={card.label} desc={card.desc}

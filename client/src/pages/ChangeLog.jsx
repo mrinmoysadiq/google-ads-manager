@@ -345,7 +345,6 @@ export default function ChangeLog() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-[#dcd8d1]">Audit history</h1>
-          <p className="text-[#9a968f] text-sm mt-1">Changes recorded during daily checklist sessions</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -657,7 +656,6 @@ export default function ChangeLog() {
             <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
               <div>
                 <h3 className="text-lg font-bold text-[#dcd8d1]">Log Manual Change</h3>
-                <p className="text-sm text-[#9a968f]">Record a Google Ads change made outside the audit.</p>
               </div>
               <button
                 onClick={() => setShowManualModal(false)}

@@ -117,7 +117,7 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
         if (key in NAME_KIND || key === 'ad_account') names.refresh(key === 'ad_account' ? value : accountOf(row))
       }}
       onExpand={onExpand}
-      emptyHint="No changes yet — use Log change to add one." />
+      emptyHint="No changes yet" />
   )
 }
 
@@ -148,6 +148,6 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
         onUpdate(row, { [key]: value })
       }}
       onExpand={onExpand}
-      emptyHint="No action items — use + Action item when a client asks for something." />
+      emptyHint="No action items" />
   )
 }

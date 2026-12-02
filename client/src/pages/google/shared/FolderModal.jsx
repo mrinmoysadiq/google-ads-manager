@@ -39,7 +39,7 @@ export default function FolderModal({ folder, onClose, onSaved, onDeleted }) {
 
   return (
     <Modal title={isEdit ? 'Edit folder' : 'New client folder'}
-      subtitle={isEdit ? null : 'Group an agency’s ad accounts together'}
+      subtitle={null}
       onClose={onClose}
       footer={<>
         {isEdit && (

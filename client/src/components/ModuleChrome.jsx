@@ -112,7 +112,7 @@ export function HubCard({ to, color, icon, label, desc, stat, index = 0 }) {
   return (
     <Link to={to} className="pm-lift pm-enter"
       style={{
-        position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'flex-start', gap: 16, padding: '20px 20px 20px 18px', borderRadius: 16, textDecoration: 'none',
+        position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 16, padding: '18px 20px 18px 18px', borderRadius: 16, textDecoration: 'none',
         background: 'linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.008) 100%), #1b1b1f',
         border: `1px solid ${T.border}`,
         boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04), 0 1px 2px rgba(0,0,0,0.35), 0 12px 32px -16px rgba(0,0,0,0.7)',
@@ -130,7 +130,6 @@ export function HubCard({ to, color, icon, label, desc, stat, index = 0 }) {
           {label}
           {stat && <span style={{ color, fontSize: 12, fontWeight: 600, padding: '2px 8px', borderRadius: 999, background: `color-mix(in srgb, ${color} 14%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 28%, transparent)` }}>{stat}</span>}
         </span>
-        <span style={{ display: 'block', color: T.muted, fontSize: 14, lineHeight: 1.55, marginTop: 4 }}>{desc}</span>
       </span>
       <svg className="pm-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={T.muted} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ position: 'relative', alignSelf: 'center', flexShrink: 0 }}>
         <path d="M5 12h14M13 6l6 6-6 6" />

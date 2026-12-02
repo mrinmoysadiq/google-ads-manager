@@ -945,7 +945,6 @@ export default function FbAdmin() {
       <div className="max-w-4xl mx-auto px-6 py-8">
         <div className="mb-6">
           <h1 className="text-[28px] font-bold text-[#ece9e3] tracking-tight">Meta Ads settings</h1>
-          <p className="text-[15px] text-[#9a968f] mt-1">Media buyers, client folders, ad accounts, custom fields, columns and trash.</p>
           <div className="flex flex-wrap gap-2 mt-4">
             {[['media-buyers', 'Media buyers'], ['folders', 'Folders'], ['ad-accounts', 'Ad accounts'], ['custom-fields', 'Custom fields'], ['column-order', 'Columns'], ['trash', 'Trash']].map(([id, label]) => (
               <a key={id} href={`#${id}`} onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
@@ -957,29 +956,29 @@ export default function FbAdmin() {
           <div className="flex items-center justify-center py-24"><Spinner /></div>
         ) : (
           <div className="flex flex-col gap-6">
-            <AdminCard id="media-buyers" title="Media Buyers" subtitle="People who manage Facebook/Meta ad accounts">
+            <AdminCard id="media-buyers" title="Media Buyers">
               <EntitySection title="Media Buyers" subtitle={null}
                 items={buyers} setItems={setBuyers} endpoint="/media-buyers" />
             </AdminCard>
 
-            <AdminCard id="folders" title="Client Folders" subtitle="Group the ad accounts that belong to one agency. Deleting a folder keeps its accounts.">
+            <AdminCard id="folders" title="Client Folders">
               <ManageFolders folders={folders} accounts={accounts} onSaved={fetchAll} />
             </AdminCard>
 
-            <AdminCard id="ad-accounts" title="Ad Accounts" subtitle="Facebook/Meta ad accounts to review. Expand any account to manage its campaign groups and target CPLs. (You can also add accounts straight from Accounts or the Change log.)">
+            <AdminCard id="ad-accounts" title="Ad Accounts">
               <ManageAccounts accounts={accounts} fields={activeFields} folders={folders} onSaved={fetchAll} />
             </AdminCard>
 
-            <AdminCard id="custom-fields" title="Custom Fields" subtitle="Define extra fields tracked per ad account, and pin any of them as a column in the accounts table.">
+            <AdminCard id="custom-fields" title="Custom Fields">
               <ManageFields fields={fields} onSaved={fetchAll} />
             </AdminCard>
 
-            <AdminCard id="column-order" title="Column Order" subtitle="Choose which order columns appear in on the Ad Accounts table.">
+            <AdminCard id="column-order" title="Column Order">
               <ColumnOrderTab columnOrder={columnOrder} pinnedFields={pinnedFields}
                 onChange={next => { setColumnOrder(next); saveColOrder(next) }} />
             </AdminCard>
 
-            <AdminCard id="trash" title="Trash" subtitle="Items are permanently deleted after 7 days. Restore them before then.">
+            <AdminCard id="trash" title="Trash">
               <TrashSection sessions={trashSessions} accounts={trashAccounts}
                 onRestore={restoreTrash} onPermanentDelete={permanentDeleteTrash} />
             </AdminCard>

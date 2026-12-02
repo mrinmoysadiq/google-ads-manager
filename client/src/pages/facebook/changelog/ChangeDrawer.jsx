@@ -161,7 +161,6 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
             <h2 style={{ margin: 0, color: C.text, fontSize: 19, fontWeight: 650 }}>{title}</h2>
             {isEdit && entry.logged_by && <p style={{ margin: '2px 0 0', color: C.muted, fontSize: 13.5 }}>Logged by {entry.logged_by}</p>}
             {isEdit && entry.action_item_title && <p style={{ margin: '2px 0 0', color: C.muted, fontSize: 13.5 }}>From action item: {entry.action_item_title}</p>}
-            {isComplete && <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 14 }}>Check the details — this is saved to the change log.</p>}
           </div>
           <button onClick={requestClose} aria-label="Close" style={btn.icon}>
             <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -266,7 +265,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
           <section>
             <label style={labelStyle}>Details</label>
             <textarea ref={whatRef} autoFocus={!!form.ad_account} rows={4} value={form.what_changed} onChange={e => set('what_changed', e.target.value)}
-              placeholder={WHAT_HINTS[form.changes_made_to] || 'What exactly did you change? Include before → after values.'}
+              placeholder={WHAT_HINTS[form.changes_made_to] || 'What changed?'}
               style={{ ...inputStyle(!!errors.what_changed), resize: 'vertical', lineHeight: 1.5 }} />
             {errors.what_changed && <p style={errStyle}>{errors.what_changed}</p>}
           </section>

@@ -419,7 +419,7 @@ export default function FbChangeLog() {
             <div style={{ minWidth: 0 }}>
               <h1 style={{ margin: 0, color: C.text, fontSize: 25, fontWeight: 700, letterSpacing: '-0.025em', overflow: 'hidden', textOverflow: 'ellipsis' }}>{heading.title}</h1>
               <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 14 }}>
-                {heading.sub || (tab === 'actions' ? 'Client requests, from asked to done' : 'Every change, by day')}
+                {heading.sub}
                 {tab === 'changes' && activeFilterCount > 0 && !loading && <span style={{ color: C.accentText }}> · {total} match your filters</span>}
                 {heading.folderSelf && <>
                   <span style={{ color: C.faint }}> · </span>
@@ -561,7 +561,6 @@ export default function FbChangeLog() {
           {tab === 'actions' ? (
             actionsLoading ? <Skeleton /> : scopedActions.length === 0 && view === 'board' ? (
               <Empty title={selection.type === 'all' ? 'No action items yet' : `No action items for ${heading.title}`}
-                text="When a client asks for something, add it here. Mark it done when it’s implemented and it goes into the change log."
                 action={<button onClick={openNew} style={btn.primary}>+ Add action item</button>} />
             ) : view === 'board' ? (
               <ActionBoard items={visibleActions} showAccount={selection.type !== 'account'}
@@ -575,7 +574,6 @@ export default function FbChangeLog() {
           ) : loading ? <Skeleton /> : entries.length === 0 && (activeFilterCount || view === 'board') ? (
             <Empty
               title={activeFilterCount ? 'No changes match these filters' : selection.type === 'all' ? 'No changes logged yet' : `Nothing logged for ${heading.title} yet`}
-              text={activeFilterCount ? 'Try a wider date range or clear the filters.' : 'Every budget, audience or creative tweak you log shows up here.'}
               action={activeFilterCount ? <button onClick={clearFilters} style={btn.ghost}>Clear filters</button> : <button onClick={openNew} style={btn.primary}>+ Log a change</button>} />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
