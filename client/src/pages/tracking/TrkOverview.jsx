@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import Modal from '../facebook/shared/Modal'
+import toast from 'react-hot-toast'
+import { isAdmin } from '../../utils/auth'
 import { trkApi } from './trkApi'
 import {
   C, btn, apiError, todayStr, addDays, longDate, dayLabel, isWorkday, dueAt, durationLabel, fmtTime, timeOf, shortDate,
@@ -178,6 +180,15 @@ export default function TrkOverview() {
           issue={issuesByKey.get(key(detail.client.id, detail.step.id))} date={date} informName={settings.inform_name}
           quick={quickIds.has(checksByKey.get(key(detail.client.id, detail.step.id))?.id)}
           onIssueChange={u => setData(d => ({ ...d, open_issues: d.open_issues.map(i => (i.id === u.id ? u : i)) }))}
+          onDelete={isAdmin() ? async check => {
+            if (!window.confirm('Delete this check and its screenshots?')) return
+            try {
+              await trkApi.deleteCheck(check.id)
+              setDetail(null)
+              setData(await trkApi.day(date))
+              toast.success('Deleted')
+            } catch (e) { toast.error(apiError(e, "Couldn't delete")) }
+          } : null}
           onClose={() => setDetail(null)} />
       )}
     </Page>
@@ -240,10 +251,13 @@ function Cell({ check, issue, quick, late, missed, past, onOpen }) {
 }
 const cellBtn = { whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 9px', borderRadius: 8, border: '1px solid transparent', background: 'transparent', cursor: 'pointer', minWidth: 112, justifyContent: 'center' }
 
-function CheckDetail({ client, step, check, issue, date, informName, quick, onIssueChange, onClose }) {
+function CheckDetail({ client, step, check, issue, date, informName, quick, onIssueChange, onDelete, onClose }) {
   return (
     <Modal title={`${client.name} · ${step.label}`} subtitle={longDate(date)} onClose={onClose} width={760}
-      footer={<button onClick={onClose} style={btn.ghost}>Close</button>}>
+      footer={<>
+        {onDelete && check && <button onClick={() => onDelete(check)} style={{ ...btn.danger, marginRight: 'auto' }}>Delete</button>}
+        <button onClick={onClose} style={btn.ghost}>Close</button>
+      </>}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <PlatformTag platform={step.platform} />

@@ -427,6 +427,9 @@ Dec 2026 — their data was purged once at startup (`purge_old_tracking_and_lear
   step, auto-advances), `TrkOverview` (manager view of one day: clients × steps grid, ⚡ flags steps saved < 20s after the
   previous one, timeline), `TrkHistory` (month calendar), `TrkIssues`, `TrkSettings` (admin: clients, steps, due time, workdays).
   Shared bits in `TrkParts.jsx`, helpers in `trkUi.js`, API in `trkApi.js`. Dates are the browser's local date.
+- Clean-up (admin): Settings → "Clean up submissions" (`POST /api/tracking/cleanup { from, to | all, client_id, dry_run }`) and
+  Delete on a saved check (`DELETE /api/tracking/checks/:id`). Both use `purgeChecks` in `tracking.js`: checks + their screenshot
+  files go, issues those checks opened are deleted, issues they closed are reopened.
 
 ## 7. Database Schema Quick Reference
 

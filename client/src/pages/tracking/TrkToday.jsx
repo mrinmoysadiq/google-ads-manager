@@ -127,6 +127,17 @@ export default function TrkToday() {
     } finally { setSaving(null) }
   }
 
+  const removeCheck = async (check, k) => {
+    if (!check || !window.confirm('Delete this check and its screenshots?')) return
+    try {
+      await trkApi.deleteCheck(check.id)
+      setEditing(e => { const n = { ...e }; delete n[k]; return n })
+      setActiveStep(k)
+      load()
+      toast.success('Deleted')
+    } catch (e) { toast.error(apiError(e, "Couldn't delete")) }
+  }
+
   const onIssueChange = updated => setData(d => ({ ...d, open_issues: d.open_issues.map(i => (i.id === updated.id ? updated : i)) }))
   const pickClient = id => { setClientId(id); setActiveStep(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }
 
@@ -211,6 +222,7 @@ export default function TrkToday() {
                       onEdit={() => { setEditing(e => ({ ...e, [k]: true })); setActiveStep(k) }}
                       onCancelEdit={() => { setEditing(e => { const n = { ...e }; delete n[k]; return n }); setDrafts(d => { const n = { ...d }; delete n[k]; return n }) }}
                       onSave={status => save(client, stepId, status)}
+                      onDelete={isAdmin() ? () => removeCheck(checksByKey.get(k), k) : null}
                       onIssueChange={onIssueChange} />
                   )
                 })}
@@ -307,7 +319,7 @@ function OpenIssuesStrip({ issues, onPick, informName }) {
   )
 }
 
-function StepCard({ n, step, check, issue, draft, editing, active, saving, informName, sKey, onActivate, onDraft, onEdit, onCancelEdit, onSave, onIssueChange }) {
+function StepCard({ n, step, check, issue, draft, editing, active, saving, informName, sKey, onActivate, onDraft, onEdit, onCancelEdit, onSave, onDelete, onIssueChange }) {
   const open = !check || editing
   const note = draft.note ?? check?.note ?? ''
   const hasShot = draft.pending.length > 0 || (check?.shots?.length > 0 && !editing) || (editing && check?.shots?.length > 0)
@@ -379,7 +391,10 @@ function StepCard({ n, step, check, issue, draft, editing, active, saving, infor
               <Thumbs shots={check.shots} size={48} />
               {check.note && <div style={{ color: '#c9c4bb', fontSize: 13.5, whiteSpace: 'pre-wrap' }}>{check.note}</div>}
               {status === 'broken' && issue && <InformBox issue={issue} informName={informName} onChange={onIssueChange} />}
-              <div><button type="button" onClick={onEdit} style={linkBtn}>Change</button></div>
+              <div style={{ display: 'flex', gap: 16 }}>
+                <button type="button" onClick={onEdit} style={linkBtn}>Change</button>
+                {onDelete && <button type="button" onClick={onDelete} style={{ ...linkBtn, color: '#f87171' }}>Delete</button>}
+              </div>
             </div>
           )}
         </div>

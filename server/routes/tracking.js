@@ -372,6 +372,74 @@ router.put('/checks', handle((req, res) => {
   res.json({ check: { ...check, shots }, issue: issueRow, issue_opened: result.opened, issue_closed: !!result.closed });
 }));
 
+// ─── clean up (test submissions) ─────────────────────────────────────────────
+// Deletes checks with their screenshots. Issues a deleted check opened are deleted too; issues a deleted
+// check closed are reopened. In range mode, issues fixed in the range from the Issues page are reopened
+// and their fix screenshots removed. Returns counts; dry_run only counts.
+function purgeChecks({ checkIds, from, to, clientId, dryRun }) {
+  const checks = checkIds
+    ? checkIds.map(id => db.prepare('SELECT * FROM trk_checks WHERE id = ?').get(id)).filter(Boolean)
+    : db.prepare(`SELECT * FROM trk_checks WHERE date BETWEEN ? AND ?${clientId ? ' AND client_id = ?' : ''}`).all(...[from, to, clientId].filter(Boolean));
+  const ids = new Set(checks.map(c => c.id));
+
+  const deleteIssues = new Set();
+  checks.forEach(c => {
+    db.prepare('SELECT id FROM trk_issues WHERE client_id = ? AND step_id = ? AND opened_date = ?').all(c.client_id, c.step_id, c.date)
+      .forEach(i => deleteIssues.add(i.id));
+  });
+  const reopen = new Set();
+  if (ids.size) {
+    db.prepare(`SELECT DISTINCT issue_id FROM trk_shots WHERE kind = 'fix' AND issue_id IS NOT NULL AND check_id IN (${[...ids].join(',')})`).all()
+      .forEach(r => { if (!deleteIssues.has(r.issue_id)) reopen.add(r.issue_id) });
+  }
+  const fixShots = []
+  if (!checkIds) {
+    db.prepare(`SELECT id, fixed_at FROM trk_issues WHERE status = 'fixed' AND substr(fixed_at, 1, 10) BETWEEN ? AND ?${clientId ? ' AND client_id = ?' : ''}`)
+      .all(...[from, to, clientId].filter(Boolean))
+      .forEach(i => { if (!deleteIssues.has(i.id)) { reopen.add(i.id); fixShots.push(i.id) } });
+  }
+
+  const shotRows = [
+    ...(ids.size ? db.prepare(`SELECT id, file FROM trk_shots WHERE check_id IN (${[...ids].join(',')})`).all() : []),
+    ...(deleteIssues.size ? db.prepare(`SELECT id, file FROM trk_shots WHERE issue_id IN (${[...deleteIssues].join(',')})`).all() : []),
+    ...(fixShots.length ? db.prepare(`SELECT id, file FROM trk_shots WHERE kind = 'fix' AND check_id IS NULL AND issue_id IN (${fixShots.join(',')})`).all() : []),
+  ];
+  const shots = [...new Map(shotRows.map(r => [r.id, r])).values()];
+  const counts = { checks: ids.size, screenshots: shots.length, issues_deleted: deleteIssues.size, issues_reopened: reopen.size };
+  if (dryRun) return counts;
+
+  db.transaction(() => {
+    const delShot = db.prepare('DELETE FROM trk_shots WHERE id = ?');
+    shots.forEach(r => delShot.run(r.id));
+    const delCheck = db.prepare('DELETE FROM trk_checks WHERE id = ?');
+    ids.forEach(id => delCheck.run(id));
+    deleteIssues.forEach(id => {
+      db.prepare('UPDATE trk_checks SET issue_id = NULL WHERE issue_id = ?').run(id);
+      db.prepare('DELETE FROM trk_issues WHERE id = ?').run(id);
+    });
+    reopen.forEach(id => db.prepare("UPDATE trk_issues SET status = 'open', fixed_at = NULL, fixed_by = NULL, fix_note = NULL WHERE id = ?").run(id));
+  })();
+  shots.forEach(r => { if (r.file) { try { fs.unlinkSync(path.join(SHOT_DIR, r.file)); } catch { /* already gone */ } } });
+  return counts;
+}
+
+router.post('/cleanup', adminOnly, handle((req, res) => {
+  const b = req.body || {};
+  const all = b.all === true;
+  const from = all ? '0000-01-01' : b.from;
+  const to = all ? '9999-12-31' : b.to;
+  if (!isDate(from) || !isDate(to)) return res.status(400).json({ error: 'Pick a date range' });
+  if (from > to) return res.status(400).json({ error: 'The start date is after the end date' });
+  const clientId = b.client_id ? Number(b.client_id) : null;
+  res.json(purgeChecks({ from, to, clientId, dryRun: !!b.dry_run }));
+}));
+
+router.delete('/checks/:id', adminOnly, handle((req, res) => {
+  const id = Number(req.params.id);
+  if (!db.prepare('SELECT 1 FROM trk_checks WHERE id = ?').get(id)) return res.status(404).json({ error: 'Check not found' });
+  res.json(purgeChecks({ checkIds: [id] }));
+}));
+
 // ─── issues ──────────────────────────────────────────────────────────────────
 
 router.get('/issues', handle((req, res) => {

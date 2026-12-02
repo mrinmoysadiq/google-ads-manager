@@ -6,6 +6,8 @@ import Modal from '../facebook/shared/Modal'
 import { trkApi } from './trkApi'
 import { C, btn, inputStyle, labelStyle, selectStyles, apiError, PLATFORMS } from './trkUi'
 import { Page, PlatformTag, Loading } from './TrkParts'
+import DateInput from '../../components/DateInput'
+import { todayStr, addDays } from './trkUi'
 
 const norm = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
 const DAYS = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']]
@@ -50,6 +52,8 @@ export default function TrkSettings() {
       <StepsSection steps={steps} setSteps={setSteps} onEdit={setEditStep} />
 
       <RulesSection settings={settings} onSaved={setSettings} />
+
+      <CleanupSection clients={clients} />
 
       {editClient && (
         <ClientModal client={editClient} accounts={accounts} clients={clients} onClose={() => setEditClient(null)}
@@ -425,6 +429,81 @@ function RulesSection({ settings, onSaved }) {
             <input type="number" min={7} value={f.retention_days} onChange={e => setF({ ...f, retention_days: Number(e.target.value) })} style={{ ...inputStyle(false), maxWidth: 110 }} />
             <span style={{ color: C.muted, fontSize: 14 }}>days</span>
           </div>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+// ─── clean up test submissions ───────────────────────────────────────────────
+
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
+const RANGES = [['today', 'Today'], ['week', 'Last 7 days'], ['custom', 'Dates'], ['all', 'Everything']]
+
+function CleanupSection({ clients }) {
+  const today = todayStr()
+  const [range, setRange] = useState('today')
+  const [from, setFrom] = useState(today)
+  const [to, setTo] = useState(today)
+  const [clientId, setClientId] = useState(null)
+  const [preview, setPreview] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  const body = useMemo(() => {
+    const b = { client_id: clientId || undefined }
+    if (range === 'all') return { ...b, all: true }
+    if (range === 'today') return { ...b, from: today, to: today }
+    if (range === 'week') return { ...b, from: addDays(today, -6), to: today }
+    return { ...b, from, to }
+  }, [range, from, to, clientId, today])
+
+  useEffect(() => {
+    if (range === 'custom' && (!from || !to)) { setPreview(null); return }
+    let live = true
+    trkApi.cleanup({ ...body, dry_run: true }).then(r => live && setPreview(r)).catch(() => live && setPreview(null))
+    return () => { live = false }
+  }, [body, range, from, to])
+
+  const run = async () => {
+    if (!preview?.checks && !preview?.issues_reopened) return
+    const who = clientId ? clients.find(c => c.id === clientId)?.name : 'all clients'
+    if (!window.confirm(`Delete ${plural(preview.checks, 'check')} and ${plural(preview.screenshots, 'screenshot')} for ${who}? This can't be undone.`)) return
+    setBusy(true)
+    try {
+      const r = await trkApi.cleanup(body)
+      toast.success(`Deleted ${plural(r.checks, 'check')}`)
+      setPreview(await trkApi.cleanup({ ...body, dry_run: true }))
+    } catch (e) { toast.error(apiError(e, "Couldn't delete")) }
+    finally { setBusy(false) }
+  }
+
+  const clientOpts = [{ value: null, label: 'All clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]
+  const empty = preview && !preview.checks && !preview.issues_reopened
+  return (
+    <Section title="Clean up submissions">
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', padding: 18 }}>
+        <div style={{ display: 'inline-flex', padding: 3, borderRadius: 10, border: `1px solid ${C.borderStrong}`, gap: 2 }}>
+          {RANGES.map(([k, l]) => (
+            <button key={k} type="button" onClick={() => setRange(k)} aria-pressed={range === k}
+              style={{ padding: '6px 12px', borderRadius: 7, border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer', background: range === k ? 'rgba(255,255,255,0.08)' : 'transparent', color: range === k ? C.text : C.muted }}>{l}</button>
+          ))}
+        </div>
+        {range === 'custom' && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <DateInput value={from} max={to || today} onChange={e => setFrom(e.target.value)} required style={{ ...inputStyle(false), width: 150 }} />
+            <span style={{ color: C.faint }}>–</span>
+            <DateInput value={to} min={from} max={today} onChange={e => setTo(e.target.value)} required style={{ ...inputStyle(false), width: 150 }} />
+          </div>
+        )}
+        <div style={{ minWidth: 200 }}>
+          <Select options={clientOpts} value={clientOpts.find(o => o.value === clientId)} onChange={o => setClientId(o?.value || null)}
+            styles={selectStyles()} menuPortalTarget={document.body} isSearchable />
+        </div>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ color: empty ? C.faint : C.muted, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
+            {!preview ? '' : empty ? 'Nothing to delete' : [plural(preview.checks, 'check'), plural(preview.screenshots, 'screenshot'), preview.issues_deleted ? plural(preview.issues_deleted, 'issue') : null].filter(Boolean).join(' · ')}
+          </span>
+          <button type="button" onClick={run} disabled={busy || !preview || empty} style={{ ...btn.danger, opacity: busy || !preview || empty ? 0.45 : 1 }}>{busy ? 'Deleting…' : 'Delete'}</button>
         </div>
       </div>
     </Section>

@@ -20,6 +20,8 @@ export const trkApi = {
 
   day: (date) => api.get('/tracking/day', { params: { date } }).then(r => r.data),
   saveCheck: (data) => api.put('/tracking/checks', data).then(r => r.data),
+  deleteCheck: (id) => api.delete(`/tracking/checks/${id}`).then(r => r.data),
+  cleanup: (data) => api.post('/tracking/cleanup', data).then(r => r.data),
 
   issues: (status = 'open') => api.get('/tracking/issues', { params: { status } }).then(r => r.data),
   setInformed: (id, informed = true) => api.patch(`/tracking/issues/${id}/informed`, { informed }).then(r => r.data),
