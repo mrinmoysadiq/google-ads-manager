@@ -67,39 +67,6 @@ export default function ModuleHome() {
       {/* Module cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full max-w-5xl">
 
-        {/* Google Ads */}
-        <ModuleCard
-          href="/google"
-          accentColor="#4285F4"
-          accentAlpha="rgba(66,133,244,0.2)"
-          title="Google Ads"
-          description="Daily account checklist, client action items and a change log built for Google — budgets, bids, keywords, negatives and assets."
-          tags={['Daily Checklist', 'Action Items', 'Change Log']}
-          cta="Open Google Ads"
-          icon={
-            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#4285F4" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-          }
-        />
-
-
-        {/* Outreach CRM */}
-        <ModuleCard
-          href="/outreach"
-          accentColor="#e05d0a"
-          accentAlpha="rgba(224,93,10,0.18)"
-          title="Outreach CRM"
-          description="Cold email/phone outreach and LinkedIn connection outreach, tracked in one place — pick a pipeline, manage touchpoints, and measure conversion from first contact to closed client."
-          tags={['Cold Reach Out', 'LinkedIn Tracker', 'Dashboard']}
-          cta="Open CRM"
-          icon={
-            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#e05d0a" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          }
-        />
-
         {/* Facebook / Meta Ads Checklist */}
         <ModuleCard
           href="/facebook"
@@ -116,6 +83,22 @@ export default function ModuleHome() {
           }
         />
 
+        {/* Google Ads */}
+        <ModuleCard
+          href="/google"
+          accentColor="#4285F4"
+          accentAlpha="rgba(66,133,244,0.2)"
+          title="Google Ads"
+          description="Daily account checklist, client action items and a change log built for Google — budgets, bids, keywords, negatives and assets."
+          tags={['Daily Checklist', 'Action Items', 'Change Log']}
+          cta="Open Google Ads"
+          icon={
+            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#4285F4" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          }
+        />
+
         {/* Daily tracking check */}
         <ModuleCard
           href="/tracking"
@@ -128,6 +111,22 @@ export default function ModuleHome() {
           icon={
             <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#65db38" strokeWidth={1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
+            </svg>
+          }
+        />
+
+        {/* Outreach CRM */}
+        <ModuleCard
+          href="/outreach"
+          accentColor="#e05d0a"
+          accentAlpha="rgba(224,93,10,0.18)"
+          title="Outreach CRM"
+          description="Cold email/phone outreach and LinkedIn connection outreach, tracked in one place — pick a pipeline, manage touchpoints, and measure conversion from first contact to closed client."
+          tags={['Cold Reach Out', 'LinkedIn Tracker', 'Dashboard']}
+          cta="Open CRM"
+          icon={
+            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#e05d0a" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           }
         />
