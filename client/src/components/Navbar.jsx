@@ -56,7 +56,6 @@ export default function Navbar() {
   }, [])
 
   const isAudit = path.startsWith('/google') || path.startsWith('/checklist') || path.startsWith('/complete')
-  const isLearning = path.startsWith('/learning')
   const isLinkedIn = path.startsWith('/outreach/linkedin')
   const isOutreach = path.startsWith('/outreach') && !isLinkedIn
   const isFacebook = path.startsWith('/facebook')
@@ -77,7 +76,7 @@ export default function Navbar() {
   )
 
   return (
-    <nav className="bg-[#1b1b1b] border-b sticky top-0 z-50" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+    <nav className="border-b sticky top-0 z-50" style={{ borderColor: 'rgba(255,255,255,0.07)', background: 'rgba(19,19,21,0.78)', backdropFilter: 'blur(16px) saturate(150%)', WebkitBackdropFilter: 'blur(16px) saturate(150%)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
@@ -87,13 +86,11 @@ export default function Navbar() {
 
           <div className="flex items-center gap-1">
             {isAudit && navLink('/google/admin', 'Admin', '#4285F4')}
-            {isLearning && navLink('/learning/admin', 'Admin')}
             {isOutreach && user?.role === 'admin' && navLink('/outreach/admin', 'Admin', '#e05d0a')}
             {isLinkedIn && navLink('/outreach/linkedin/admin', 'Admin', '#0a66c2')}
             {isFacebook && navLink('/facebook/admin', 'Admin', '#1877f2')}
-            {isTracking && navLink('/tracking/admin', 'Admin', '#65db38')}
 
-            {(isAudit || isLearning || isOutreach || isLinkedIn || isFacebook || isTracking) && (
+            {(isAudit || isOutreach || isLinkedIn || isFacebook || isTracking) && (
               <Link
                 to="/"
                 className="ml-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#8a8680] hover:text-[#c5c1b9] transition-colors"
@@ -125,7 +122,7 @@ export default function Navbar() {
               {open && (
                 <div
                   className="absolute right-0 mt-2 w-56 rounded-xl overflow-hidden z-50"
-                  style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 8px 32px rgba(0,0,0,0.5)' }}
+                  style={{ backgroundColor: '#1f1f24', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 24px 60px -12px rgba(0,0,0,0.8)' }}
                 >
                   {/* User header */}
                   <div className="px-4 py-3 flex items-center gap-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>

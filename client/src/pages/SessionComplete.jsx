@@ -79,7 +79,7 @@ export default function SessionComplete() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#1b1b1b] flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <svg className="w-10 h-10 animate-spin" fill="none" viewBox="0 0 24 24" style={{ color: '#575ECF' }}>
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -89,7 +89,7 @@ export default function SessionComplete() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b] flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-lg">
         {/* Success Icon */}
         <div className="text-center mb-8">
@@ -98,19 +98,19 @@ export default function SessionComplete() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-[#c5c1b9]">Session Complete!</h1>
-          <p className="text-[#8a8680] mt-2">Your daily Google Ads review has been saved.</p>
+          <h1 className="text-3xl font-bold text-[#dcd8d1]">Session Complete!</h1>
+          <p className="text-[#9a968f] mt-2">Your daily Google Ads review has been saved.</p>
         </div>
 
         {/* PDF Status */}
-        <div className="rounded-xl p-4 mb-4 flex items-center gap-3" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <div className="rounded-xl p-4 mb-4 flex items-center gap-3" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.08)' }}>
           {pdfStatus === 'generating' && (
             <>
               <svg className="w-5 h-5 animate-spin flex-shrink-0" fill="none" viewBox="0 0 24 24" style={{ color: '#575ECF' }}>
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
-              <span className="text-sm text-[#c5c1b9]">Downloading PDF report...</span>
+              <span className="text-sm text-[#dcd8d1]">Downloading PDF report...</span>
             </>
           )}
           {pdfStatus === 'done' && (
@@ -118,7 +118,7 @@ export default function SessionComplete() {
               <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ color: '#4ade80' }}>
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
               </svg>
-              <span className="text-sm text-[#c5c1b9]">PDF Downloaded</span>
+              <span className="text-sm text-[#dcd8d1]">PDF Downloaded</span>
               <button
                 onClick={handleDownloadAgain}
                 className="ml-auto text-xs font-medium transition-colors"
@@ -148,35 +148,35 @@ export default function SessionComplete() {
             </>
           )}
           {pdfStatus === 'pending' && (
-            <span className="text-sm text-[#8a8680]">Preparing PDF report...</span>
+            <span className="text-sm text-[#9a968f]">Preparing PDF report...</span>
           )}
         </div>
 
         {/* Summary Card */}
-        <div className="rounded-2xl p-8 mb-6" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' }}>
-          <h2 className="text-lg font-semibold text-[#c5c1b9] mb-5 pb-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+        <div className="rounded-2xl p-8 mb-6" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <h2 className="text-lg font-semibold text-[#dcd8d1] mb-5 pb-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
             Session Summary
           </h2>
 
           {session && (
             <div className="space-y-3 mb-6">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[#8a8680]">Account</span>
-                <span className="font-semibold text-[#c5c1b9]">{session.account_name}</span>
+                <span className="text-[#9a968f]">Account</span>
+                <span className="font-semibold text-[#dcd8d1]">{session.account_name}</span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[#8a8680]">Team Member</span>
-                <span className="font-semibold text-[#c5c1b9]">{session.team_member}</span>
+                <span className="text-[#9a968f]">Team Member</span>
+                <span className="font-semibold text-[#dcd8d1]">{session.team_member}</span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[#8a8680]">Date</span>
-                <span className="font-semibold text-[#c5c1b9]">{formatDate(session.date)}</span>
+                <span className="text-[#9a968f]">Date</span>
+                <span className="font-semibold text-[#dcd8d1]">{formatDate(session.date)}</span>
               </div>
             </div>
           )}
 
           <div className="pt-5" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-            <p className="text-xs font-semibold text-[#8a8680] uppercase tracking-wide mb-3">
+            <p className="text-xs font-semibold text-[#9a968f] uppercase tracking-wide mb-3">
               Sections Completed
             </p>
             <div className="space-y-2">
@@ -187,7 +187,7 @@ export default function SessionComplete() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
-                  <span className="text-sm text-[#8a8680]">{section}</span>
+                  <span className="text-sm text-[#9a968f]">{section}</span>
                   <span className="ml-auto text-xs font-medium" style={{ color: '#4ade80' }}>Complete</span>
                 </div>
               ))}
@@ -208,8 +208,8 @@ export default function SessionComplete() {
           </Link>
           <Link
             to="/google/audit"
-            className="flex-1 py-3 px-6 rounded-xl font-semibold text-sm text-center transition-all text-[#c5c1b9]"
-            style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)' }}
+            className="flex-1 py-3 px-6 rounded-xl font-semibold text-sm text-center transition-all text-[#dcd8d1]"
+            style={{ backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.1)' }}
             onMouseEnter={e => e.currentTarget.style.borderColor = '#575ECF'}
             onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'}
           >

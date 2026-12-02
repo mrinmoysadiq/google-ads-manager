@@ -1,15 +1,19 @@
 // Shared look + vocab for the Google Ads module.
 
 export const C = {
-  page: '#1b1b1b',
-  card: '#242424',
-  raised: '#2a2a2a',
-  panel: '#1f1f1f',
-  text: '#d6d2ca',
-  muted: '#8a8680',
-  faint: '#5f5c57',
+  page: '#131315',
+  card: '#1b1b1f',
+  raised: '#222226',
+  panel: '#17171a',
+  text: '#ece9e3',
+  muted: '#9a968f',
+  faint: '#6a665f',
   border: 'rgba(255,255,255,0.08)',
   borderStrong: 'rgba(255,255,255,0.12)',
+  // Layered surface: hairline highlight on top + soft drop shadow.
+  shadow: 'inset 0 1px 0 rgba(255,255,255,0.04), 0 1px 2px rgba(0,0,0,0.35), 0 12px 32px -16px rgba(0,0,0,0.7)',
+  shadowLg: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 2px 4px rgba(0,0,0,0.3), 0 24px 60px -20px rgba(0,0,0,0.8)',
+  surface: 'linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0) 100%), #1b1b1f',
   accent: '#575ECF',
   accentSoft: 'rgba(87,94,207,0.14)',
   accentText: '#a5aaee',
@@ -57,11 +61,11 @@ export const CHANGE_TYPES = [
   { value: 'Landing page', icon: '⌂', color: '#7dd3fc' },
   { value: 'Campaign settings', icon: '⚙', color: '#818cf8' },
   { value: 'Pause / enable', icon: '❚❚', color: '#a8a29e' },
-  { value: 'Other', icon: '…', color: '#8a8680' },
+  { value: 'Other', icon: '…', color: '#9a968f' },
 ]
 export const typeMeta = (value) => CHANGE_TYPES.find(t => t.value === value) || { value, icon: '…', color: C.muted }
 
-export const FOLDER_COLORS = ['#575ECF', '#4285F4', '#22c55e', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#a78bfa', '#fb923c', '#8a8680']
+export const FOLDER_COLORS = ['#575ECF', '#4285F4', '#22c55e', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#a78bfa', '#fb923c', '#9a968f']
 export const folderColor = (f) => f?.color || f?.folder_color || C.accent
 
 // Account options grouped by folder for react-select. Accounts outside any folder come last.
@@ -86,19 +90,19 @@ export const selectStyles = ({ error = false, compact = false } = {}) => ({
     borderColor: error ? 'rgba(239,68,68,0.6)' : state.isFocused ? C.accent : C.borderStrong,
     boxShadow: state.isFocused ? '0 0 0 3px rgba(87,94,207,0.18)' : 'none',
     '&:hover': { borderColor: state.isFocused ? C.accent : 'rgba(255,255,255,0.22)' },
-    borderRadius: 8,
+    borderRadius: 9,
     minHeight: compact ? 38 : 42,
     fontSize: 14,
     cursor: 'pointer',
   }),
-  menu: (base) => ({ ...base, backgroundColor: '#262626', border: `1px solid ${C.borderStrong}`, borderRadius: 10, overflow: 'hidden', zIndex: 60, boxShadow: '0 16px 40px rgba(0,0,0,0.45)' }),
+  menu: (base) => ({ ...base, backgroundColor: '#1f1f24', border: `1px solid ${C.borderStrong}`, borderRadius: 12, overflow: 'hidden', zIndex: 60, boxShadow: '0 20px 50px -10px rgba(0,0,0,0.7)' }),
   menuPortal: (base) => ({ ...base, zIndex: 1300 }),
   menuList: (base) => ({ ...base, padding: 4, maxHeight: 320 }),
   group: (base) => ({ ...base, padding: '4px 0' }),
   groupHeading: (base) => ({ ...base, color: C.muted, fontSize: 11.5, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', padding: '8px 10px 4px', margin: 0 }),
   option: (base, state) => ({
     ...base,
-    backgroundColor: state.isSelected ? C.accent : state.isFocused ? 'rgba(255,255,255,0.06)' : 'transparent',
+    backgroundColor: state.isSelected ? 'rgba(87,94,207,0.85)' : state.isFocused ? 'rgba(255,255,255,0.06)' : 'transparent',
     color: state.isSelected ? '#fff' : C.text,
     fontSize: 14,
     borderRadius: 6,
@@ -121,8 +125,9 @@ export const inputStyle = (error = false) => ({
   boxSizing: 'border-box',
   background: C.raised,
   border: `1px solid ${error ? 'rgba(239,68,68,0.6)' : C.borderStrong}`,
-  borderRadius: 8,
+  borderRadius: 9,
   padding: '10px 12px',
+  boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.25)',
   color: C.text,
   fontSize: 14,
   outline: 'none',
@@ -132,10 +137,10 @@ export const inputStyle = (error = false) => ({
 export const labelStyle = { display: 'block', color: C.muted, fontSize: 13, fontWeight: 500, marginBottom: 7 }
 
 export const btn = {
-  primary: { background: C.accent, color: '#fff', border: '1px solid transparent', borderRadius: 8, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' },
-  ghost: { background: 'rgba(255,255,255,0.04)', color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '9px 16px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' },
-  danger: { background: 'rgba(239,68,68,0.1)', color: '#f87171', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 8, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' },
-  icon: { background: 'transparent', color: C.muted, border: 'none', borderRadius: 6, width: 28, height: 28, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  primary: { background: 'linear-gradient(180deg, #6b72e3 0%, #565dcf 100%)', color: '#fff', border: '1px solid rgba(255,255,255,0.10)', borderRadius: 9, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.20), 0 1px 2px rgba(0,0,0,0.45), 0 6px 18px -6px rgba(87,94,207,0.65)', letterSpacing: '-0.005em' },
+  ghost: { background: 'linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.025))', color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 9, padding: '9px 16px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.35)' },
+  danger: { background: 'linear-gradient(180deg, rgba(239,68,68,0.16), rgba(239,68,68,0.09))', color: '#fca5a5', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 9, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.35)' },
+  icon: { background: 'transparent', color: C.muted, border: 'none', borderRadius: 7, width: 28, height: 28, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 }
 
 export function initials(name = '') {

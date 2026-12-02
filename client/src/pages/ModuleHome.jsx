@@ -83,21 +83,6 @@ export default function ModuleHome() {
           }
         />
 
-        {/* Learning Tracker */}
-        <ModuleCard
-          href="/learning"
-          accentColor="#96D400"
-          accentAlpha="rgba(150,212,0,0.15)"
-          title="Weekly Learning Tracker"
-          description="Track what your team learns each week, build submission streaks, and give managers full visibility into team growth."
-          tags={['Weekly Submissions', 'Streak Tracking', 'Manager View']}
-          cta="Open Tracker"
-          icon={
-            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#96D400" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-          }
-        />
 
         {/* Outreach CRM */}
         <ModuleCard
@@ -131,15 +116,15 @@ export default function ModuleHome() {
           }
         />
 
-        {/* Tracking Audit */}
+        {/* Daily tracking check */}
         <ModuleCard
           href="/tracking"
           accentColor="#65db38"
           accentAlpha="rgba(101,219,56,0.18)"
-          title="Tracking Audit"
-          description="Audit Google Ads conversion tracking, Meta Pixel & CAPI events, and GA4 data — capture screenshots, log issues, and export a branded PDF report."
-          tags={['Google Ads', 'Meta Pixel & CAPI', 'GA4']}
-          cta="Start Audit"
+          title="Tracking Check"
+          description="Daily check that Google Ads and Meta conversion tracking still works — every step proved with a screenshot, broken tracking raised as an issue until it's fixed."
+          tags={['Daily Check', 'Screenshot Proof', 'Issues']}
+          cta="Open Today's Check"
           icon={
             <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="#65db38" strokeWidth={1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />

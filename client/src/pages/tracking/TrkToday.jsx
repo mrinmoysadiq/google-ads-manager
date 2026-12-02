@@ -1,0 +1,393 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import toast from 'react-hot-toast'
+import { isAdmin } from '../../utils/auth'
+import { trkApi } from './trkApi'
+import {
+  C, btn, inputStyle, apiError, todayStr, longDate, isWorkday, dueAt, durationLabel, fmtTime, timeOf, shortDate,
+  sinceLabel, clientDayState, STATE_META, platformMeta,
+} from './trkUi'
+import { Page, PlatformTag, Dot, Empty, Loading, Thumbs, ShotDrop, InformBox, linkBtn, Kbd } from './TrkParts'
+
+const key = (clientId, stepId) => `${clientId}:${stepId}`
+
+// The tracking specialist's daily screen: a queue of clients on the left, the selected client's
+// steps on the right. Every step needs a screenshot and a Working / Broken result.
+export default function TrkToday() {
+  const date = todayStr()
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(null)
+  const [clientId, setClientId] = useState(null)
+  const [drafts, setDrafts] = useState({})       // key → { pending: [], note }
+  const [editing, setEditing] = useState({})     // key → true when a saved step is reopened
+  const [activeStep, setActiveStep] = useState(null)
+  const [saving, setSaving] = useState(null)
+  const [now, setNow] = useState(() => new Date())
+
+  const load = useCallback(() => {
+    trkApi.day(date).then(d => { setData(d); setError(null) }).catch(e => setError(apiError(e, "Couldn't load today's check")))
+  }, [date])
+  useEffect(() => { load() }, [load])
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(t) }, [])
+
+  // Warn before leaving with screenshots that aren't saved yet.
+  const hasUnsaved = Object.values(drafts).some(d => d.pending?.length)
+  useEffect(() => {
+    if (!hasUnsaved) return
+    const h = e => { e.preventDefault(); e.returnValue = '' }
+    window.addEventListener('beforeunload', h)
+    return () => window.removeEventListener('beforeunload', h)
+  }, [hasUnsaved])
+
+  const checksByKey = useMemo(() => new Map((data?.checks || []).map(c => [key(c.client_id, c.step_id), c])), [data])
+  const issuesByKey = useMemo(() => new Map((data?.open_issues || []).map(i => [key(i.client_id, i.step_id), i])), [data])
+  const stepsById = useMemo(() => new Map((data?.steps || []).map(s => [s.id, s])), [data])
+  const clients = useMemo(() => (data?.clients || []).filter(c => c.step_ids.length), [data])
+  const states = useMemo(() => new Map(clients.map(c => [c.id, clientDayState(c, checksByKey)])), [clients, checksByKey])
+
+  const firstOpenClient = useCallback((after = null) => {
+    const list = clients
+    const start = after ? list.findIndex(c => c.id === after) + 1 : 0
+    const ordered = [...list.slice(start), ...list.slice(0, start)]
+    return ordered.find(c => { const s = states.get(c.id); return s.done < s.total }) || null
+  }, [clients, states])
+
+  // Pick a client to start with: the first one that isn't finished.
+  useEffect(() => {
+    if (!data || clientId) return
+    const c = firstOpenClient() || clients[0]
+    if (c) setClientId(c.id)
+  }, [data, clientId, clients, firstOpenClient])
+
+  const client = clients.find(c => c.id === clientId) || null
+
+  // Default paste target: the first unfinished step of the selected client.
+  const firstOpenStep = useCallback((c) => c?.step_ids.find(id => !checksByKey.has(key(c.id, id)) || editing[key(c.id, id)]) ?? null, [checksByKey, editing])
+  useEffect(() => {
+    if (!client) return
+    if (activeStep && activeStep.startsWith(`${client.id}:`)) return
+    const s = firstOpenStep(client)
+    setActiveStep(s ? key(client.id, s) : null)
+  }, [client, activeStep, firstOpenStep])
+
+  if (error) return <Page><Empty title="Something went wrong">{error}</Empty></Page>
+  if (!data) return <Page><Loading /></Page>
+
+  const { settings } = data
+  const totals = clients.reduce((a, c) => { const s = states.get(c.id); a.steps += s.total; a.done += s.done; a.clientsDone += s.done === s.total ? 1 : 0; return a }, { steps: 0, done: 0, clientsDone: 0 })
+  const allDone = clients.length > 0 && totals.clientsDone === clients.length
+  const due = dueAt(date, settings.due_time)
+  const lastCheck = (data.checks || []).reduce((m, c) => (c.checked_at > m ? c.checked_at : m), '')
+  const workday = isWorkday(date, settings.workdays)
+  const openIssues = data.open_issues || []
+
+  const draftOf = k => drafts[k] || { pending: [], note: null }
+  const setDraft = (k, patch) => setDrafts(d => ({ ...d, [k]: { ...draftOf(k), ...d[k], ...patch } }))
+
+  const save = async (c, stepId, status) => {
+    const k = key(c.id, stepId)
+    const draft = draftOf(k)
+    const existing = checksByKey.get(k)
+    const note = (draft.note ?? existing?.note ?? '').trim()
+    if (!draft.pending.length && !existing?.shots?.length) return toast.error('Add a screenshot first')
+    if (existing && existing.status !== status && !draft.pending.length) return toast.error(`Add a new screenshot that shows it's ${status === 'working' ? 'working now' : 'broken'}`)
+    if (status === 'broken' && !note) return toast.error("Say what's broken in the note")
+    setSaving(k + status)
+    try {
+      const r = await trkApi.saveCheck({
+        date, client_id: c.id, step_id: stepId, status, note,
+        images: draft.pending.map(p => ({ data: p.data, width: p.width, height: p.height })),
+      })
+      const nextChecks = [...data.checks.filter(x => x.id !== r.check.id), r.check]
+      let nextIssues = data.open_issues
+      if (r.issue && r.issue.status === 'open') nextIssues = [...nextIssues.filter(i => i.id !== r.issue.id), r.issue]
+      if (r.issue_closed) nextIssues = nextIssues.filter(i => i.id !== r.issue.id)
+      setData(d => ({ ...d, checks: nextChecks, open_issues: nextIssues }))
+      setDrafts(d => { const n = { ...d }; delete n[k]; return n })
+      setEditing(e => { const n = { ...e }; delete n[k]; return n })
+
+      if (status === 'broken') toast.error(r.issue_opened ? `Issue opened — inform ${settings.inform_name} now` : 'Saved as broken — the issue is still open', { duration: 5000 })
+      else if (r.issue_closed) toast.success('Working again — issue closed')
+      else toast.success('Saved')
+
+      // Move on: next unfinished step of this client, or the next client.
+      const map = new Map(nextChecks.map(x => [key(x.client_id, x.step_id), x]))
+      const nextStep = c.step_ids.find(id => !map.has(key(c.id, id)))
+      if (nextStep) setActiveStep(key(c.id, nextStep))
+      else if (status === 'working' || r.issue?.informed_at) {
+        const nextClient = clients.find((x, i) => i > clients.indexOf(c) && x.step_ids.some(id => !map.has(key(x.id, id))))
+          || clients.find(x => x.step_ids.some(id => !map.has(key(x.id, id))))
+        if (nextClient) {
+          toast(`${c.name} done → ${nextClient.name}`, { icon: '✓' })
+          setTimeout(() => { setClientId(nextClient.id); setActiveStep(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }, 500)
+        } else setActiveStep(null)
+      } else setActiveStep(null)
+    } catch (e) {
+      toast.error(apiError(e, "Couldn't save"))
+    } finally { setSaving(null) }
+  }
+
+  const onIssueChange = updated => setData(d => ({ ...d, open_issues: d.open_issues.map(i => (i.id === updated.id ? updated : i)) }))
+  const pickClient = id => { setClientId(id); setActiveStep(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+
+  return (
+    <Page openIssues={openIssues.length} width={1320}>
+      {/* Header: date, progress, deadline */}
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
+        <div>
+          <div style={{ color: C.muted, fontSize: 13, fontWeight: 600, letterSpacing: 0.4, textTransform: 'uppercase' }}>Daily tracking check</div>
+          <h1 style={{ margin: '4px 0 0', color: C.text, fontSize: 26, fontWeight: 700 }}>{longDate(date)}</h1>
+        </div>
+        <DueChip allDone={allDone} due={due} now={now} lastCheck={lastCheck} dueTime={settings.due_time} workday={workday} />
+      </div>
+
+      {clients.length > 0 && (
+        <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 16px', marginBottom: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+            <div style={{ color: C.text, fontSize: 15, fontWeight: 600 }}>
+              {allDone ? 'All clients checked — nice work.' : <>{totals.clientsDone} of {clients.length} clients done</>}
+            </div>
+            <div style={{ color: C.muted, fontSize: 13 }}>{totals.done} / {totals.steps} steps · paste screenshots with <Kbd>{/Mac/.test(navigator.platform) ? '⌘V' : 'Ctrl+V'}</Kbd></div>
+          </div>
+          <div style={{ height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.06)', marginTop: 10, overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${totals.steps ? (totals.done / totals.steps) * 100 : 0}%`, background: allDone ? C.working : C.brand, borderRadius: 4, transition: 'width .3s' }} />
+          </div>
+        </div>
+      )}
+
+      {!workday && clients.length > 0 && (
+        <div style={{ ...banner, borderColor: C.borderStrong, background: 'rgba(255,255,255,0.03)', color: C.muted }}>
+          Today isn't a check day — nothing is due. You can still run checks if something looks off.
+        </div>
+      )}
+
+      {openIssues.length > 0 && <OpenIssuesStrip issues={openIssues} onPick={pickClient} informName={settings.inform_name} />}
+
+      {clients.length === 0 ? (
+        <Empty title="No clients to check yet"
+          action={isAdmin() ? <Link to="/tracking/settings" style={{ ...btn.primary, textDecoration: 'none' }}>Add tracking clients</Link> : null}>
+          {isAdmin() ? 'Link each client’s Google Ads and Meta ad account in Settings, and they’ll show up here every day.' : 'Ask an admin to add the clients you should check every day.'}
+        </Empty>
+      ) : (
+        <div className="trk-today" style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 300px) 1fr', gap: 18, alignItems: 'start' }}>
+          {/* Queue */}
+          <nav aria-label="Clients" style={{ position: 'sticky', top: 130, background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: 6, maxHeight: 'calc(100vh - 150px)', overflowY: 'auto' }}>
+            {clients.map(c => {
+              const s = states.get(c.id)
+              const issues = c.step_ids.filter(id => issuesByKey.has(key(c.id, id))).length
+              const sel = c.id === clientId
+              const meta = STATE_META[s.state]
+              return (
+                <button key={c.id} onClick={() => pickClient(c.id)}
+                  style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10, padding: '10px 10px', borderRadius: 8, border: 'none', cursor: 'pointer',
+                    background: sel ? 'rgba(101,219,56,0.10)' : 'transparent', boxShadow: sel ? `inset 2px 0 0 ${C.brand}` : 'none' }}>
+                  <StateIcon state={s.state} />
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', color: s.state === 'done' ? C.muted : C.text, fontSize: 14, fontWeight: sel ? 600 : 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
+                    <span style={{ display: 'block', color: s.state === 'broken' ? '#f87171' : C.faint, fontSize: 12, marginTop: 1 }}>
+                      {s.state === 'todo' ? `${s.total} steps` : s.state === 'partial' ? `${s.done} of ${s.total} steps` : meta.label}
+                      {s.last && s.state !== 'todo' ? ` · ${timeOf(s.last)}` : ''}
+                    </span>
+                  </span>
+                  {issues > 0 && <span title={`${issues} open issue${issues > 1 ? 's' : ''}`} style={{ minWidth: 18, height: 18, borderRadius: 9, background: C.brokenSoft, color: '#f87171', border: '1px solid rgba(239,68,68,0.4)', fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px' }}>!</span>}
+                </button>
+              )
+            })}
+          </nav>
+
+          {/* Selected client */}
+          {client && (
+            <section aria-label={client.name}>
+              <ClientHeader client={client} state={states.get(client.id)}
+                next={states.get(client.id).done === states.get(client.id).total ? firstOpenClient(client.id) : null}
+                onNext={c => pickClient(c.id)} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {client.step_ids.map((stepId, idx) => {
+                  const k = key(client.id, stepId)
+                  const step = stepsById.get(stepId)
+                  if (!step) return null
+                  return (
+                    <StepCard key={k} n={idx + 1} step={step} check={checksByKey.get(k)} issue={issuesByKey.get(k)}
+                      draft={draftOf(k)} editing={!!editing[k]} active={activeStep === k} saving={saving}
+                      informName={settings.inform_name} sKey={k}
+                      onActivate={() => setActiveStep(k)}
+                      onDraft={patch => setDraft(k, patch)}
+                      onEdit={() => { setEditing(e => ({ ...e, [k]: true })); setActiveStep(k) }}
+                      onCancelEdit={() => { setEditing(e => { const n = { ...e }; delete n[k]; return n }); setDrafts(d => { const n = { ...d }; delete n[k]; return n }) }}
+                      onSave={status => save(client, stepId, status)}
+                      onIssueChange={onIssueChange} />
+                  )
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+      <style>{`@media (max-width: 820px) { .trk-today { grid-template-columns: 1fr !important; } .trk-today > nav { position: static !important; max-height: 260px !important; } }`}</style>
+    </Page>
+  )
+}
+
+const banner = { border: '1px solid', borderRadius: 10, padding: '10px 14px', fontSize: 14, marginBottom: 16 }
+
+function DueChip({ allDone, due, now, lastCheck, dueTime, workday }) {
+  let text, color, bg
+  if (allDone) {
+    const late = lastCheck && new Date(lastCheck) > due
+    text = `Finished ${timeOf(lastCheck)}${late ? ' · after the deadline' : ''}`
+    color = late ? C.open : C.working; bg = late ? C.openSoft : C.workingSoft
+  } else if (!workday) {
+    text = 'No check due today'; color = C.muted; bg = 'rgba(255,255,255,0.05)'
+  } else if (now > due) {
+    text = `Overdue by ${durationLabel(now - due)} · was due ${fmtTime(dueTime)}`; color = '#f87171'; bg = C.brokenSoft
+  } else {
+    const left = due - now
+    text = `Due ${fmtTime(dueTime)} · ${durationLabel(left)} left`
+    color = left < 60 * 60000 ? C.open : C.text; bg = left < 60 * 60000 ? C.openSoft : 'rgba(255,255,255,0.05)'
+  }
+  return <div style={{ padding: '8px 14px', borderRadius: 999, background: bg, color, fontSize: 14, fontWeight: 600, border: `1px solid ${color}40` }}>{text}</div>
+}
+
+function StateIcon({ state }) {
+  const s = 22
+  if (state === 'done') return <span style={{ ...circle(s), background: C.working, color: '#06290f' }}>✓</span>
+  if (state === 'broken') return <span style={{ ...circle(s), background: C.broken, color: '#fff' }}>!</span>
+  if (state === 'partial') return <span style={{ ...circle(s), border: '2px solid #a5aaee', background: 'linear-gradient(90deg, rgba(165,170,238,0.35) 50%, transparent 50%)' }} />
+  return <span style={{ ...circle(s), border: `2px solid ${C.pending}` }} />
+}
+const circle = s => ({ width: s, height: s, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, flexShrink: 0, boxSizing: 'border-box' })
+
+function ClientHeader({ client, state, next, onNext }) {
+  return (
+    <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: '16px 18px', marginBottom: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+        <div style={{ minWidth: 0 }}>
+          <h2 style={{ margin: 0, color: C.text, fontSize: 20, fontWeight: 700 }}>{client.name}</h2>
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6, color: C.muted, fontSize: 13 }}>
+            {client.gads_account_name && <span><span style={{ color: platformMeta('google').color }}>Google Ads</span> · {client.gads_account_name}</span>}
+            {client.meta_account_name && <span><span style={{ color: '#5b9cf5' }}>Meta</span> · {client.meta_account_name}</span>}
+            {client.website && <a href={/^https?:\/\//.test(client.website) ? client.website : `https://${client.website}`} target="_blank" rel="noreferrer" style={{ color: C.accentText, textDecoration: 'none' }}>Open website ↗</a>}
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ color: C.muted, fontSize: 13, fontWeight: 600 }}>{state.done} / {state.total} steps</span>
+          {next && <button type="button" onClick={() => onNext(next)} style={{ ...btn.primary, padding: '7px 12px', fontSize: 13 }}>Next: {next.name} →</button>}
+        </div>
+      </div>
+      {client.test_notes && (
+        <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 8, background: 'rgba(87,94,207,0.10)', border: '1px solid rgba(87,94,207,0.25)', color: '#c9ccf5', fontSize: 13.5, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+          <strong style={{ color: C.accentText }}>How to test this client: </strong>{client.test_notes}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function OpenIssuesStrip({ issues, onPick, informName }) {
+  const uninformed = issues.filter(i => !i.informed_at).length
+  return (
+    <div style={{ ...banner, borderColor: 'rgba(239,68,68,0.35)', background: 'rgba(239,68,68,0.07)', color: C.text }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'baseline' }}>
+        <strong style={{ color: '#fca5a5' }}>{issues.length} tracking issue{issues.length > 1 ? 's' : ''} still open</strong>
+        <span style={{ color: C.muted, fontSize: 13 }}>
+          {uninformed ? <span style={{ color: '#f87171', fontWeight: 600 }}>{uninformed} not reported to {informName} yet · </span> : null}
+          Check them again today — marking a step Working closes its issue.
+        </span>
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+        {issues.map(i => (
+          <button key={i.id} onClick={() => onPick(i.client_id)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, border: '1px solid rgba(239,68,68,0.35)', background: 'rgba(0,0,0,0.2)', color: C.text, fontSize: 12.5, cursor: 'pointer' }}>
+            <Dot color={C.broken} size={7} />
+            {i.client_name} · {i.step_label} <span style={{ color: C.muted }}>· {sinceLabel(i)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function StepCard({ n, step, check, issue, draft, editing, active, saving, informName, sKey, onActivate, onDraft, onEdit, onCancelEdit, onSave, onIssueChange }) {
+  const open = !check || editing
+  const note = draft.note ?? check?.note ?? ''
+  const hasShot = draft.pending.length > 0 || (check?.shots?.length > 0 && !editing) || (editing && check?.shots?.length > 0)
+  const status = check?.status
+  const border = active && open ? 'rgba(101,219,56,0.55)' : status === 'broken' && !open ? 'rgba(239,68,68,0.4)' : C.border
+  const isSaving = s => saving === sKey + s
+
+  // A broken step whose issue was opened before today, still waiting for today's check.
+  const carried = issue && !check
+
+  return (
+    <article onMouseDown={() => { if (open && !active) onActivate() }} onFocusCapture={() => { if (open && !active) onActivate() }}
+      style={{ background: C.card, border: `1px solid ${border}`, borderRadius: 12, padding: '14px 16px', boxShadow: active && open ? '0 0 0 3px rgba(101,219,56,0.08)' : 'none', transition: 'border-color .15s' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+        <StepNumber n={n} status={open ? null : status} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <h3 style={{ margin: 0, color: C.text, fontSize: 15.5, fontWeight: 600 }}>{step.label}</h3>
+            <PlatformTag platform={step.platform} small />
+            {!open && (
+              <span style={{ marginLeft: 'auto', color: C.muted, fontSize: 12.5 }}>
+                <span style={{ color: status === 'working' ? C.working : '#f87171', fontWeight: 600 }}>{status === 'working' ? 'Working' : 'Broken'}</span>
+                {' · '}{timeOf(check.checked_at)}{check.checked_by ? ` · ${check.checked_by}` : ''}
+              </span>
+            )}
+          </div>
+          {step.help && open && <p style={{ margin: '4px 0 0', color: C.muted, fontSize: 13.5, lineHeight: 1.5 }}>{step.help}</p>}
+
+          {carried && (
+            <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 8, background: C.openSoft, border: '1px solid rgba(245,158,11,0.35)', color: '#f5d29a', fontSize: 13.5 }}>
+              <strong>Broken since {shortDate(issue.opened_date)} ({sinceLabel(issue)})</strong>{issue.note ? ` — ${issue.note}` : ''}
+              <div style={{ color: '#cdb68f', marginTop: 2 }}>If it's working now, add a screenshot and mark it Working to close the issue.</div>
+            </div>
+          )}
+          {carried && !issue.informed_at && <div style={{ marginTop: 10 }}><InformBox issue={issue} informName={informName} onChange={onIssueChange} compact /></div>}
+
+          {open ? (
+            <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {editing && check?.shots?.length > 0 && (
+                <div>
+                  <div style={{ color: C.faint, fontSize: 12, marginBottom: 6 }}>Already saved</div>
+                  <Thumbs shots={check.shots} size={44} />
+                </div>
+              )}
+              <ShotDrop listening={active} pending={draft.pending}
+                label={editing ? 'Add a new screenshot' : 'Add screenshot'}
+                onAdd={imgs => { onActivate(); onDraft({ pending: [...draft.pending, ...imgs] }) }}
+                onRemove={s => onDraft({ pending: draft.pending.filter(p => p.id !== s.id) })} />
+              <textarea value={note} onChange={e => onDraft({ note: e.target.value })} rows={2}
+                placeholder="Note — what did you see? (required if broken)"
+                style={{ ...inputStyle(false), resize: 'vertical', minHeight: 44, fontSize: 14 }} />
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <button type="button" onClick={() => onSave('working')} disabled={!!saving}
+                  style={{ ...btn.primary, background: hasShot ? C.working : 'rgba(34,197,94,0.25)', color: hasShot ? '#06290f' : '#9bd3ad', cursor: saving ? 'wait' : 'pointer' }}>
+                  {isSaving('working') ? 'Saving…' : '✓ Working'}
+                </button>
+                <button type="button" onClick={() => onSave('broken')} disabled={!!saving}
+                  style={{ ...btn.danger, opacity: hasShot ? 1 : 0.6, cursor: saving ? 'wait' : 'pointer' }}>
+                  {isSaving('broken') ? 'Saving…' : '✕ Broken'}
+                </button>
+                {editing && <button type="button" onClick={onCancelEdit} style={{ ...btn.ghost, padding: '9px 12px' }}>Cancel</button>}
+                {!hasShot && <span style={{ color: C.faint, fontSize: 12.5 }}>A screenshot is required</span>}
+              </div>
+            </div>
+          ) : (
+            <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <Thumbs shots={check.shots} size={48} />
+              {check.note && <div style={{ color: '#c9c4bb', fontSize: 13.5, whiteSpace: 'pre-wrap' }}>{check.note}</div>}
+              {status === 'broken' && issue && <InformBox issue={issue} informName={informName} onChange={onIssueChange} />}
+              <div><button type="button" onClick={onEdit} style={linkBtn}>Change</button></div>
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function StepNumber({ n, status }) {
+  if (status === 'working') return <span style={{ ...circle(28), background: C.workingSoft, color: C.working, border: '1px solid rgba(34,197,94,0.4)', fontSize: 14 }}>✓</span>
+  if (status === 'broken') return <span style={{ ...circle(28), background: C.brokenSoft, color: '#f87171', border: '1px solid rgba(239,68,68,0.4)', fontSize: 14 }}>✕</span>
+  return <span style={{ ...circle(28), border: `1px solid ${C.borderStrong}`, color: C.muted, fontSize: 13 }}>{n}</span>
+}

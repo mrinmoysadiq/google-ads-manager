@@ -210,55 +210,6 @@ function initializeDatabase() {
     console.log('Seeded team members');
   }
 
-  // ── Weekly Learning Tracker tables ──────────────────────────────────────
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS learning_roles (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL UNIQUE,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS learning_users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL UNIQUE,
-      role_id INTEGER REFERENCES learning_roles(id),
-      manager_id INTEGER REFERENCES learning_users(id),
-      joined_week TEXT NOT NULL,
-      active INTEGER DEFAULT 1,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS learning_entries (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES learning_users(id),
-      week TEXT NOT NULL,
-      what_learned TEXT NOT NULL,
-      source_type TEXT NOT NULL,
-      source_detail TEXT,
-      how_to_apply TEXT NOT NULL,
-      is_late INTEGER DEFAULT 0,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS learning_threads (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      entry_id INTEGER NOT NULL REFERENCES learning_entries(id),
-      author_id INTEGER NOT NULL REFERENCES learning_users(id),
-      message TEXT NOT NULL,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS learning_settings (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      key TEXT NOT NULL UNIQUE,
-      value TEXT NOT NULL
-    );
-  `);
-
-  // Seed default learning settings
-  db.prepare("INSERT OR IGNORE INTO learning_settings (key, value) VALUES ('deadline_day', 'Friday')").run();
-  console.log('Learning tables initialized');
-
   // ── Outreach CRM tables ──────────────────────────────────────────────────
   db.exec(`
     CREATE TABLE IF NOT EXISTS outreach_specialists (
@@ -868,124 +819,6 @@ function initializeDatabase() {
     'CREATE INDEX IF NOT EXISTS idx_outreach_lead_responses_lead ON outreach_lead_responses (lead_id)',
   ].forEach(sql => { try { db.exec(sql); } catch (e) { /* ignore */ } });
 
-  // ── LMS (Learning Management System) tables ─────────────────────────────
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS lms_users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL UNIQUE,
-      role TEXT NOT NULL DEFAULT 'employee',
-      active INTEGER DEFAULT 1,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS lms_templates (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
-      description TEXT,
-      resources TEXT,
-      suggested_days INTEGER,
-      created_by INTEGER REFERENCES lms_users(id),
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS lms_topics (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
-      description TEXT,
-      resources TEXT,
-      assignee_id INTEGER NOT NULL REFERENCES lms_users(id),
-      assigned_by INTEGER REFERENCES lms_users(id),
-      template_id INTEGER REFERENCES lms_templates(id),
-      stage TEXT NOT NULL DEFAULT 'Assigned',
-      is_sequential INTEGER DEFAULT 0,
-      due_date TEXT,
-      stage_updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS lms_notes (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      topic_id INTEGER NOT NULL UNIQUE REFERENCES lms_topics(id) ON DELETE CASCADE,
-      key_takeaways TEXT,
-      how_to_apply TEXT,
-      submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS lms_questions (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      topic_id INTEGER NOT NULL REFERENCES lms_topics(id) ON DELETE CASCADE,
-      question_text TEXT NOT NULL,
-      manager_answer TEXT,
-      answered_at DATETIME,
-      answered_by INTEGER REFERENCES lms_users(id),
-      sort_order INTEGER DEFAULT 0,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS lms_assessments (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      topic_id INTEGER NOT NULL REFERENCES lms_topics(id) ON DELETE CASCADE,
-      assessor_id INTEGER NOT NULL REFERENCES lms_users(id),
-      star_rating INTEGER NOT NULL CHECK(star_rating BETWEEN 1 AND 5),
-      feedback TEXT NOT NULL,
-      decision TEXT NOT NULL,
-      assessed_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS lms_stage_history (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      topic_id INTEGER NOT NULL REFERENCES lms_topics(id) ON DELETE CASCADE,
-      old_stage TEXT,
-      new_stage TEXT NOT NULL,
-      changed_by INTEGER REFERENCES lms_users(id),
-      changed_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS lms_comments (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      topic_id INTEGER NOT NULL REFERENCES lms_topics(id) ON DELETE CASCADE,
-      author_id INTEGER NOT NULL REFERENCES lms_users(id),
-      message TEXT NOT NULL,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-
-  // LMS pipeline stages table
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS lms_stages (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL UNIQUE,
-      color TEXT NOT NULL DEFAULT '#8a8680',
-      order_index INTEGER NOT NULL DEFAULT 0,
-      active INTEGER DEFAULT 1,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-
-  // Seed one admin user if lms_users is empty
-  const lmsUserCount = db.prepare('SELECT COUNT(*) as cnt FROM lms_users').get();
-  if (lmsUserCount.cnt === 0) {
-    db.prepare("INSERT INTO lms_users (name, role) VALUES ('Admin', 'admin')").run();
-    console.log('Seeded default LMS admin user');
-  }
-
-  // Seed default stages if empty
-  const lmsStageCount = db.prepare('SELECT COUNT(*) as cnt FROM lms_stages').get();
-  if (lmsStageCount.cnt === 0) {
-    const insertStage = db.prepare('INSERT INTO lms_stages (name, color, order_index) VALUES (?, ?, ?)');
-    [
-      ['Assigned', '#8a8680', 1],
-      ['In Progress', '#575ECF', 2],
-      ['Notes Submitted', '#f59e0b', 3],
-      ['Assessed', '#3b82f6', 4],
-      ['Needs Revision', '#ef4444', 5],
-      ['Completed', '#22c55e', 6],
-    ].forEach(([name, color, order]) => insertStage.run(name, color, order));
-    console.log('Seeded LMS stages');
-  }
-  console.log('LMS tables initialized');
-
   // ── Facebook/Meta Ads tables ─────────────────────────────────────────────
   db.exec(`
     CREATE TABLE IF NOT EXISTS fb_media_buyers (
@@ -1208,20 +1041,121 @@ function initializeDatabase() {
     revoked_at DATETIME
   )`).run();
 
-  // ── Tracking Audit clients ───────────────────────────────────────────────
-  db.prepare(`CREATE TABLE IF NOT EXISTS tracking_clients (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL UNIQUE,
-    website TEXT,
-    active INTEGER DEFAULT 1,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-  )`).run();
+  // ── Daily conversion tracking check ──────────────────────────────────────
+  // A tracking client links an optional Google Ads account (accounts) and an optional Meta ad
+  // account (fb_ad_accounts). Every workday the tracking specialist runs the active steps for each
+  // active client; every step needs at least one screenshot. A broken step opens an issue that stays
+  // open until the step is checked Working again (or fixed with a screenshot from the Issues page).
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS trk_clients (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      gads_account_id INTEGER,
+      meta_account_id INTEGER,
+      website TEXT,
+      test_notes TEXT,
+      active INTEGER NOT NULL DEFAULT 1,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS trk_steps (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      label TEXT NOT NULL,
+      platform TEXT NOT NULL DEFAULT 'site',
+      help TEXT,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      active INTEGER NOT NULL DEFAULT 1,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS trk_issues (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      client_id INTEGER NOT NULL,
+      step_id INTEGER NOT NULL,
+      status TEXT NOT NULL DEFAULT 'open',
+      opened_date TEXT NOT NULL,
+      opened_at TEXT NOT NULL,
+      opened_by TEXT,
+      note TEXT,
+      informed_at TEXT,
+      informed_by TEXT,
+      fixed_at TEXT,
+      fixed_by TEXT,
+      fix_note TEXT
+    );
+    CREATE TABLE IF NOT EXISTS trk_checks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      date TEXT NOT NULL,
+      client_id INTEGER NOT NULL,
+      step_id INTEGER NOT NULL,
+      status TEXT NOT NULL,
+      note TEXT,
+      checked_by TEXT,
+      checked_by_id INTEGER,
+      checked_at TEXT NOT NULL,
+      issue_id INTEGER,
+      UNIQUE (date, client_id, step_id)
+    );
+    CREATE TABLE IF NOT EXISTS trk_shots (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      check_id INTEGER,
+      issue_id INTEGER,
+      kind TEXT NOT NULL DEFAULT 'check',
+      status TEXT,
+      file TEXT,
+      width INTEGER,
+      height INTEGER,
+      bytes INTEGER,
+      uploaded_by TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS trk_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT
+    );
+    CREATE TABLE IF NOT EXISTS app_migrations (
+      name TEXT PRIMARY KEY,
+      ran_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+  [
+    'CREATE INDEX IF NOT EXISTS idx_trk_checks_date ON trk_checks (date)',
+    'CREATE INDEX IF NOT EXISTS idx_trk_shots_check ON trk_shots (check_id)',
+    'CREATE INDEX IF NOT EXISTS idx_trk_shots_issue ON trk_shots (issue_id)',
+    'CREATE INDEX IF NOT EXISTS idx_trk_issues_status ON trk_issues (status)',
+  ].forEach(sql => { try { db.exec(sql); } catch (e) { /* ignore */ } });
 
-  const trackingClientCount = db.prepare('SELECT COUNT(*) as cnt FROM tracking_clients').get();
-  if (trackingClientCount.cnt === 0) {
-    const insertTrackingClient = db.prepare('INSERT INTO tracking_clients (name) VALUES (?)');
-    ['Client Alpha', 'Client Beta'].forEach(n => insertTrackingClient.run(n));
-    console.log('Seeded tracking_clients');
+  if (db.prepare('SELECT COUNT(*) AS n FROM trk_steps').get().n === 0) {
+    const ins = db.prepare('INSERT INTO trk_steps (label, platform, help, sort_order) VALUES (?, ?, ?, ?)');
+    [
+      ['Submit a test lead', 'site', "Fill the client's form or booking on the live site and reach the thank-you page. Screenshot the thank-you page."],
+      ['Google Ads conversion recorded', 'google', "Tag Assistant shows the conversion tag fired for your test, and the conversion action shows 'Recording conversions'."],
+      ['Meta event received', 'meta', 'Events Manager → Test events (or Overview) shows the Lead event for your test, from both the Pixel and the Conversions API.'],
+      ['Google Ads numbers match the CRM', 'google', "Yesterday's Google Ads conversions roughly match the Google leads in the CRM. Screenshot both."],
+      ['Meta numbers match the CRM', 'meta', "Yesterday's Meta leads/results roughly match the Meta leads in the CRM. Screenshot both."],
+    ].forEach(([label, platform, help], i) => ins.run(label, platform, help, i + 1));
+  }
+  const trkDefault = db.prepare('INSERT OR IGNORE INTO trk_settings (key, value) VALUES (?, ?)');
+  trkDefault.run('due_time', '13:00');
+  trkDefault.run('workdays', '1,2,3,4,5');
+  trkDefault.run('retention_days', '90');
+  const firstAdmin = db.prepare("SELECT name FROM app_users WHERE role = 'admin' AND active = 1 ORDER BY id LIMIT 1").get();
+  trkDefault.run('inform_name', firstAdmin ? firstAdmin.name : 'your manager');
+
+  // One-time purge (approved Dec 2026): the old tracking audit module and the Learning / LMS
+  // module were removed. Rows are deleted once; the empty tables are left in place.
+  if (!db.prepare("SELECT 1 FROM app_migrations WHERE name = 'purge_old_tracking_and_learning'").get()) {
+    const purge = [
+      'lms_comments', 'lms_stage_history', 'lms_assessments', 'lms_questions', 'lms_notes', 'lms_topics',
+      'lms_templates', 'lms_users', 'lms_stages',
+      'learning_threads', 'learning_entries', 'learning_users', 'learning_roles', 'learning_settings',
+      'tracking_clients',
+    ];
+    db.pragma('foreign_keys = OFF');
+    db.transaction(() => {
+      purge.forEach(t => { try { db.exec(`DELETE FROM ${t}`); } catch (e) { /* table never existed */ } });
+      db.prepare("INSERT INTO app_migrations (name) VALUES ('purge_old_tracking_and_learning')").run();
+    })();
+    db.pragma('foreign_keys = ON');
+    console.log('Purged old tracking audit + learning data');
   }
 }
 

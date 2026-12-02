@@ -42,7 +42,7 @@ export default function FbComplete() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b]">
+    <div className="min-h-screen">
       <div className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
 
@@ -55,28 +55,28 @@ export default function FbComplete() {
             </div>
           </div>
 
-          <h1 className="text-2xl font-bold text-[#c5c1b9] mb-1 text-center">
+          <h1 className="text-2xl font-bold text-[#dcd8d1] mb-1 text-center">
             {wasEditing ? 'Audit Updated!' : 'Audit Submitted!'}
           </h1>
-          <p className="text-[#8a8680] text-[15px] mb-6 text-center">Daily checklist saved successfully.</p>
+          <p className="text-[#9a968f] text-[15px] mb-6 text-center">Daily checklist saved successfully.</p>
 
           {/* Summary card */}
-          <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-5 mb-6">
+          <div className="bg-[#1b1b1f] border border-white/[0.08] rounded-xl p-5 mb-6">
             <div className="space-y-2.5 mb-4">
               <div className="flex justify-between text-[15px]">
-                <span className="text-[#8a8680]">Media Buyer</span>
-                <span className="text-[#c5c1b9] font-medium">{fbState.buyer}</span>
+                <span className="text-[#9a968f]">Media Buyer</span>
+                <span className="text-[#dcd8d1] font-medium">{fbState.buyer}</span>
               </div>
               <div className="flex justify-between text-[15px]">
-                <span className="text-[#8a8680]">Date</span>
-                <span className="text-[#c5c1b9] font-medium">{fmtDate(fbState.date)}</span>
+                <span className="text-[#9a968f]">Date</span>
+                <span className="text-[#dcd8d1] font-medium">{fmtDate(fbState.date)}</span>
               </div>
               <div className="flex justify-between text-[15px]">
-                <span className="text-[#8a8680]">Ad Account</span>
-                <span className="text-[#c5c1b9] font-medium">{fbState.account}</span>
+                <span className="text-[#9a968f]">Ad Account</span>
+                <span className="text-[#dcd8d1] font-medium">{fbState.account}</span>
               </div>
               <div className="flex justify-between text-[15px] items-center pt-2.5 border-t border-white/[0.06]">
-                <span className="text-[#8a8680]">Issues flagged</span>
+                <span className="text-[#9a968f]">Issues flagged</span>
                 {issueCount > 0 ? (
                   <span className="text-[15px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: 'rgba(245,158,11,0.15)', color: '#f59e0b' }}>
                     {issueCount} flagged
@@ -101,7 +101,7 @@ export default function FbComplete() {
                         : <span style={{ color: '#22c55e' }}>✓</span>
                       }
                     </span>
-                    <span style={{ color: it.hasIssue ? '#f59e0b' : '#8a8680' }}>{q}</span>
+                    <span style={{ color: it.hasIssue ? '#f59e0b' : '#9a968f' }}>{q}</span>
                   </div>
                 )
               })}
@@ -131,7 +131,7 @@ export default function FbComplete() {
             <div className="grid grid-cols-2 gap-3">
               <Link to="/facebook/audit-log"
                 className="py-2.5 rounded-lg text-[15px] font-medium text-center transition-all"
-                style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#c5c1b9', border: '1px solid rgba(255,255,255,0.08)' }}
+                style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#dcd8d1', border: '1px solid rgba(255,255,255,0.08)' }}
                 onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'}
                 onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'}
               >
@@ -139,9 +139,9 @@ export default function FbComplete() {
               </Link>
               <button onClick={handleNewSession}
                 className="py-2.5 rounded-lg text-[15px] font-medium transition-all"
-                style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#8a8680', border: '1px solid rgba(255,255,255,0.08)' }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; e.currentTarget.style.color = '#c5c1b9' }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = '#8a8680' }}
+                style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#9a968f', border: '1px solid rgba(255,255,255,0.08)' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; e.currentTarget.style.color = '#dcd8d1' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = '#9a968f' }}
               >
                 New Session
               </button>

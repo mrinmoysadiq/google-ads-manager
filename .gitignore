@@ -28,3 +28,6 @@ npm-debug.log*
 # Editor
 .vscode/
 .idea/
+
+# Tracking check screenshots (local dev; Render keeps them on /var/data)
+server/uploads/

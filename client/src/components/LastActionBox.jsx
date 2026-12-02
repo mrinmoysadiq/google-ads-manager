@@ -24,7 +24,7 @@ export default function LastActionBox({ account, section }) {
 
   if (loading) {
     return (
-      <div className="rounded-lg p-4 mb-5 animate-pulse" style={{ backgroundColor: '#242424', border: '2px solid rgba(87,94,207,0.15)' }}>
+      <div className="rounded-lg p-4 mb-5 animate-pulse" style={{ backgroundColor: '#1b1b1f', border: '2px solid rgba(87,94,207,0.15)' }}>
         <div className="h-4 rounded w-48 mb-2" style={{ backgroundColor: 'rgba(87,94,207,0.2)' }}></div>
         <div className="h-3 rounded w-full" style={{ backgroundColor: 'rgba(87,94,207,0.1)' }}></div>
       </div>
@@ -32,7 +32,7 @@ export default function LastActionBox({ account, section }) {
   }
 
   return (
-    <div className="rounded-lg p-4 mb-5" style={{ backgroundColor: '#242424', border: '2px solid rgba(87,94,207,0.3)' }}>
+    <div className="rounded-lg p-4 mb-5" style={{ backgroundColor: '#1b1b1f', border: '2px solid rgba(87,94,207,0.3)' }}>
       <div className="flex items-start gap-2">
         <div className="mt-0.5">
           <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ color: '#575ECF' }}>
@@ -44,14 +44,14 @@ export default function LastActionBox({ account, section }) {
             Last Action on This Account — {section}
           </p>
           {lastAction ? (
-            <p className="text-sm leading-relaxed" style={{ color: '#c5c1b9' }}>
+            <p className="text-sm leading-relaxed" style={{ color: '#dcd8d1' }}>
               By <strong>{lastAction.team_member}</strong> on {fmtDate(lastAction.date)}
               {lastAction.changes_made_note && (
                 <>: {lastAction.changes_made_note.substring(0, 200)}{lastAction.changes_made_note.length > 200 ? '…' : ''}</>
               )}
             </p>
           ) : (
-            <p className="text-sm italic" style={{ color: '#8a8680' }}>
+            <p className="text-sm italic" style={{ color: '#9a968f' }}>
               No previous actions recorded for this account.
             </p>
           )}

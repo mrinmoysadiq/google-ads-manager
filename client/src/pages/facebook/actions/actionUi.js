@@ -2,7 +2,7 @@ import { C } from '../shared/fbUi'
 import { todayLocal, fmtDate } from '../../../utils/dates'
 
 export const STATUSES = [
-  { value: 'todo', label: 'To do', color: '#8a8680' },
+  { value: 'todo', label: 'To do', color: '#9a968f' },
   { value: 'in_progress', label: 'In progress', color: '#3b82f6' },
   { value: 'done', label: 'Done', color: '#22c55e' },
 ]

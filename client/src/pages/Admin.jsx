@@ -83,13 +83,13 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
     }
   }
 
-  const inputClass = 'flex-1 rounded-lg px-3 py-2 text-sm focus:outline-none transition-colors text-[#c5c1b9]'
+  const inputClass = 'flex-1 rounded-lg px-3 py-2 text-sm focus:outline-none transition-colors text-[#dcd8d1]'
 
   return (
     <div>
       {/* Add Button */}
       <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-[#8a8680]">{items.length} {items.length === 1 ? 'entry' : 'entries'}</p>
+        <p className="text-sm text-[#9a968f]">{items.length} {items.length === 1 ? 'entry' : 'entries'}</p>
         <button
           onClick={() => { setShowAddForm(v => !v); setNewName('') }}
           className="flex items-center gap-2 px-4 py-2 text-white rounded-lg text-sm font-medium transition-all"
@@ -114,7 +114,7 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
             onChange={e => setNewName(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleAdd()}
             className={inputClass}
-            style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)' }}
+            style={{ backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.12)' }}
             onFocus={e => e.target.style.borderColor = '#575ECF'}
             onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.12)'}
             autoFocus
@@ -131,8 +131,8 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
           </button>
           <button
             onClick={() => { setShowAddForm(false); setNewName('') }}
-            className="px-4 py-2 rounded-lg text-sm font-medium transition-all text-[#c5c1b9]"
-            style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)' }}
+            className="px-4 py-2 rounded-lg text-sm font-medium transition-all text-[#dcd8d1]"
+            style={{ backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.1)' }}
             onMouseEnter={e => e.currentTarget.style.borderColor = '#575ECF'}
             onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'}
           >
@@ -144,23 +144,23 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
       {/* Table */}
       <div className="rounded-xl overflow-hidden" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
         <table className="w-full text-sm">
-          <thead style={{ backgroundColor: '#1b1b1b', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+          <thead style={{ backgroundColor: '#131315', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide" style={{ color: '#8a8680' }}>Name</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide" style={{ color: '#8a8680' }}>Status</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide" style={{ color: '#8a8680' }}>Actions</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide" style={{ color: '#9a968f' }}>Name</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide" style={{ color: '#9a968f' }}>Status</th>
+              <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide" style={{ color: '#9a968f' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={3} className="px-4 py-8 text-center text-sm italic" style={{ color: '#8a8680' }}>
+                <td colSpan={3} className="px-4 py-8 text-center text-sm italic" style={{ color: '#9a968f' }}>
                   No entries yet. Add one above.
                 </td>
               </tr>
             ) : (
               items.map((item, i) => (
-                <tr key={item.id} style={{ backgroundColor: i % 2 === 0 ? '#242424' : '#2a2a2a', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                <tr key={item.id} style={{ backgroundColor: i % 2 === 0 ? '#1b1b1f' : '#222226', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                   <td className="px-4 py-3">
                     {editingId === item.id ? (
                       <input
@@ -171,12 +171,12 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
                           if (e.key === 'Enter') handleEditSave(item.id)
                           if (e.key === 'Escape') { setEditingId(null); setEditingName('') }
                         }}
-                        className="w-full rounded-lg px-3 py-1.5 text-sm focus:outline-none text-[#c5c1b9]"
-                        style={{ backgroundColor: '#2a2a2a', border: '1px solid #575ECF' }}
+                        className="w-full rounded-lg px-3 py-1.5 text-sm focus:outline-none text-[#dcd8d1]"
+                        style={{ backgroundColor: '#222226', border: '1px solid #575ECF' }}
                         autoFocus
                       />
                     ) : (
-                      <span className={`font-medium ${item.active ? 'text-[#c5c1b9]' : 'text-[#8a8680] line-through'}`}>
+                      <span className={`font-medium ${item.active ? 'text-[#dcd8d1]' : 'text-[#9a968f] line-through'}`}>
                         {item.name}
                       </span>
                     )}
@@ -186,7 +186,7 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
                       className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                       style={item.active
                         ? { backgroundColor: 'rgba(74,222,128,0.1)', color: '#4ade80' }
-                        : { color: '#8a8680' }
+                        : { color: '#9a968f' }
                       }
                     >
                       {item.active ? 'Active' : 'Inactive'}
@@ -209,9 +209,9 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
                           <button
                             onClick={() => { setEditingId(null); setEditingName('') }}
                             className="text-xs font-medium transition-colors"
-                            style={{ color: '#8a8680' }}
-                            onMouseEnter={e => e.currentTarget.style.color = '#c5c1b9'}
-                            onMouseLeave={e => e.currentTarget.style.color = '#8a8680'}
+                            style={{ color: '#9a968f' }}
+                            onMouseEnter={e => e.currentTarget.style.color = '#dcd8d1'}
+                            onMouseLeave={e => e.currentTarget.style.color = '#9a968f'}
                           >
                             Cancel
                           </button>
@@ -296,10 +296,10 @@ function DataManagementTab() {
   }
 
   const statCard = (label, value, sub) => (
-    <div className="rounded-xl p-5 flex flex-col gap-1" style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.08)' }}>
-      <p className="text-xs uppercase tracking-wide font-semibold" style={{ color: '#8a8680' }}>{label}</p>
-      <p className="text-3xl font-bold text-[#c5c1b9]">{value}</p>
-      {sub && <p className="text-xs" style={{ color: '#8a8680' }}>{sub}</p>}
+    <div className="rounded-xl p-5 flex flex-col gap-1" style={{ backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <p className="text-xs uppercase tracking-wide font-semibold" style={{ color: '#9a968f' }}>{label}</p>
+      <p className="text-3xl font-bold text-[#dcd8d1]">{value}</p>
+      {sub && <p className="text-xs" style={{ color: '#9a968f' }}>{sub}</p>}
     </div>
   )
 
@@ -311,9 +311,9 @@ function DataManagementTab() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         <div>
-          <p className="text-sm font-medium text-[#c5c1b9]">Data Retention Policy</p>
-          <p className="text-sm mt-0.5" style={{ color: '#8a8680' }}>
-            Running cleanup removes all sessions, slide responses, and change log entries older than <strong className="text-[#c5c1b9]">90 days</strong> from the database and reclaims disk space immediately using SQLite VACUUM. Accounts and team members are never deleted.
+          <p className="text-sm font-medium text-[#dcd8d1]">Data Retention Policy</p>
+          <p className="text-sm mt-0.5" style={{ color: '#9a968f' }}>
+            Running cleanup removes all sessions, slide responses, and change log entries older than <strong className="text-[#dcd8d1]">90 days</strong> from the database and reclaims disk space immediately using SQLite VACUUM. Accounts and team members are never deleted.
           </p>
         </div>
       </div>
@@ -329,7 +329,7 @@ function DataManagementTab() {
       ) : stats ? (
         <>
           <div>
-            <p className="text-sm font-semibold text-[#c5c1b9] mb-3">Current Database</p>
+            <p className="text-sm font-semibold text-[#dcd8d1] mb-3">Current Database</p>
             <div className="grid grid-cols-3 gap-3">
               {statCard('Sessions', stats.total.sessions)}
               {statCard('Change Logs', stats.total.changeLogs)}
@@ -338,7 +338,7 @@ function DataManagementTab() {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-[#c5c1b9] mb-3">Older Than 90 Days <span className="font-normal text-[#8a8680]">(eligible for deletion — before {stats.cutoffDate})</span></p>
+            <p className="text-sm font-semibold text-[#dcd8d1] mb-3">Older Than 90 Days <span className="font-normal text-[#9a968f]">(eligible for deletion — before {stats.cutoffDate})</span></p>
             <div className="grid grid-cols-2 gap-3">
               {statCard('Sessions', stats.olderThan90Days.sessions, stats.olderThan90Days.sessions > 0 ? 'Will be deleted' : 'Nothing to delete')}
               {statCard('Change Logs', stats.olderThan90Days.changeLogs, stats.olderThan90Days.changeLogs > 0 ? 'Will be deleted' : 'Nothing to delete')}
@@ -346,8 +346,8 @@ function DataManagementTab() {
           </div>
 
           {stats.oldestRecord && (
-            <p className="text-xs" style={{ color: '#8a8680' }}>
-              Oldest record: <span className="text-[#c5c1b9]">{stats.oldestRecord.split('T')[0]}</span>
+            <p className="text-xs" style={{ color: '#9a968f' }}>
+              Oldest record: <span className="text-[#dcd8d1]">{stats.oldestRecord.split('T')[0]}</span>
             </p>
           )}
         </>
@@ -357,10 +357,10 @@ function DataManagementTab() {
       {lastResult && (
         <div className="rounded-xl p-4" style={{ backgroundColor: 'rgba(74,222,128,0.05)', border: '1px solid rgba(74,222,128,0.2)' }}>
           <p className="text-sm font-medium" style={{ color: '#4ade80' }}>✓ Last cleanup result</p>
-          <p className="text-sm mt-1" style={{ color: '#8a8680' }}>
-            Deleted <strong className="text-[#c5c1b9]">{lastResult.deleted.sessions}</strong> sessions,{' '}
-            <strong className="text-[#c5c1b9]">{lastResult.deleted.slideResponses}</strong> slide responses,{' '}
-            <strong className="text-[#c5c1b9]">{lastResult.deleted.changeLogs}</strong> change log entries.
+          <p className="text-sm mt-1" style={{ color: '#9a968f' }}>
+            Deleted <strong className="text-[#dcd8d1]">{lastResult.deleted.sessions}</strong> sessions,{' '}
+            <strong className="text-[#dcd8d1]">{lastResult.deleted.slideResponses}</strong> slide responses,{' '}
+            <strong className="text-[#dcd8d1]">{lastResult.deleted.changeLogs}</strong> change log entries.
             Disk space reclaimed.
           </p>
         </div>
@@ -369,8 +369,8 @@ function DataManagementTab() {
       {/* Action */}
       <div className="flex items-center justify-between pt-2 border-t" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
         <div>
-          <p className="text-sm font-medium text-[#c5c1b9]">Delete data older than 90 days</p>
-          <p className="text-xs mt-0.5" style={{ color: '#8a8680' }}>Disk space is reclaimed immediately after deletion</p>
+          <p className="text-sm font-medium text-[#dcd8d1]">Delete data older than 90 days</p>
+          <p className="text-xs mt-0.5" style={{ color: '#9a968f' }}>Disk space is reclaimed immediately after deletion</p>
         </div>
         <button
           onClick={handleCleanup}
@@ -429,14 +429,14 @@ export default function Admin() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b]"><div className="max-w-4xl mx-auto px-4 py-6">
+    <div className="min-h-screen"><div className="max-w-4xl mx-auto px-4 py-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-[#c5c1b9]">Admin Panel</h1>
-        <p className="text-[#8a8680] text-sm mt-1">Manage accounts, team members and data retention</p>
+        <h1 className="text-2xl font-bold text-[#dcd8d1]">Admin Panel</h1>
+        <p className="text-[#9a968f] text-sm mt-1">Manage accounts, team members and data retention</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 p-1 rounded-xl mb-6 w-fit" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <div className="flex gap-1 p-1 rounded-xl mb-6 w-fit" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.08)' }}>
         {tabs.map(tab => (
           <button
             key={tab.id}
@@ -444,10 +444,10 @@ export default function Admin() {
             className="px-5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2"
             style={activeTab === tab.id
               ? { backgroundColor: '#575ECF', color: '#fff' }
-              : { color: '#8a8680' }
+              : { color: '#9a968f' }
             }
-            onMouseEnter={e => { if (activeTab !== tab.id) e.currentTarget.style.color = '#c5c1b9' }}
-            onMouseLeave={e => { if (activeTab !== tab.id) e.currentTarget.style.color = '#8a8680' }}
+            onMouseEnter={e => { if (activeTab !== tab.id) e.currentTarget.style.color = '#dcd8d1' }}
+            onMouseLeave={e => { if (activeTab !== tab.id) e.currentTarget.style.color = '#9a968f' }}
           >
             {tab.label}
             {tab.count !== null && (
@@ -455,7 +455,7 @@ export default function Admin() {
                 className="inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-semibold"
                 style={activeTab === tab.id
                   ? { backgroundColor: 'rgba(255,255,255,0.2)', color: '#fff' }
-                  : { backgroundColor: 'rgba(255,255,255,0.08)', color: '#8a8680' }
+                  : { backgroundColor: 'rgba(255,255,255,0.08)', color: '#9a968f' }
                 }
               >
                 {tab.count}
@@ -466,7 +466,7 @@ export default function Admin() {
       </div>
 
       {/* Content */}
-      <div className="rounded-xl p-6" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <div className="rounded-xl p-6" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.08)' }}>
         {activeTab === 'data' ? (
           <DataManagementTab />
         ) : loading ? (

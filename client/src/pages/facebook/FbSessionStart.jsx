@@ -11,24 +11,24 @@ import AccountSelect from './shared/AccountSelect'
 
 const selectStyles = {
   control: (base, { isFocused }) => ({
-    ...base, backgroundColor: '#2a2a2a',
+    ...base, backgroundColor: '#222226',
     borderColor: isFocused ? '#575ECF' : 'rgba(255,255,255,0.1)',
     boxShadow: 'none', minHeight: '44px', fontSize: '14px',
     '&:hover': { borderColor: '#575ECF' },
   }),
-  menu: (base) => ({ ...base, backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', zIndex: 100 }),
+  menu: (base) => ({ ...base, backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.12)', zIndex: 100 }),
   option: (base, { isSelected, isFocused }) => ({
     ...base,
     backgroundColor: isSelected ? '#575ECF' : isFocused ? 'rgba(87,94,207,0.15)' : 'transparent',
-    color: '#c5c1b9', cursor: 'pointer',
+    color: '#dcd8d1', cursor: 'pointer',
   }),
-  singleValue: (base) => ({ ...base, color: '#c5c1b9' }),
-  placeholder: (base) => ({ ...base, color: '#8a8680' }),
-  input: (base) => ({ ...base, color: '#c5c1b9' }),
+  singleValue: (base) => ({ ...base, color: '#dcd8d1' }),
+  placeholder: (base) => ({ ...base, color: '#9a968f' }),
+  input: (base) => ({ ...base, color: '#dcd8d1' }),
   indicatorSeparator: () => ({ display: 'none' }),
 }
 
-const inputClass = 'w-full rounded-lg px-4 py-3 text-[15px] focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#575ECF] transition-colors'
+const inputClass = 'w-full rounded-lg px-4 py-3 text-[15px] focus:outline-none bg-[#222226] border border-white/10 text-[#dcd8d1] focus:border-[#575ECF] transition-colors'
 
 export default function FbSessionStart() {
   const navigate = useNavigate()
@@ -93,14 +93,14 @@ export default function FbSessionStart() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b]">
+    <div className="min-h-screen">
       <FbNav />
       <div className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
           {/* Card */}
-          <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-8">
-            <h1 className="text-[28px] font-bold text-[#d6d2ca] tracking-tight mb-1">Start daily checklist</h1>
-            <p className="text-[#8a8680] text-[15px] mb-8">Pick who, when and which account.</p>
+          <div className="bg-[#1b1b1f] border border-white/[0.08] rounded-xl p-8">
+            <h1 className="text-[28px] font-bold text-[#ece9e3] tracking-tight mb-1">Start daily checklist</h1>
+            <p className="text-[#9a968f] text-[15px] mb-8">Pick who, when and which account.</p>
 
             {loading ? (
               <div className="flex justify-center py-8">
@@ -112,7 +112,7 @@ export default function FbSessionStart() {
             ) : (
               <div className="space-y-5">
                 <div>
-                  <label className="block text-[13px] font-medium text-[#8a8680] mb-2">Media Buyer</label>
+                  <label className="block text-[13px] font-medium text-[#9a968f] mb-2">Media Buyer</label>
                   <Select
                     styles={selectStyles}
                     options={buyerOptions}
@@ -124,7 +124,7 @@ export default function FbSessionStart() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium text-[#8a8680] mb-2">Date</label>
+                  <label className="block text-[13px] font-medium text-[#9a968f] mb-2">Date</label>
                   <input
                     type="date"
                     className={inputClass}
@@ -133,7 +133,7 @@ export default function FbSessionStart() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium text-[#8a8680] mb-2">Ad Account</label>
+                  <label className="block text-[13px] font-medium text-[#9a968f] mb-2">Ad Account</label>
                   <AccountSelect
                     value={account?.value || null}
                     onChange={name => setAccount(name ? { value: name, label: name } : null)}
@@ -143,7 +143,7 @@ export default function FbSessionStart() {
                     onFolderCreated={f => setFolders(prev => [...prev, f])}
                     placeholder="Select or add an ad account…"
                   />
-                  <p className="text-[12.5px] text-[#5f5c57] mt-1.5">Not listed? Type its name to add it.</p>
+                  <p className="text-[12.5px] text-[#6a665f] mt-1.5">Not listed? Type its name to add it.</p>
                 </div>
                 <button
                   onClick={handleStart}
@@ -160,7 +160,7 @@ export default function FbSessionStart() {
           </div>
 
           <div className="mt-4 text-center">
-            <Link to="/facebook" className="text-[13px] text-[#8a8680] hover:text-[#c5c1b9] transition-colors">← Back to Facebook & Meta Ads</Link>
+            <Link to="/facebook" className="text-[13px] text-[#9a968f] hover:text-[#dcd8d1] transition-colors">← Back to Facebook & Meta Ads</Link>
           </div>
         </div>
       </div>

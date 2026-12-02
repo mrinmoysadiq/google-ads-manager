@@ -281,27 +281,27 @@ export default function ChangeLog() {
   const selectStyles = {
     control: (base, state) => ({
       ...base,
-      backgroundColor: '#2a2a2a',
+      backgroundColor: '#222226',
       borderColor: state.isFocused ? '#575ECF' : 'rgba(255,255,255,0.12)',
       boxShadow: state.isFocused ? '0 0 0 1px #575ECF' : 'none',
       '&:hover': { borderColor: '#575ECF' },
       borderRadius: '8px',
       minHeight: '38px',
       fontSize: '13px',
-      color: '#c5c1b9',
+      color: '#dcd8d1',
     }),
-    menu: (base) => ({ ...base, backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)' }),
+    menu: (base) => ({ ...base, backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.12)' }),
     option: (base, state) => ({
       ...base,
-      backgroundColor: state.isSelected ? '#575ECF' : state.isFocused ? '#333' : '#2a2a2a',
-      color: '#c5c1b9',
+      backgroundColor: state.isSelected ? '#575ECF' : state.isFocused ? '#333' : '#222226',
+      color: '#dcd8d1',
       fontSize: '13px',
     }),
-    singleValue: (base) => ({ ...base, color: '#c5c1b9' }),
-    placeholder: (base) => ({ ...base, color: '#8a8680' }),
-    input: (base) => ({ ...base, color: '#c5c1b9' }),
+    singleValue: (base) => ({ ...base, color: '#dcd8d1' }),
+    placeholder: (base) => ({ ...base, color: '#9a968f' }),
+    input: (base) => ({ ...base, color: '#dcd8d1' }),
     multiValue: (base) => ({ ...base, backgroundColor: 'rgba(87,94,207,0.13)' }),
-    multiValueLabel: (base) => ({ ...base, color: '#c5c1b9' }),
+    multiValueLabel: (base) => ({ ...base, color: '#dcd8d1' }),
   }
 
   const modalSelectStyles = (hasErr) => ({
@@ -316,9 +316,9 @@ export default function ChangeLog() {
   const endIndex = Math.min(page * 25, total)
 
   const dateInputStyle = {
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#222226',
     border: '1px solid rgba(255,255,255,0.12)',
-    color: '#c5c1b9',
+    color: '#dcd8d1',
     borderRadius: '8px',
     padding: '6px 10px',
     fontSize: '12px',
@@ -327,9 +327,9 @@ export default function ChangeLog() {
   }
 
   const modalInputStyle = (hasErr) => ({
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#222226',
     border: `1px solid ${hasErr ? 'rgba(248,113,113,0.6)' : 'rgba(255,255,255,0.12)'}`,
-    color: '#c5c1b9',
+    color: '#dcd8d1',
     borderRadius: '8px',
     padding: '8px 12px',
     fontSize: '13px',
@@ -340,11 +340,11 @@ export default function ChangeLog() {
   const isManualEntry = (log) => log.change_type && log.change_type.startsWith('manual_')
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b]"><div className="max-w-7xl mx-auto px-4 py-6">
+    <div className="min-h-screen"><div className="max-w-7xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-[#c5c1b9]">Audit history</h1>
-          <p className="text-[#8a8680] text-sm mt-1">Changes recorded during daily checklist sessions</p>
+          <h1 className="text-2xl font-bold text-[#dcd8d1]">Audit history</h1>
+          <p className="text-[#9a968f] text-sm mt-1">Changes recorded during daily checklist sessions</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -376,11 +376,11 @@ export default function ChangeLog() {
       </div>
 
       {/* Filters */}
-      <div className="rounded-xl p-5 mb-6" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' }}>
-        <h3 className="text-sm font-semibold text-[#c5c1b9] mb-4">Filters</h3>
+      <div className="rounded-xl p-5 mb-6" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <h3 className="text-sm font-semibold text-[#dcd8d1] mb-4">Filters</h3>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           <div>
-            <label className="block text-xs text-[#8a8680] mb-1">Account</label>
+            <label className="block text-xs text-[#9a968f] mb-1">Account</label>
             <Select
               options={[{ value: '', label: 'All Accounts' }, ...accounts]}
               value={filters.account}
@@ -391,7 +391,7 @@ export default function ChangeLog() {
             />
           </div>
           <div>
-            <label className="block text-xs text-[#8a8680] mb-1">Team Member</label>
+            <label className="block text-xs text-[#9a968f] mb-1">Team Member</label>
             <Select
               options={[{ value: '', label: 'All Members' }, ...teamMembers]}
               value={filters.team_member}
@@ -402,7 +402,7 @@ export default function ChangeLog() {
             />
           </div>
           <div>
-            <label className="block text-xs text-[#8a8680] mb-1">Date From</label>
+            <label className="block text-xs text-[#9a968f] mb-1">Date From</label>
             <input
               type="date"
               value={filters.date_from}
@@ -413,7 +413,7 @@ export default function ChangeLog() {
             />
           </div>
           <div>
-            <label className="block text-xs text-[#8a8680] mb-1">Date To</label>
+            <label className="block text-xs text-[#9a968f] mb-1">Date To</label>
             <input
               type="date"
               value={filters.date_to}
@@ -424,7 +424,7 @@ export default function ChangeLog() {
             />
           </div>
           <div>
-            <label className="block text-xs text-[#8a8680] mb-1">Change Type</label>
+            <label className="block text-xs text-[#9a968f] mb-1">Change Type</label>
             <Select
               options={CHANGE_TYPE_OPTIONS}
               value={filters.change_type}
@@ -435,7 +435,7 @@ export default function ChangeLog() {
             />
           </div>
           <div>
-            <label className="block text-xs text-[#8a8680] mb-1">Section</label>
+            <label className="block text-xs text-[#9a968f] mb-1">Section</label>
             <Select
               options={SECTION_OPTIONS}
               value={filters.section}
@@ -458,8 +458,8 @@ export default function ChangeLog() {
           </button>
           <button
             onClick={handleReset}
-            className="px-5 py-2 rounded-lg text-sm font-medium transition-all text-[#c5c1b9]"
-            style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)' }}
+            className="px-5 py-2 rounded-lg text-sm font-medium transition-all text-[#dcd8d1]"
+            style={{ backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.1)' }}
             onMouseEnter={e => e.currentTarget.style.borderColor = '#575ECF'}
             onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'}
           >
@@ -469,7 +469,7 @@ export default function ChangeLog() {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl overflow-hidden" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <div className="rounded-xl overflow-hidden" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.08)' }}>
         {loading ? (
           <div className="flex items-center justify-center py-16">
             <svg className="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24" style={{ color: '#575ECF' }}>
@@ -482,15 +482,15 @@ export default function ChangeLog() {
             <svg className="w-12 h-12 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ color: '#333' }}>
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <p className="text-sm" style={{ color: '#8a8680' }}>No change log entries found.</p>
+            <p className="text-sm" style={{ color: '#9a968f' }}>No change log entries found.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead style={{ backgroundColor: '#1b1b1b', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+              <thead style={{ backgroundColor: '#131315', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
                 <tr>
                   {['Date', 'Account', 'Team Member', 'Section', 'Change Type', 'Summary', 'Actions'].map(col => (
-                    <th key={col} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide" style={{ color: '#8a8680' }}>
+                    <th key={col} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide" style={{ color: '#9a968f' }}>
                       {col}
                     </th>
                   ))}
@@ -498,8 +498,8 @@ export default function ChangeLog() {
               </thead>
               <tbody>
                 {logs.map((log, i) => (
-                  <tr key={log.id} style={{ backgroundColor: i % 2 === 0 ? '#242424' : '#2a2a2a', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                    <td className="px-4 py-3 whitespace-nowrap" style={{ color: '#c5c1b9' }}>
+                  <tr key={log.id} style={{ backgroundColor: i % 2 === 0 ? '#1b1b1f' : '#222226', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                    <td className="px-4 py-3 whitespace-nowrap" style={{ color: '#dcd8d1' }}>
                       <div>{formatDate(log.date)}</div>
                       {isManualEntry(log) && (
                         <span className="text-xs px-1.5 py-0.5 rounded mt-0.5 inline-block font-medium" style={{ backgroundColor: 'rgba(16,185,129,0.12)', color: '#10b981' }}>
@@ -507,19 +507,19 @@ export default function ChangeLog() {
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 font-medium" style={{ color: '#c5c1b9' }}>{log.account_name}</td>
-                    <td className="px-4 py-3" style={{ color: '#c5c1b9' }}>{log.team_member}</td>
-                    <td className="px-4 py-3 text-xs" style={{ color: '#8a8680' }}>{log.section}</td>
+                    <td className="px-4 py-3 font-medium" style={{ color: '#dcd8d1' }}>{log.account_name}</td>
+                    <td className="px-4 py-3" style={{ color: '#dcd8d1' }}>{log.team_member}</td>
+                    <td className="px-4 py-3 text-xs" style={{ color: '#9a968f' }}>{log.section}</td>
                     <td className="px-4 py-3">
                       <span
                         className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
-                        style={CHANGE_TYPE_COLORS[log.change_type] || (isManualEntry(log) ? MANUAL_COLOR : { backgroundColor: 'rgba(255,255,255,0.08)', color: '#c5c1b9' })}
+                        style={CHANGE_TYPE_COLORS[log.change_type] || (isManualEntry(log) ? MANUAL_COLOR : { backgroundColor: 'rgba(255,255,255,0.08)', color: '#dcd8d1' })}
                       >
                         {CHANGE_TYPE_LABELS[log.change_type] || log.change_type}
                       </span>
                     </td>
                     <td className="px-4 py-3 max-w-xs">
-                      <span className="line-clamp-2 text-xs" style={{ color: '#8a8680' }}>
+                      <span className="line-clamp-2 text-xs" style={{ color: '#9a968f' }}>
                         {log.changes_made_note
                           ? log.changes_made_note.substring(0, 80) + (log.changes_made_note.length > 80 ? '…' : '')
                           : <span style={{ color: '#555', fontStyle: 'italic' }}>—</span>}
@@ -545,29 +545,29 @@ export default function ChangeLog() {
 
         {/* Pagination */}
         {total > 0 && (
-          <div className="flex items-center justify-between px-4 py-3" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#1b1b1b' }}>
-            <p className="text-sm" style={{ color: '#8a8680' }}>
-              Showing <strong style={{ color: '#c5c1b9' }}>{startIndex}–{endIndex}</strong> of <strong style={{ color: '#c5c1b9' }}>{total}</strong> results
+          <div className="flex items-center justify-between px-4 py-3" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#131315' }}>
+            <p className="text-sm" style={{ color: '#9a968f' }}>
+              Showing <strong style={{ color: '#dcd8d1' }}>{startIndex}–{endIndex}</strong> of <strong style={{ color: '#dcd8d1' }}>{total}</strong> results
             </p>
             <div className="flex gap-2">
               <button
                 onClick={() => { const np = page - 1; setPage(np); fetchLogs(appliedFilters, np) }}
                 disabled={page <= 1}
                 className="px-3 py-1.5 text-sm rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ border: '1px solid rgba(255,255,255,0.1)', color: '#c5c1b9', backgroundColor: '#2a2a2a' }}
+                style={{ border: '1px solid rgba(255,255,255,0.1)', color: '#dcd8d1', backgroundColor: '#222226' }}
                 onMouseEnter={e => { if (page > 1) e.currentTarget.style.borderColor = '#575ECF' }}
                 onMouseLeave={e => { if (page > 1) e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)' }}
               >
                 ← Prev
               </button>
-              <span className="px-3 py-1.5 text-sm font-medium" style={{ color: '#c5c1b9' }}>
+              <span className="px-3 py-1.5 text-sm font-medium" style={{ color: '#dcd8d1' }}>
                 {page} / {totalPages}
               </span>
               <button
                 onClick={() => { const np = page + 1; setPage(np); fetchLogs(appliedFilters, np) }}
                 disabled={page >= totalPages}
                 className="px-3 py-1.5 text-sm rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ border: '1px solid rgba(255,255,255,0.1)', color: '#c5c1b9', backgroundColor: '#2a2a2a' }}
+                style={{ border: '1px solid rgba(255,255,255,0.1)', color: '#dcd8d1', backgroundColor: '#222226' }}
                 onMouseEnter={e => { if (page < totalPages) e.currentTarget.style.borderColor = '#575ECF' }}
                 onMouseLeave={e => { if (page < totalPages) e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)' }}
               >
@@ -581,27 +581,27 @@ export default function ChangeLog() {
       {/* Detail Modal */}
       {selectedEntry && (
         <div className="fixed inset-0 flex items-center justify-center z-50 px-4" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
-          <div className="rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.12)' }}>
+          <div className="rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.12)' }}>
             <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-bold text-[#c5c1b9]">Change Log Details</h3>
+                  <h3 className="text-lg font-bold text-[#dcd8d1]">Change Log Details</h3>
                   {isManualEntry(selectedEntry) && (
                     <span className="text-xs px-2 py-0.5 rounded font-medium" style={{ backgroundColor: 'rgba(16,185,129,0.12)', color: '#10b981' }}>
                       Manual Entry
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-[#8a8680]">
+                <p className="text-sm text-[#9a968f]">
                   {selectedEntry.account_name} — {formatDate(selectedEntry.date)}
                 </p>
               </div>
               <button
                 onClick={() => setSelectedEntry(null)}
                 className="w-8 h-8 flex items-center justify-center rounded-full transition-colors"
-                style={{ color: '#8a8680' }}
-                onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = '#c5c1b9' }}
-                onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#8a8680' }}
+                style={{ color: '#9a968f' }}
+                onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = '#dcd8d1' }}
+                onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#9a968f' }}
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -616,18 +616,18 @@ export default function ChangeLog() {
                   return (
                     <div key={key} className="flex gap-4">
                       <div className="w-44 flex-shrink-0">
-                        <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#8a8680' }}>{label}</span>
+                        <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: '#9a968f' }}>{label}</span>
                       </div>
                       <div className="flex-1">
                         {key === 'change_type' ? (
                           <span
                             className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
-                            style={CHANGE_TYPE_COLORS[value] || (isManualEntry(selectedEntry) ? MANUAL_COLOR : { backgroundColor: 'rgba(255,255,255,0.08)', color: '#c5c1b9' })}
+                            style={CHANGE_TYPE_COLORS[value] || (isManualEntry(selectedEntry) ? MANUAL_COLOR : { backgroundColor: 'rgba(255,255,255,0.08)', color: '#dcd8d1' })}
                           >
                             {CHANGE_TYPE_LABELS[value] || value}
                           </span>
                         ) : (
-                          <p className="text-sm whitespace-pre-wrap" style={{ color: '#c5c1b9' }}>{value}</p>
+                          <p className="text-sm whitespace-pre-wrap" style={{ color: '#dcd8d1' }}>{value}</p>
                         )}
                       </div>
                     </div>
@@ -635,11 +635,11 @@ export default function ChangeLog() {
                 })}
               </div>
             </div>
-            <div className="px-6 py-4" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#1b1b1b' }}>
+            <div className="px-6 py-4" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#131315' }}>
               <button
                 onClick={() => setSelectedEntry(null)}
-                className="w-full py-2 px-4 rounded-lg text-sm font-medium transition-colors text-[#c5c1b9]"
-                style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)' }}
+                className="w-full py-2 px-4 rounded-lg text-sm font-medium transition-colors text-[#dcd8d1]"
+                style={{ backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.1)' }}
                 onMouseEnter={e => e.currentTarget.style.borderColor = '#575ECF'}
                 onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'}
               >
@@ -653,19 +653,19 @@ export default function ChangeLog() {
       {/* Manual Entry Modal */}
       {showManualModal && (
         <div className="fixed inset-0 flex items-center justify-center z-50 px-4" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
-          <div className="rounded-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.12)' }}>
+          <div className="rounded-2xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.12)' }}>
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
               <div>
-                <h3 className="text-lg font-bold text-[#c5c1b9]">Log Manual Change</h3>
-                <p className="text-sm text-[#8a8680]">Record a Google Ads change made outside the audit.</p>
+                <h3 className="text-lg font-bold text-[#dcd8d1]">Log Manual Change</h3>
+                <p className="text-sm text-[#9a968f]">Record a Google Ads change made outside the audit.</p>
               </div>
               <button
                 onClick={() => setShowManualModal(false)}
                 className="w-8 h-8 flex items-center justify-center rounded-full transition-colors"
-                style={{ color: '#8a8680' }}
-                onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = '#c5c1b9' }}
-                onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#8a8680' }}
+                style={{ color: '#9a968f' }}
+                onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = '#dcd8d1' }}
+                onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#9a968f' }}
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -677,7 +677,7 @@ export default function ChangeLog() {
             <div className="overflow-y-auto flex-1 px-6 py-5 space-y-4">
               {/* Account */}
               <div>
-                <label className="block text-xs font-semibold text-[#8a8680] mb-1.5">
+                <label className="block text-xs font-semibold text-[#9a968f] mb-1.5">
                   Account <span className="text-red-400">*</span>
                 </label>
                 <Select
@@ -692,7 +692,7 @@ export default function ChangeLog() {
 
               {/* Team Member */}
               <div>
-                <label className="block text-xs font-semibold text-[#8a8680] mb-1.5">Team Member</label>
+                <label className="block text-xs font-semibold text-[#9a968f] mb-1.5">Team Member</label>
                 <Select
                   options={teamMembers}
                   value={manualForm.team_member}
@@ -705,7 +705,7 @@ export default function ChangeLog() {
 
               {/* Date */}
               <div>
-                <label className="block text-xs font-semibold text-[#8a8680] mb-1.5">
+                <label className="block text-xs font-semibold text-[#9a968f] mb-1.5">
                   Date <span className="text-red-400">*</span>
                 </label>
                 <input
@@ -719,7 +719,7 @@ export default function ChangeLog() {
 
               {/* Section */}
               <div>
-                <label className="block text-xs font-semibold text-[#8a8680] mb-1.5">
+                <label className="block text-xs font-semibold text-[#9a968f] mb-1.5">
                   Section / Area <span className="text-red-400">*</span>
                 </label>
                 <Select
@@ -734,7 +734,7 @@ export default function ChangeLog() {
 
               {/* Change Type */}
               <div>
-                <label className="block text-xs font-semibold text-[#8a8680] mb-1.5">
+                <label className="block text-xs font-semibold text-[#9a968f] mb-1.5">
                   Change Type <span className="text-red-400">*</span>
                 </label>
                 <Select
@@ -749,7 +749,7 @@ export default function ChangeLog() {
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-semibold text-[#8a8680] mb-1.5">
+                <label className="block text-xs font-semibold text-[#9a968f] mb-1.5">
                   Description <span className="text-red-400">*</span>
                 </label>
                 <textarea
@@ -768,11 +768,11 @@ export default function ChangeLog() {
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 flex gap-3" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#1b1b1b' }}>
+            <div className="px-6 py-4 flex gap-3" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#131315' }}>
               <button
                 onClick={() => setShowManualModal(false)}
-                className="flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors text-[#c5c1b9]"
-                style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)' }}
+                className="flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors text-[#dcd8d1]"
+                style={{ backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.1)' }}
                 onMouseEnter={e => e.currentTarget.style.borderColor = '#575ECF'}
                 onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'}
               >

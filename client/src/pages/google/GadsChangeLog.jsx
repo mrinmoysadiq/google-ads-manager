@@ -386,7 +386,7 @@ export default function GadsChangeLog() {
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: C.page }}>
+    <div style={{ minHeight: '100vh' }}>
       <GadsNav />
       <div style={{ display: 'flex', alignItems: 'stretch' }}>
         {/* Sidebar */}

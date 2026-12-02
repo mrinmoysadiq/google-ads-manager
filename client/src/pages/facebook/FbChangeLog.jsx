@@ -386,7 +386,7 @@ export default function FbChangeLog() {
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: C.page }}>
+    <div style={{ minHeight: '100vh' }}>
       <FbNav />
       <div style={{ display: 'flex', alignItems: 'stretch' }}>
         {/* Sidebar */}

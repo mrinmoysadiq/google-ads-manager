@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import GadsNav from './shared/GadsNav'
+import GadsNav, { GoogleMark } from './shared/GadsNav'
+import { HubHero, HubCard } from '../../components/ModuleChrome'
 import { gApi } from './shared/gApi'
 import { C } from './shared/gUi'
 import { daysAgoLocal, todayLocal } from '../../utils/dates'
 
 const icon = (d, stroke) => (
-  <svg fill="none" viewBox="0 0 24 24" stroke={stroke} strokeWidth={1.8} style={{ width: 24, height: 24 }}>
+  <svg fill="none" viewBox="0 0 24 24" stroke={stroke} strokeWidth={1.8} style={{ width: 22, height: 22 }}>
     <path strokeLinecap="round" strokeLinejoin="round" d={d} />
   </svg>
 )
@@ -38,32 +38,15 @@ export default function GadsHome() {
   }, [])
 
   return (
-    <div style={{ minHeight: '100vh', background: C.page }}>
+    <div style={{ minHeight: '100vh' }}>
       <GadsNav />
-      <div style={{ maxWidth: 820, margin: '0 auto', padding: '56px 20px' }}>
-        <div style={{ display: 'flex', gap: 5, marginBottom: 18 }}>
-          {['#4285F4', '#EA4335', '#FBBC05', '#34A853'].map(c => <span key={c} style={{ width: 22, height: 4, borderRadius: 2, background: c }} />)}
-        </div>
-        <h1 style={{ margin: 0, color: C.text, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em' }}>Google Ads</h1>
-        <p style={{ margin: '8px 0 32px', color: C.muted, fontSize: 16 }}>Where do you want to start?</p>
-
+      <div style={{ maxWidth: 880, margin: '0 auto', padding: '52px 20px 80px' }}>
+        <HubHero title="Google Ads" color={C.google} mark={<GoogleMark size={56} />}
+          subtitle="Daily account audits, client requests and every budget, bid, keyword and asset change — with the why." />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 }}>
-          {CARDS.map(card => (
-            <Link key={card.to} to={card.to}
-              style={{ display: 'flex', alignItems: 'center', gap: 18, background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, padding: 22, textDecoration: 'none', transition: 'border-color .15s, background .15s' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)'; e.currentTarget.style.background = '#282828' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.background = C.card }}>
-              <div style={{ width: 48, height: 48, borderRadius: 12, background: `${card.color}1f`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                {icon(card.d, card.color)}
-              </div>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <p style={{ display: 'flex', alignItems: 'baseline', gap: 10, color: C.text, fontWeight: 600, fontSize: 17, margin: '0 0 4px' }}>
-                  {card.label}
-                  {card.stat && stats[card.stat] && <span style={{ color: card.color, fontSize: 13, fontWeight: 600 }}>{stats[card.stat]}</span>}
-                </p>
-                <p style={{ color: C.muted, fontSize: 14.5, lineHeight: 1.5, margin: 0 }}>{card.desc}</p>
-              </div>
-            </Link>
+          {CARDS.map((card, i) => (
+            <HubCard key={card.to} index={i} to={card.to} color={card.color} label={card.label} desc={card.desc}
+              stat={card.stat ? stats[card.stat] : null} icon={icon(card.d, card.color)} />
           ))}
         </div>
       </div>

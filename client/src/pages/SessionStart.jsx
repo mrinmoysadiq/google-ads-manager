@@ -78,43 +78,43 @@ export default function SessionStart() {
   const selectStyles = {
     control: (base, state) => ({
       ...base,
-      backgroundColor: '#2a2a2a',
+      backgroundColor: '#222226',
       borderColor: state.isFocused ? '#575ECF' : 'rgba(255,255,255,0.12)',
       boxShadow: state.isFocused ? '0 0 0 1px #575ECF' : 'none',
       '&:hover': { borderColor: '#575ECF' },
       borderRadius: '8px',
       minHeight: '42px',
       fontSize: '14px',
-      color: '#c5c1b9',
+      color: '#dcd8d1',
     }),
-    menu: (base) => ({ ...base, backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)' }),
+    menu: (base) => ({ ...base, backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.12)' }),
     option: (base, state) => ({
       ...base,
-      backgroundColor: state.isSelected ? '#575ECF' : state.isFocused ? '#333' : '#2a2a2a',
-      color: '#c5c1b9',
+      backgroundColor: state.isSelected ? '#575ECF' : state.isFocused ? '#333' : '#222226',
+      color: '#dcd8d1',
       fontSize: '14px',
     }),
-    singleValue: (base) => ({ ...base, color: '#c5c1b9' }),
-    placeholder: (base) => ({ ...base, color: '#8a8680' }),
-    input: (base) => ({ ...base, color: '#c5c1b9' }),
+    singleValue: (base) => ({ ...base, color: '#dcd8d1' }),
+    placeholder: (base) => ({ ...base, color: '#9a968f' }),
+    input: (base) => ({ ...base, color: '#dcd8d1' }),
     multiValue: (base) => ({ ...base, backgroundColor: 'rgba(87,94,207,0.13)' }),
-    multiValueLabel: (base) => ({ ...base, color: '#c5c1b9' }),
+    multiValueLabel: (base) => ({ ...base, color: '#dcd8d1' }),
   }
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b] flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-[#242424] rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
+          <div className="w-16 h-16 bg-[#1b1b1f] rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ border: '1px solid rgba(255,255,255,0.08)' }}>
             <span className="text-[#575ECF] font-bold text-2xl leading-none">IO</span>
           </div>
-          <h1 className="text-3xl font-bold text-[#c5c1b9]">Start Your Daily Session</h1>
-          <p className="text-[#8a8680] mt-2 text-sm">Complete your daily Google Ads review checklist</p>
+          <h1 className="text-3xl font-bold text-[#dcd8d1]">Start Your Daily Session</h1>
+          <p className="text-[#9a968f] mt-2 text-sm">Complete your daily Google Ads review checklist</p>
         </div>
 
         {/* Card */}
-        <div className="rounded-2xl p-8" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <div className="rounded-2xl p-8" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.08)' }}>
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <svg className="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24" style={{ color: '#575ECF' }}>
@@ -126,7 +126,7 @@ export default function SessionStart() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Your Name */}
               <div>
-                <label className="block text-sm font-semibold text-[#8a8680] mb-2">
+                <label className="block text-sm font-semibold text-[#9a968f] mb-2">
                   Your Name <span className="text-[#f87171]">*</span>
                 </label>
                 <Select
@@ -142,16 +142,16 @@ export default function SessionStart() {
 
               {/* Date */}
               <div>
-                <label className="block text-sm font-semibold text-[#8a8680] mb-2">
+                <label className="block text-sm font-semibold text-[#9a968f] mb-2">
                   Date <span className="text-[#f87171]">*</span>
                 </label>
                 <input
                   type="date"
                   value={date}
                   onChange={e => setDate(e.target.value)}
-                  className="w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors text-[#c5c1b9]"
+                  className="w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors text-[#dcd8d1]"
                   style={{
-                    backgroundColor: '#2a2a2a',
+                    backgroundColor: '#222226',
                     border: '1px solid rgba(255,255,255,0.12)',
                   }}
                   onFocus={e => e.target.style.borderColor = '#575ECF'}
@@ -161,7 +161,7 @@ export default function SessionStart() {
 
               {/* Ad Account */}
               <div>
-                <label className="block text-sm font-semibold text-[#8a8680] mb-2">
+                <label className="block text-sm font-semibold text-[#9a968f] mb-2">
                   Ad Account <span className="text-[#f87171]">*</span>
                 </label>
                 <Select
@@ -208,7 +208,7 @@ export default function SessionStart() {
         </div>
 
         {/* Footer links */}
-        <div className="text-center mt-6 flex justify-center gap-6 text-sm text-[#8a8680]">
+        <div className="text-center mt-6 flex justify-center gap-6 text-sm text-[#9a968f]">
           <a href="/google/changelog" className="transition-colors hover:text-[#575ECF]">View Change Log</a>
           <a href="/google/admin" className="transition-colors hover:text-[#575ECF]">Admin Panel</a>
         </div>

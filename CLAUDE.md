@@ -13,9 +13,8 @@ An internal agency operations platform with multiple modules:
 |--------|-------|---------|
 | **Google Ads** | `/google` | Daily checklist (`/google/audit`), action items, change log, audit history, settings |
 | **Outreach CRM** | `/outreach` | Lead pipeline management (Kanban + Table) with dashboard analytics |
-| **LMS** | `/learning` | Learning management system — topics, assessments, notes |
 | **Facebook/Meta Ads** | `/facebook` | Meta ads audit checklist sessions |
-| **Tracking Audit** | `/tracking` | GA4, Google Ads, Meta pixel audit checklists |
+| **Tracking Check** | `/tracking` | Daily conversion-tracking check (Google Ads + Meta) with screenshot proof, issues, manager overview |
 | **App Admin** | `/admin-panel` | Manage app users (JWT auth) |
 
 All routes are protected by JWT auth. Login at `/login`. Default superadmin: `admin` / `admin123`.
@@ -64,14 +63,12 @@ google-ads-manager/
 │       ├── auth.js              ← Login, register, profile (JWT)
 │       ├── app-admin.js         ← Manage app_users
 │       ├── outreach.js          ← ⭐ Outreach CRM (most complex — see section 6)
-│       ├── lms.js               ← LMS topics, assessments, notes
 │       ├── sessions.js          ← Google Ads audit sessions
 │       ├── slides.js            ← Slide responses (Google Ads checklist)
 │       ├── changelog.js         ← Change log entries
 │       ├── admin.js             ← Accounts & team members
 │       ├── facebook.js          ← Facebook/Meta ads sessions
-│       ├── tracking.js          ← Tracking audit sessions
-│       └── learning.js          ← Weekly learning tracker
+│       └── tracking.js          ← Daily tracking check (clients, steps, checks, issues, screenshots)
 └── client/
     ├── index.html
     ├── vite.config.js
@@ -88,8 +85,6 @@ google-ads-manager/
         │   ├── auth.js          ← getToken(), getUser(), isAdmin() helpers
         │   ├── api.js           ← Base axios instance for Google Ads module
         │   ├── outreachApi.js   ← ⭐ All outreach API calls
-        │   ├── lmsApi.js
-        │   ├── learningApi.js
         │   └── pdfGenerator.js
         └── pages/
             ├── outreach/        ← ⭐ Most recently worked on
@@ -103,7 +98,6 @@ google-ads-manager/
             │       ├── TouchpointQuickModal.jsx  ← Quick touchpoint logger
             │       └── ResponseQuickModal.jsx    ← Quick response logger
             ├── auth/
-            ├── lms/
             ├── facebook/
             ├── tracking/
             └── slides/
@@ -414,6 +408,26 @@ PATCH  /settings
 
 ---
 
+## 6c. Tracking check (`/tracking`)
+
+Replaces the old tracking audit (GA4 / Google Ads / Meta checklists + PDF) and the Learning/LMS module, both removed in
+Dec 2026 — their data was purged once at startup (`purge_old_tracking_and_learning` in `app_migrations`; tables left empty).
+- Purpose: every workday the tracking specialist proves, client by client, that Google Ads and Meta conversion tracking still
+  works. **Every step needs at least one screenshot** (enforced server-side in `PUT /api/tracking/checks`); Broken needs a note.
+- A tracking client links an optional Google Ads account (`accounts`) and/or Meta ad account (`fb_ad_accounts`). Steps have a
+  platform: `site` steps apply to every client, `google` / `meta` steps only when that account is linked (`stepApplies`).
+- Broken step → opens a `trk_issues` row (or reuses the open one for that client + step). The UI then demands
+  "Inform <inform_name> on ClickUp now" (copy message + "I've informed" → `informed_at`; no ClickUp API). Checking the step
+  Working again (any day) closes the issue; the Issues page can also close it with a fix screenshot.
+- Screenshots are compressed in the browser (canvas → WebP, max 1800px) and sent as data URLs; the server writes files to
+  `/var/data/tracking-shots` on Render (`server/uploads/tracking-shots` locally, gitignored) and serves them at
+  `GET /api/tracking/shots/:file` (no auth — random UUID names). Files older than `retention_days` are deleted unless they
+  belong to an issue (row kept, `file = NULL`).
+- Pages (`client/src/pages/tracking/`): `TrkToday` (specialist's queue: clients left, steps right, ⌘V pastes into the active
+  step, auto-advances), `TrkOverview` (manager view of one day: clients × steps grid, ⚡ flags steps saved < 20s after the
+  previous one, timeline), `TrkHistory` (month calendar), `TrkIssues`, `TrkSettings` (admin: clients, steps, due time, workdays).
+  Shared bits in `TrkParts.jsx`, helpers in `trkUi.js`, API in `trkApi.js`. Dates are the browser's local date.
+
 ## 7. Database Schema Quick Reference
 
 ### App Users (JWT auth)
@@ -430,22 +444,21 @@ accounts: id, name, active, created_at
 team_members: id, name, active, created_at
 ```
 
-### LMS
-```sql
-lms_users: id, name, role (admin/manager/employee), active
-lms_templates, lms_topics, lms_notes, lms_questions, lms_assessments
-lms_stage_history, lms_comments, lms_stages
-```
-
 ### Facebook/Meta
 ```sql
 fb_media_buyers: id, name, active
 fb_ad_accounts: id, name, active
 ```
 
-### Tracking Audit
+### Tracking check
 ```sql
-tracking_clients: id, name, website, active
+trk_clients: id, name, gads_account_id → accounts, meta_account_id → fb_ad_accounts, website, test_notes, active
+trk_steps: id, label, platform (site|google|meta), help, sort_order, active
+trk_checks: id, date, client_id, step_id, status (working|broken), note, checked_by, checked_at, issue_id — UNIQUE(date, client_id, step_id)
+trk_shots: id, check_id, issue_id, kind (check|fix), status, file, uploaded_by, created_at
+trk_issues: id, client_id, step_id, status (open|fixed), opened_date/at/by, note, informed_at/by, fixed_at/by, fix_note
+trk_settings: key/value (due_time, workdays, retention_days, inform_name)
+app_migrations: name — one-time data migrations that already ran
 ```
 
 ### Migrations
