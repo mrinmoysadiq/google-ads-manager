@@ -4,7 +4,7 @@ import SheetGrid from '../../facebook/shared/SheetGrid'
 import { C, CAMPAIGN_TYPES, CHANGE_TYPES, LEVELS, campaignTypeMeta, initials, isPmax, levelMeta, typeMeta } from '../shared/gUi'
 import { NAME_KIND, PARENT_OF, nameOptions, parentsFor, useSavedNames } from '../shared/names'
 import { todayLocal } from '../../../utils/dates'
-import { STATUSES, dueInfo, statusMeta } from '../../facebook/actions/actionUi'
+import { dueInfo } from '../../facebook/actions/actionUi'
 
 // Soft coloured tag, Airtable-style.
 const Pill = ({ color, children }) => (
@@ -166,8 +166,6 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'title', label: 'Action item', width: 340, type: 'longtext', placeholder: 'What does the client want?',
       render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500, textDecoration: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.3)' }}>{r.title}</span> },
-    { key: 'status', label: 'Status', width: 140, type: 'select', options: STATUSES.map(s => ({ value: s.value, label: s.label })),
-      render: r => <Pill color={statusMeta(r.status).color}>{statusMeta(r.status).label}{r.status === 'done' && r.change_log_id ? ' · logged' : ''}</Pill> },
     { key: 'due_date', label: 'Due', width: 160, type: 'date',
       render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text, fontWeight: d?.late ? 600 : 400 }}>{d?.label}</span> } },
     { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.details}</span> },
