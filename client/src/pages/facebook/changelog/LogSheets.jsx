@@ -4,7 +4,7 @@ import SheetGrid from '../shared/SheetGrid'
 import { C, CHANGE_TYPES, LEVELS, initials, levelMeta, typeMeta } from '../shared/fbUi'
 import { NAME_KIND, PARENT_OF, nameOptions, parentsFor, useSavedNames } from '../shared/NameCombo'
 import { todayLocal } from '../../../utils/dates'
-import { PRIORITIES, STATUSES, dueInfo, priorityMeta, statusMeta } from '../actions/actionUi'
+import { STATUSES, dueInfo, statusMeta } from '../actions/actionUi'
 
 // Soft coloured tag, Airtable-style.
 const Pill = ({ color, children }) => (
@@ -164,11 +164,7 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
       render: r => <Pill color={statusMeta(r.status).color}>{statusMeta(r.status).label}{r.status === 'done' && r.change_log_id ? ' · logged' : ''}</Pill> },
     { key: 'due_date', label: 'Due', width: 160, type: 'date',
       render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text, fontWeight: d?.late ? 600 : 400 }}>{d?.label}</span> } },
-    { key: 'priority', label: 'Priority', width: 116, type: 'select', options: PRIORITIES.map(p => ({ value: p.value, label: p.label })),
-      render: r => <Pill color={priorityMeta(r.priority).color}>{priorityMeta(r.priority).label}</Pill> },
-    { key: 'assignee', label: 'Assigned', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.assignee} /> },
     { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.details}</span> },
-    { key: 'requested_by', label: 'Requested by', width: 150, type: 'text' },
     { key: 'requested_date', label: 'Requested', width: 120, type: 'date', render: r => <DateCell value={r.requested_date} /> },
   ], [showAccount, accounts, buyers, me])
 
