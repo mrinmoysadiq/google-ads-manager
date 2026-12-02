@@ -13,6 +13,7 @@ import { useFbDirectory } from './shared/useFbDirectory'
 import { fbApi, apiError } from './shared/fbApi'
 import { C, CHANGE_TYPES, LEVELS, btn, levelMeta, selectStyles } from './shared/fbUi'
 import ClientSidebar from './changelog/ClientSidebar'
+import { ActionPulse, ChangePulse } from './changelog/Pulse'
 import { ChangeBoard, BOARD_GROUPS } from './changelog/ChangeViews'
 import { ChangeSheet, ActionSheet } from './changelog/LogSheets'
 import ActionDrawer from './actions/ActionDrawer'
@@ -298,7 +299,8 @@ export default function FbChangeLog() {
   })
 
   const me = getUser()
-  const myBuyer = buyers.find(b => b.name.toLowerCase() === (me?.name || '').toLowerCase())?.name || null
+  // The signed-in person — as their media-buyer record when there is one, else by their own name.
+  const myBuyer = buyers.find(b => b.name.toLowerCase() === (me?.name || '').toLowerCase())?.name || me?.name || null
 
   function openNew() {
     if (tab === 'actions') {
@@ -408,7 +410,8 @@ export default function FbChangeLog() {
         )}
 
         {/* Main */}
-        <main style={{ flex: 1, minWidth: 0, padding: narrow ? '20px 16px 64px' : '28px 32px 64px' }}>
+        <main style={{ flex: 1, minWidth: 0, padding: narrow ? '20px 16px 64px' : '30px 32px 64px', position: 'relative',
+          background: 'radial-gradient(900px 260px at 12% -40px, rgba(87,94,207,0.16), transparent 70%), radial-gradient(600px 220px at 95% -60px, rgba(24,119,242,0.10), transparent 70%)' }}>
           {/* Header */}
           {narrow && (
             <button onClick={() => setSidebarOpen(true)} style={{ ...btn.ghost, padding: '7px 12px', marginBottom: 16 }}>☰ Clients</button>
@@ -422,15 +425,8 @@ export default function FbChangeLog() {
             <div style={{ minWidth: 0 }}>
               <h1 style={{ margin: 0, color: C.text, fontSize: 25, fontWeight: 700, letterSpacing: '-0.025em', overflow: 'hidden', textOverflow: 'ellipsis' }}>{heading.title}</h1>
               <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 14 }}>
-                {tab === 'actions'
-                  ? (actionsLoading ? 'Loading…' : <>
-                      {openCount} open
-                      {overdueCount > 0 && <span style={{ color: '#f87171' }}> · {overdueCount} overdue</span>}
-                    </>)
-                  : (loading ? 'Loading…' : <>
-                      {total} change{total === 1 ? '' : 's'}{activeFilterCount ? ' match your filters' : ''}
-                      {lastChange && !activeFilterCount && <> · last one {relDays(lastChange)}</>}
-                    </>)}
+                {heading.sub || (tab === 'actions' ? 'Client requests, from asked to done' : 'Every change, by day')}
+                {tab === 'changes' && activeFilterCount > 0 && !loading && <span style={{ color: C.accentText }}> · {total} match your filters</span>}
                 {heading.folderSelf && <>
                   <span style={{ color: C.faint }}> · </span>
                   <button onClick={() => setAccountModal({ folderId: heading.folderSelf.id })} style={linkBtn}>Add account</button>
@@ -450,6 +446,16 @@ export default function FbChangeLog() {
                 {tab === 'actions' ? 'Action item' : 'Log change'}
               </button>
             </div>
+          </div>
+
+          {/* At a glance */}
+          <div style={{ marginBottom: 20 }}>
+            {tab === 'actions'
+              ? <ActionPulse items={scopedActions} />
+              : <ChangePulse stats={stats} rangeLabel={filters.preset === 'all' ? 'all time' : dateLabel.toLowerCase()}
+                  lastLabel={relDays(lastChange)}
+                  clients={selection.type === 'account' ? null : Object.keys(counts).filter(n => selection.type === 'all' || (selection.type === 'folder' ? accountFolder[n] === selection.id : !accountFolder[n])).length}
+                  topType={Object.entries(stats?.byType || {}).sort((a, b) => b[1] - a[1])[0]?.[0]} />}
           </div>
 
           {/* One toolbar: tabs · search · filters · view */}
@@ -578,7 +584,7 @@ export default function FbChangeLog() {
                 onOpen={it => setActionDrawer({ mode: 'edit', item: it })} onMove={moveAction} onComplete={it => toggleActionDone(it, true)} />
             ) : (
               <ActionSheet items={showDone ? visibleActions : visibleActions.filter(i => i.status !== 'done')}
-                accounts={accounts} buyers={buyers} myBuyer={myBuyer} scopeAccount={selection.type === 'account' ? selection.id : null}
+                accounts={accounts} buyers={buyers} me={myBuyer} scopeAccount={selection.type === 'account' ? selection.id : null}
                 onUpdate={patchAction} onCreate={createActionRow} onToggleDone={toggleActionDone}
                 onExpand={it => setActionDrawer({ mode: 'edit', item: it })} />
             )
@@ -591,7 +597,7 @@ export default function FbChangeLog() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {view === 'board'
                 ? <ChangeBoard entries={entries} buyers={buyers} groupBy={boardGroup} showAccount={selection.type !== 'account'} onOpen={en => setDrawer({ mode: 'edit', entry: en })} />
-                : <ChangeSheet entries={entries} accounts={accounts} buyers={buyers} scopeAccount={selection.type === 'account' ? selection.id : null}
+                : <ChangeSheet entries={entries} accounts={accounts} buyers={buyers} me={myBuyer} scopeAccount={selection.type === 'account' ? selection.id : null}
                     onUpdate={patchChange} onCreate={createChangeRow} onExpand={en => setDrawer({ mode: 'edit', entry: en })} />}
               {entries.length < total && (
                 <button onClick={() => load(page + 1)} disabled={loadingMore} style={{ ...btn.ghost, alignSelf: 'center', padding: '10px 22px' }}>

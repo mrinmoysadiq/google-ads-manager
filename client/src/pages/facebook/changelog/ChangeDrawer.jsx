@@ -3,7 +3,7 @@ import Select from 'react-select'
 import toast from 'react-hot-toast'
 import AccountSelect from '../shared/AccountSelect'
 import { fbApi, apiError } from '../shared/fbApi'
-import NameCombo, { NAME_KIND, PARENT_OF, nameOptions } from '../shared/NameCombo'
+import NameCombo, { NAME_KIND, PARENT_OF, nameOptions, parentsFor } from '../shared/NameCombo'
 import { C, CHANGE_TYPES, LEVELS, btn, inputStyle, labelStyle, levelMeta, selectStyles } from '../shared/fbUi'
 import { todayLocal } from '../../../utils/dates'
 
@@ -85,8 +85,8 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
     onClose()
   }
 
-  // Name fields: those the level needs, plus any that already hold a value
-  const visibleNameFields = NAME_FIELDS.filter(f => level.fields.includes(f.key) || form[f.key])
+  // All three names are always offered — a campaign-level change often still names the ad set it was about.
+  const visibleNameFields = NAME_FIELDS
 
   async function save(again = false) {
     if (isComplete) again = false
@@ -227,7 +227,12 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
                   <div key={f.key} style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: i * 14 }}>
                     {i > 0 && <span style={{ color: C.faint, fontSize: 14.5 }}>↳</span>}
                     <span style={{ width: 64, flexShrink: 0, color: C.muted, fontSize: 13.5 }}>{f.label}</span>
-                    <NameCombo value={form[f.key]} onChange={v => set(f.key, v)} placeholder={f.placeholder} style={inputStyle()}
+                    <NameCombo value={form[f.key]} placeholder={f.placeholder} style={inputStyle()}
+                      onChange={v => set(f.key, v)}
+                      onPick={v => {
+                        set(f.key, v)
+                        Object.entries(parentsFor(suggestions.items || [], f.key, v)).forEach(([k, pv]) => { if (!form[k]) set(k, pv) })
+                      }}
                       options={nameOptions(suggestions.items || [], NAME_KIND[f.key], PARENT_OF[f.key] && form[PARENT_OF[f.key]])}
                       emptyLabel={form.ad_account ? 'No saved names yet — type one, it’s saved with the change' : 'Pick the client first to see saved names'}
                       onForget={name => {

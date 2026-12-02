@@ -46,6 +46,16 @@ export function nameOptions(items, kind, parent) {
   return [...under.map(i => ({ value: i.name })), ...rest.map(i => ({ value: i.name, hint: i.parent }))]
 }
 
+// The campaign an ad set was used under, or the ad set (and its campaign) an ad was used under.
+export function parentsFor(items, key, value) {
+  if (!value || key === 'campaign_name') return {}
+  const hit = items.find(i => i.kind === NAME_KIND[key] && i.name === value)
+  if (!hit?.parent) return {}
+  if (key === 'ad_set_name') return { campaign_name: hit.parent }
+  const set = items.find(i => i.kind === 'ad_set' && i.name === hit.parent)
+  return { ad_set_name: hit.parent, ...(set?.parent ? { campaign_name: set.parent } : {}) }
+}
+
 export const NAME_KIND = { campaign_name: 'campaign', ad_set_name: 'ad_set', ad_name: 'ad' }
 export const PARENT_OF = { campaign_name: null, ad_set_name: 'campaign_name', ad_name: 'ad_set_name' }
 
@@ -53,8 +63,8 @@ export const PARENT_OF = { campaign_name: null, ad_set_name: 'campaign_name', ad
   Text input with a pick list of saved names. Typing filters the list; ↑ ↓ choose, Enter picks, Esc closes the list.
   Anything typed that isn't on the list is fine — it gets saved when the change is.
 */
-export default function NameCombo({ value, onChange, options = [], onPick, onForget, onKeyDown, onBlur, onFocus, inputRef, style, placeholder, autoFocus, emptyLabel }) {
-  const [open, setOpen] = useState(false)
+export default function NameCombo({ value, onChange, options = [], onPick, onForget, onKeyDown, onBlur, onFocus, inputRef, style, placeholder, autoFocus, emptyLabel, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen)
   const [typed, setTyped] = useState(false)
   const [active, setActive] = useState(-1)
   const [rect, setRect] = useState(null)

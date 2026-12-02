@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { C } from './fbUi'
 import { fmtDate } from '../../../utils/dates'
 import NameCombo from './NameCombo'
@@ -9,27 +9,21 @@ import NameCombo from './NameCombo'
               render?: row => node, editable?: bool (default true), sticky?: bool, placeholder?,
               suggest?: row => [{ value, hint? }], onForget?: (row, value) => void   ← 'combo': free text with a pick list }]
   rows: objects with `id`. A row with `__draft: true` is the "new row" line.
+  groupBy?: row => { key, label, sub? } — section rows (e.g. one per day) while no column sort is on.
   onChange(row, key, value)  — commit one cell
   onExpand(row)              — open the full record
   Keys: arrows / Tab move · Enter or typing edits · Enter commits (Shift+Enter = new line) · Esc cancels · Delete clears ·
         Space toggles a tick box · ⌘C / ⌘V copy and paste a cell.
 */
 
-const GRID = 'rgba(255,255,255,0.06)'
-const VGRID = 'rgba(255,255,255,0.035)'
+const LINE = 'rgba(255,255,255,0.055)'
 const GUTTER = 44
-const BG = '#1c1c1c'
-const HOVER = '#222'
-const EDIT_BG = '#262626'
-
-const TYPE_ICON = {
-  text: 'M4 7V5h16v2M9 19h6M12 5v14',
-  combo: 'M4 7V5h16v2M9 19h6M12 5v14',
-  longtext: 'M4 6h16M4 12h16M4 18h10',
-  select: 'M8 10l4 4 4-4',
-  date: 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
-  check: 'M5 13l4 4L19 7',
-}
+const BG = '#181818'
+const HEAD_BG = '#1c1c1c'
+const HOVER = '#1f1f22'
+const EDIT_BG = '#25252b'
+const DRAFT_BG = '#1b1b24'
+const WRAP = new Set(['longtext', 'text', 'combo'])
 
 const textOf = (col, row) => {
   const v = row[col.key]
@@ -40,11 +34,13 @@ const textOf = (col, row) => {
   return String(v)
 }
 
+const clamp = n => ({ display: '-webkit-box', WebkitLineClamp: n, WebkitBoxOrient: 'vertical', overflow: 'hidden' })
+
 function Check({ on, onToggle }) {
   return (
     <button type="button" onClick={e => { e.stopPropagation(); onToggle() }} aria-pressed={!!on} aria-label={on ? 'Done' : 'Mark done'}
-      style={{ width: 20, height: 20, borderRadius: 5, padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        border: `2px solid ${on ? '#22c55e' : 'rgba(255,255,255,0.3)'}`, background: on ? '#22c55e' : 'transparent', color: '#0b0b0b' }}>
+      style={{ width: 20, height: 20, borderRadius: 6, padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', transition: 'all .12s',
+        border: `1.5px solid ${on ? '#22c55e' : 'rgba(255,255,255,0.28)'}`, background: on ? '#22c55e' : 'transparent', color: '#0b0b0b' }}>
       {on && <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
     </button>
   )
@@ -74,16 +70,16 @@ function Editor({ col, row, initial, onCommit, onCancel }) {
       else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); finish(val, 'down') }
       else if (e.key === 'Tab') { e.preventDefault(); finish(val, e.shiftKey ? 'left' : 'right') }
     },
-    style: { width: '100%', boxSizing: 'border-box', background: EDIT_BG, color: C.text, border: 'none', outline: 'none', font: 'inherit', fontSize: 14, lineHeight: 1.5, padding: 0, colorScheme: 'dark' },
+    style: { width: '100%', boxSizing: 'border-box', background: 'transparent', color: C.text, border: 'none', outline: 'none', font: 'inherit', fontSize: 14, lineHeight: 1.5, padding: 0, colorScheme: 'dark' },
   }
   if (col.type === 'combo') {
-    return <NameCombo inputRef={ref} value={val} onChange={setVal} options={col.suggest?.(row) || []}
+    return <NameCombo inputRef={ref} value={val} onChange={setVal} options={col.suggest?.(row) || []} defaultOpen
       onPick={v => { setVal(v); finish(v, 'down') }} onForget={col.onForget ? v => col.onForget(row, v) : undefined}
-      onKeyDown={common.onKeyDown} onBlur={common.onBlur} style={common.style} />
+      emptyLabel={col.emptyLabel?.(row)} onKeyDown={common.onKeyDown} onBlur={common.onBlur} style={common.style} />
   }
   if (col.type === 'select') {
     return (
-      <select {...common} value={val} onChange={e => { setVal(e.target.value); finish(e.target.value, null) }} style={{ ...common.style, padding: '2px 0', cursor: 'pointer' }}>
+      <select {...common} value={val} onChange={e => { setVal(e.target.value); finish(e.target.value, null) }} style={{ ...common.style, background: EDIT_BG, padding: '2px 0', cursor: 'pointer' }}>
         <option value="">—</option>
         {col.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -93,7 +89,7 @@ function Editor({ col, row, initial, onCommit, onCancel }) {
   return <textarea {...common} rows={1} value={val} onChange={e => { setVal(e.target.value); autosize(e.target) }} style={{ ...common.style, resize: 'none', overflow: 'hidden', display: 'block' }} />
 }
 
-export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle, maxHeight = 'calc(100vh - 300px)', emptyHint }) {
+export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle, groupBy, maxHeight = 'calc(100vh - 330px)', emptyHint }) {
   const [sel, setSel] = useState(null) // { id, key }
   const [edit, setEdit] = useState(null) // { id, key, initial }
   const [sort, setSort] = useState(null) // { key, dir }
@@ -115,22 +111,36 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
     return [...drafts, ...rest]
   }, [rows, columns, sort])
 
-  const editableCols = columns
+  // Section headers (one per day, say) — only in the natural order.
+  const groups = useMemo(() => {
+    if (!groupBy || sort) return null
+    const out = new Map()
+    let prev = null
+    view.forEach(r => {
+      if (r.__draft) return
+      const g = groupBy(r)
+      if (!g) return
+      if (g.key !== prev) { out.set(r.id, { ...g, count: 0 }); prev = g.key }
+      ;[...out.values()].pop().count++
+    })
+    return out
+  }, [groupBy, sort, view])
+
   const pos = useMemo(() => {
     if (!sel) return null
     const r = view.findIndex(x => x.id === sel.id)
-    const c = editableCols.findIndex(x => x.key === sel.key)
+    const c = columns.findIndex(x => x.key === sel.key)
     return r < 0 || c < 0 ? null : { r, c }
-  }, [sel, view, editableCols])
+  }, [sel, view, columns])
 
   const canEdit = (col, row) => col.editable !== false && !(row.__locked && col.type !== 'check')
 
   function move(dr, dc) {
-    if (!pos) { if (view[0]) setSel({ id: view[0].id, key: editableCols[0].key }); return }
+    if (!pos) { if (view[0]) setSel({ id: view[0].id, key: columns[0].key }); return }
     const r = Math.max(0, Math.min(view.length - 1, pos.r + dr))
-    const c = Math.max(0, Math.min(editableCols.length - 1, pos.c + dc))
-    setSel({ id: view[r].id, key: editableCols[c].key })
-    requestAnimationFrame(() => wrapRef.current?.querySelector(`[data-cell="${view[r].id}:${editableCols[c].key}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
+    const c = Math.max(0, Math.min(columns.length - 1, pos.c + dc))
+    setSel({ id: view[r].id, key: columns[c].key })
+    requestAnimationFrame(() => wrapRef.current?.querySelector(`[data-cell="${view[r].id}:${columns[c].key}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
   }
 
   function startEdit(row, col, initial) {
@@ -154,7 +164,7 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
   function onKeyDown(e) {
     if (edit) return
     const row = pos && view[pos.r]
-    const col = pos && editableCols[pos.c]
+    const col = pos && columns[pos.c]
     const meta = e.metaKey || e.ctrlKey
     if (e.key === 'ArrowDown') { e.preventDefault(); move(1, 0) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1, 0) }
@@ -166,12 +176,12 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
     else if (e.key === ' ' && col.type === 'check') { e.preventDefault(); startEdit(row, col) }
     else if ((e.key === 'Backspace' || e.key === 'Delete') && canEdit(col, row) && col.type !== 'check') { e.preventDefault(); if (row[col.key] != null && row[col.key] !== '') onChange(row, col.key, null) }
     else if (meta && e.key === 'c') { e.preventDefault(); navigator.clipboard?.writeText(textOf(col, row)).catch(() => {}) }
-    else if (!meta && !e.altKey && e.key.length === 1 && (col.type === 'text' || col.type === 'longtext' || col.type === 'combo')) { e.preventDefault(); startEdit(row, col, e.key) }
+    else if (!meta && !e.altKey && e.key.length === 1 && WRAP.has(col.type)) { e.preventDefault(); startEdit(row, col, e.key) }
   }
 
   function onPaste(e) {
     if (edit || !pos) return
-    const row = view[pos.r], col = editableCols[pos.c]
+    const row = view[pos.r], col = columns[pos.c]
     if (!canEdit(col, row) || col.type === 'check') return
     let text = e.clipboardData.getData('text/plain')
     if (!text) return
@@ -186,7 +196,7 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
     onChange(row, col.key, text)
   }
 
-  // Close selection when clicking outside the grid
+  // Drop the selection when clicking outside the grid (a name pick list counts as inside).
   useEffect(() => {
     const onDown = e => { if (wrapRef.current && !wrapRef.current.contains(e.target) && !e.target.closest?.('[data-combo-list]')) setSel(null) }
     document.addEventListener('mousedown', onDown)
@@ -196,13 +206,20 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
   const stickyLeft = []
   let acc = GUTTER
   columns.forEach(c => { stickyLeft.push(c.sticky ? acc : null); if (c.sticky) acc += c.width })
+  const lastSticky = columns.reduce((n, c, i) => c.sticky ? i : n, -1)
   const totalWidth = GUTTER + columns.reduce((n, c) => n + c.width, 0)
 
-  const headCell = (extra = {}) => ({ position: 'sticky', top: 0, zIndex: 2, background: '#202020', borderBottom: `1px solid ${C.borderStrong}`, borderRight: `1px solid ${VGRID}`, padding: '0 14px', height: 38, textAlign: 'left', color: C.muted, fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', userSelect: 'none', boxSizing: 'border-box', ...extra })
+  const headCell = (extra = {}) => ({
+    position: 'sticky', top: 0, zIndex: 2, background: HEAD_BG, borderBottom: `1px solid ${LINE}`, padding: '0 14px', height: 40,
+    textAlign: 'left', color: '#77736d', fontSize: 11.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase',
+    whiteSpace: 'nowrap', userSelect: 'none', boxSizing: 'border-box', ...extra,
+  })
+  const edgeShadow = i => i === lastSticky ? { boxShadow: '1px 0 0 rgba(255,255,255,0.07), 8px 0 12px -10px rgba(0,0,0,0.8)' } : {}
 
   return (
     <div ref={wrapRef} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}
-      style={{ border: `1px solid ${C.border}`, borderRadius: 12, overflow: 'auto', maxHeight, background: BG, outline: 'none', boxShadow: '0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 24px rgba(0,0,0,0.18)' }}>
+      style={{ border: `1px solid rgba(255,255,255,0.07)`, borderRadius: 14, overflow: 'auto', maxHeight, background: BG, outline: 'none',
+        boxShadow: '0 1px 0 rgba(255,255,255,0.04) inset, 0 20px 50px -20px rgba(0,0,0,0.6)' }}>
       <table style={{ borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'fixed', width: totalWidth, minWidth: '100%' }}>
         <colgroup>
           <col style={{ width: GUTTER }} />
@@ -215,12 +232,11 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
               const s = sort?.key === c.key ? sort.dir : null
               return (
                 <th key={c.key} onClick={() => setSort(p => p?.key !== c.key ? { key: c.key, dir: 'asc' } : p.dir === 'asc' ? { key: c.key, dir: 'desc' } : null)}
-                  title="Click to sort"
-                  style={headCell({ cursor: 'pointer', ...(c.sticky ? { left: stickyLeft[i], zIndex: 3 } : {}), color: s ? C.text : C.muted })}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-                    {TYPE_ICON[c.type] && c.type !== 'check' && <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} style={{ opacity: 0.55, flexShrink: 0 }}><path strokeLinecap="round" strokeLinejoin="round" d={TYPE_ICON[c.type]} /></svg>}
+                  title={s ? 'Click to change the sort' : 'Click to sort'}
+                  style={headCell({ cursor: 'pointer', ...(c.sticky ? { left: stickyLeft[i], zIndex: 3, ...edgeShadow(i) } : {}), color: s ? C.accentText : '#77736d', textAlign: c.type === 'check' ? 'center' : 'left' })}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     {c.label}
-                    {s && <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} style={{ transform: s === 'asc' ? 'rotate(180deg)' : 'none' }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>}
+                    {s && <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} style={{ transform: s === 'asc' ? 'rotate(180deg)' : 'none' }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>}
                   </span>
                 </th>
               )
@@ -231,56 +247,74 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
           {view.map((row, ri) => {
             const draft = row.__draft
             const extra = rowStyle?.(row) || {}
-            const rowBg = hoverRow === row.id ? HOVER : BG
+            const hovered = hoverRow === row.id
+            const rowBg = draft ? DRAFT_BG : hovered ? HOVER : BG
+            const group = groups?.get(row.id)
             return (
-              <tr key={row.id} onMouseEnter={() => setHoverRow(row.id)} onMouseLeave={() => setHoverRow(h => h === row.id ? null : h)}>
-                <td style={{ position: 'sticky', left: 0, zIndex: 1, background: draft ? '#1f1f26' : rowBg, borderBottom: `1px solid ${draft ? C.borderStrong : GRID}`, borderRight: `1px solid ${VGRID}`, textAlign: 'center', verticalAlign: 'top', padding: '10px 0', color: C.faint, fontSize: 12 }}>
-                  {draft ? <span style={{ color: C.accentText, fontSize: 17, lineHeight: '20px' }}>+</span>
-                    : hoverRow === row.id && onExpand
-                      ? <button onClick={() => onExpand(row)} title="Open (⇧Enter)" aria-label="Open row"
-                          style={{ border: 'none', background: 'rgba(255,255,255,0.08)', color: C.text, borderRadius: 5, width: 26, height: 22, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}><path strokeLinecap="round" strokeLinejoin="round" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
-                        </button>
-                      : <span style={{ lineHeight: '22px' }}>{ri + (view[0]?.__draft ? 0 : 1)}</span>}
-                </td>
-                {columns.map((col, ci) => {
-                  const isSel = sel?.id === row.id && sel?.key === col.key
-                  const isEdit = edit?.id === row.id && edit?.key === col.key
-                  const v = row[col.key]
-                  const empty = v == null || v === ''
-                  let content
-                  if (isEdit) content = <Editor col={col} row={row} initial={edit.initial} onCommit={(val, dir) => commit(row, col, val, dir)} onCancel={() => { wrapRef.current?.focus({ preventScroll: true }); setEdit(null) }} />
-                  else if (col.type === 'check') content = draft ? null : <Check on={v} onToggle={() => { setSel({ id: row.id, key: col.key }); onChange(row, col.key, !v) }} />
-                  else if (col.render && !empty) content = col.render(row)
-                  else if (empty) content = <span style={{ color: draft ? C.faint : 'transparent' }}>{draft ? (col.placeholder || '') : '·'}</span>
-                  else if (col.type === 'longtext' && !isSel) content = <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{textOf(col, row)}</span>
-                  else content = textOf(col, row)
-                  return (
-                    <td key={col.key} data-cell={`${row.id}:${col.key}`}
-                      onMouseDown={() => { if (!isEdit) setSel({ id: row.id, key: col.key }) }}
-                      onDoubleClick={() => startEdit(row, col)}
-                      onClick={() => { if (isSel && !isEdit && (col.type === 'select' || col.type === 'date' || col.type === 'combo' || draft)) startEdit(row, col) }}
-                      style={{
-                        ...(col.sticky ? { position: 'sticky', left: stickyLeft[ci], zIndex: 1 } : {}),
-                        background: isEdit ? EDIT_BG : draft ? '#1f1f26' : rowBg,
-                        borderBottom: `1px solid ${draft ? C.borderStrong : GRID}`, borderRight: `1px solid ${VGRID}`,
-                        padding: '10px 14px', verticalAlign: 'top', fontSize: 14, lineHeight: 1.5, color: C.text,
-                        whiteSpace: col.type === 'longtext' ? 'pre-wrap' : 'nowrap', wordBreak: 'break-word', overflow: 'hidden', textOverflow: 'ellipsis',
-                        boxShadow: isSel ? 'inset 0 0 0 2px #575ECF' : 'none', cursor: canEdit(col, row) ? 'cell' : 'default',
-                        ...(col.type === 'check' ? { textAlign: 'center', paddingTop: 11 } : {}),
-                        ...extra,
-                      }}>
-                      {content}
+              <Fragment key={row.id}>
+                {group && (
+                  <tr>
+                    <td colSpan={columns.length + 1} style={{ padding: 0, background: BG, borderBottom: `1px solid ${LINE}` }}>
+                      <div style={{ position: 'sticky', left: 0, display: 'inline-flex', alignItems: 'baseline', gap: 10, padding: '16px 16px 8px 18px' }}>
+                        <span style={{ color: C.text, fontSize: 13, fontWeight: 650, letterSpacing: '-0.005em' }}>{group.label}</span>
+                        {group.sub && <span style={{ color: C.faint, fontSize: 12.5 }}>{group.sub}</span>}
+                        <span style={{ color: '#77736d', fontSize: 12, background: 'rgba(255,255,255,0.05)', borderRadius: 999, padding: '1px 8px' }}>{group.count}</span>
+                      </div>
                     </td>
-                  )
-                })}
-              </tr>
+                  </tr>
+                )}
+                <tr onMouseEnter={() => setHoverRow(row.id)} onMouseLeave={() => setHoverRow(h => h === row.id ? null : h)}>
+                  <td style={{ position: 'sticky', left: 0, zIndex: 1, background: rowBg, borderBottom: `1px solid ${draft ? 'rgba(87,94,207,0.25)' : LINE}`, textAlign: 'center', verticalAlign: 'top', padding: '12px 0', color: C.faint, fontSize: 11.5,
+                    ...(draft ? { boxShadow: `inset 2px 0 0 ${C.accent}` } : {}) }}>
+                    {draft ? <span style={{ color: C.accentText, fontSize: 17, lineHeight: '20px' }}>+</span>
+                      : hovered && onExpand
+                        ? <button onClick={() => onExpand(row)} title="Open (⇧Enter)" aria-label="Open row"
+                            style={{ border: `1px solid ${C.borderStrong}`, background: '#26262b', color: C.text, borderRadius: 6, width: 26, height: 22, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}><path strokeLinecap="round" strokeLinejoin="round" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+                          </button>
+                        : <span style={{ lineHeight: '22px', fontVariantNumeric: 'tabular-nums' }}>{ri + (view[0]?.__draft ? 0 : 1)}</span>}
+                  </td>
+                  {columns.map((col, ci) => {
+                    const isSel = sel?.id === row.id && sel?.key === col.key
+                    const isEdit = edit?.id === row.id && edit?.key === col.key
+                    const v = row[col.key]
+                    const empty = v == null || v === ''
+                    const full = textOf(col, row)
+                    let content
+                    if (isEdit) content = <Editor col={col} row={row} initial={edit.initial} onCommit={(val, dir) => commit(row, col, val, dir)} onCancel={() => { wrapRef.current?.focus({ preventScroll: true }); setEdit(null) }} />
+                    else if (col.type === 'check') content = draft ? null : <Check on={v} onToggle={() => { setSel({ id: row.id, key: col.key }); onChange(row, col.key, !v) }} />
+                    else if (col.render && !empty) content = col.render(row)
+                    else if (empty) content = <span style={{ color: draft ? '#5d5a66' : 'transparent' }}>{draft ? (col.placeholder || '') : '·'}</span>
+                    else if (WRAP.has(col.type) && !isSel) content = <span style={clamp(col.type === 'longtext' ? 2 : 3)}>{full}</span>
+                    else content = full
+                    return (
+                      <td key={col.key} data-cell={`${row.id}:${col.key}`} title={!isEdit && WRAP.has(col.type) && full.length > 28 ? full : undefined}
+                        onMouseDown={() => { if (!isEdit) setSel({ id: row.id, key: col.key }) }}
+                        onDoubleClick={() => startEdit(row, col)}
+                        onClick={() => { if (isSel && !isEdit && (col.type === 'select' || col.type === 'date' || col.type === 'combo' || draft)) startEdit(row, col) }}
+                        style={{
+                          ...(col.sticky ? { position: 'sticky', left: stickyLeft[ci], zIndex: 1, ...edgeShadow(ci) } : {}),
+                          background: isEdit ? EDIT_BG : rowBg,
+                          borderBottom: `1px solid ${draft ? 'rgba(87,94,207,0.25)' : LINE}`,
+                          padding: '12px 14px', verticalAlign: 'top', fontSize: 14, lineHeight: 1.5, color: C.text,
+                          whiteSpace: WRAP.has(col.type) ? 'pre-wrap' : 'nowrap', wordBreak: 'break-word', overflow: 'hidden', textOverflow: 'ellipsis',
+                          cursor: canEdit(col, row) ? 'cell' : 'default', transition: 'background .08s',
+                          ...(isSel ? { boxShadow: `inset 0 0 0 1.5px ${C.accent}, inset 0 0 0 4px rgba(87,94,207,0.15)` } : {}),
+                          ...(col.type === 'check' ? { textAlign: 'center', paddingTop: 13 } : {}),
+                          ...extra,
+                        }}>
+                        {content}
+                      </td>
+                    )
+                  })}
+                </tr>
+              </Fragment>
             )
           })}
         </tbody>
       </table>
       {view.filter(r => !r.__draft).length === 0 && emptyHint && (
-        <p style={{ color: C.muted, fontSize: 14.5, padding: '20px 16px', margin: 0, position: 'sticky', left: 0 }}>{emptyHint}</p>
+        <p style={{ color: C.muted, fontSize: 14, padding: '28px 18px', margin: 0, position: 'sticky', left: 0 }}>{emptyHint}</p>
       )}
     </div>
   )

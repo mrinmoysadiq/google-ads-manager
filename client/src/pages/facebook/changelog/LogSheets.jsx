@@ -1,116 +1,183 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import SheetGrid from '../shared/SheetGrid'
-import { C, CHANGE_TYPES, LEVELS, levelMeta, typeMeta } from '../shared/fbUi'
-import { NAME_KIND, PARENT_OF, nameOptions, useSavedNames } from '../shared/NameCombo'
+import { C, CHANGE_TYPES, LEVELS, initials, levelMeta, typeMeta } from '../shared/fbUi'
+import { NAME_KIND, PARENT_OF, nameOptions, parentsFor, useSavedNames } from '../shared/NameCombo'
 import { todayLocal } from '../../../utils/dates'
 import { PRIORITIES, STATUSES, dueInfo, priorityMeta, statusMeta } from '../actions/actionUi'
 
 // Soft coloured tag, Airtable-style.
 const Pill = ({ color, children }) => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', padding: '1px 9px 1px 7px', borderRadius: 999,
-    background: `${color}1f`, color, fontSize: 13, fontWeight: 550, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', padding: '1px 10px 1px 8px', borderRadius: 999,
+    background: `${color}1a`, boxShadow: `inset 0 0 0 1px ${color}33`, color, fontSize: 12.5, fontWeight: 600, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
     <span style={{ width: 6, height: 6, borderRadius: '50%', background: color, flexShrink: 0 }} />{children}
   </span>
 )
 
-const accountCol = accounts => ({
-  key: 'ad_account', label: 'Client', width: 190, type: 'select', sticky: true, placeholder: 'Client',
-  options: accounts.map(a => ({ value: a.name, label: a.name })),
-  render: r => <span style={{ fontWeight: 550 }}>{r.ad_account}</span>,
-})
-const buyerOptions = buyers => buyers.map(b => ({ value: b.name, label: b.name }))
+// Stable colour per name, for client tiles and people.
+const HUES = ['#818cf8', '#60a5fa', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#2dd4bf', '#fb923c', '#f87171', '#38bdf8']
+const hueOf = (name = '') => HUES[[...name].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7) % HUES.length]
 
-// Rows that only exist on screen until their required cell is filled.
-function useDraft(base, required, create) {
+const ClientTag = ({ name }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 10, minWidth: 0 }}>
+    <span style={{ width: 24, height: 24, borderRadius: 7, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      background: `${hueOf(name)}24`, color: hueOf(name), fontSize: 10.5, fontWeight: 750, letterSpacing: '0.02em' }}>{initials(name)}</span>
+    <span style={{ fontWeight: 600, lineHeight: '24px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+  </span>
+)
+
+const Person = ({ name }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+    <span style={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      background: `linear-gradient(135deg, ${hueOf(name)}, ${hueOf(name + '·')})`, color: '#111', fontSize: 9.5, fontWeight: 800 }}>{initials(name)}</span>
+    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name.split(/\s+/)[0]}</span>
+  </span>
+)
+
+const DateCell = ({ value }) => {
+  const [y, m, d] = value.split('-').map(Number)
+  const dt = new Date(y, m - 1, d)
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, fontVariantNumeric: 'tabular-nums' }}>
+      <span>{dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+      <span style={{ color: C.faint, fontSize: 12.5 }}>{dt.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+    </span>
+  )
+}
+
+// Campaign › ad set › ad, each wrapping instead of being cut off.
+const NameText = ({ value, tone }) => <span style={{ color: tone, fontSize: 13.5 }}>{value}</span>
+
+// "Today", "Yesterday", "Monday 30 Nov" headers for the change log.
+function dayGroup(row) {
+  if (!row.date) return null
+  const today = todayLocal()
+  const [y, m, d] = row.date.split('-').map(Number)
+  const dt = new Date(y, m - 1, d)
+  const days = Math.round((new Date(today + 'T00:00:00') - dt) / 86400000)
+  const full = dt.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', ...(y !== new Date().getFullYear() ? { year: 'numeric' } : {}) })
+  if (days === 0) return { key: row.date, label: 'Today', sub: full }
+  if (days === 1) return { key: row.date, label: 'Yesterday', sub: full }
+  return { key: row.date, label: full }
+}
+
+const accountCol = accounts => ({
+  key: 'ad_account', label: 'Client', width: 210, type: 'select', sticky: true, placeholder: 'Pick a client',
+  options: accounts.map(a => ({ value: a.name, label: a.name })),
+  render: r => <ClientTag name={r.ad_account} />,
+})
+const peopleOptions = (buyers, me) => {
+  const opts = buyers.map(b => ({ value: b.name, label: b.name }))
+  if (me && !opts.some(o => o.value === me)) opts.unshift({ value: me, label: me })
+  return opts
+}
+
+// Rows that only exist on screen until their required cells are filled.
+function useDraft(base, required, create, missingHint) {
   const [draft, setDraft] = useState({})
   const row = { id: '__new', __draft: true, ...base, ...draft }
-  async function change(key, value) {
-    const next = { ...base, ...draft, [key]: value }
+  async function change(patch) {
+    const next = { ...base, ...draft, ...patch }
     const missing = required.filter(k => !next[k])
     if (missing.length) {
-      setDraft(d => ({ ...d, [key]: value }))
-      if (key === required[required.length - 1] && value) toast('Pick the client to save this row')
+      setDraft(d => ({ ...d, ...patch }))
+      if (missing.includes(required[0]) && Object.keys(patch).some(k => k !== required[0] && patch[k])) toast(missingHint, { id: 'draft-hint' })
       return
     }
     setDraft({})
     const saved = await create(next)
-    if (!saved) setDraft(Object.fromEntries(Object.entries(next).filter(([k]) => !(k in base))))
+    if (!saved) setDraft(Object.fromEntries(Object.entries(next).filter(([k]) => !(k in base) || next[k] !== base[k])))
   }
   return [row, change]
 }
 
-export function ChangeSheet({ entries, accounts, buyers, scopeAccount, onUpdate, onCreate, onExpand }) {
+export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpdate, onCreate, onExpand }) {
   const showAccount = !scopeAccount
   const [draftRow, changeDraft] = useDraft(
-    { date: todayLocal(), ...(scopeAccount ? { ad_account: scopeAccount } : {}) },
+    { date: todayLocal(), media_buyer: me || null, ...(scopeAccount ? { ad_account: scopeAccount } : {}) },
     ['ad_account', 'what_changed'],
     onCreate,
+    'Pick the client to save this row',
   )
   const names = useSavedNames()
   const accountOf = row => row.ad_account || scopeAccount
-  const nameCol = (key, label, width) => ({
-    key, label, width, type: 'combo',
+  const nameCol = (key, label, width, tone) => ({
+    key, label, width, type: 'combo', placeholder: label,
+    render: r => <NameText value={r[key]} tone={tone} />,
     suggest: row => nameOptions(names.items(accountOf(row)), NAME_KIND[key], PARENT_OF[key] && row[PARENT_OF[key]]),
     onForget: (row, name) => names.hide(accountOf(row), NAME_KIND[key], name),
+    emptyLabel: row => accountOf(row) ? `No saved ${label.toLowerCase()} names yet — type one, it’s saved with the change` : 'Pick the client first to see saved names',
   })
   const columns = useMemo(() => [
     ...(showAccount ? [accountCol(accounts)] : []),
-    { key: 'date', label: 'Date', width: 118, type: 'date' },
-    { key: 'what_changed', label: 'What changed', width: 360, type: 'longtext', placeholder: 'Type what you changed…' },
-    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext' },
-    { key: 'changes_made_to', label: 'Type', width: 190, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
+    { key: 'what_changed', label: 'What changed', width: 340, type: 'longtext', placeholder: 'Type what you changed…', sticky: !showAccount,
+      render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500 }}>{r.what_changed}</span> },
+    { key: 'changes_made_to', label: 'Type', width: 186, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
       render: r => <Pill color={typeMeta(r.changes_made_to).color}>{r.changes_made_to}</Pill> },
-    { key: 'change_level', label: 'Level', width: 116, type: 'select', options: LEVELS.map(l => ({ value: l.value, label: l.short })),
+    { key: 'change_level', label: 'Level', width: 120, type: 'select', options: LEVELS.map(l => ({ value: l.value, label: l.short })),
       render: r => <Pill color={levelMeta(r.change_level).color}>{levelMeta(r.change_level).short}</Pill> },
-    nameCol('campaign_name', 'Campaign', 220),
-    nameCol('ad_set_name', 'Ad set', 200),
-    nameCol('ad_name', 'Ad', 190),
-    { key: 'media_buyer', label: 'By', width: 140, type: 'select', options: buyerOptions(buyers) },
+    nameCol('campaign_name', 'Campaign', 260, C.text),
+    nameCol('ad_set_name', 'Ad set', 240, '#c9c4bb'),
+    nameCol('ad_name', 'Ad', 230, '#bdb8ae'),
+    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.why_changed}</span> },
+    { key: 'date', label: 'Date', width: 118, type: 'date', render: r => <DateCell value={r.date} /> },
+    { key: 'media_buyer', label: 'By', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.media_buyer} /> },
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [showAccount, accounts, buyers, names.items])
+  ], [showAccount, accounts, buyers, me, names.items])
+
+  // Picking a known ad set or ad fills in its campaign / ad set when those are empty.
+  const withParents = (row, key, value) => {
+    const patch = { [key]: value }
+    if (!(key in NAME_KIND)) return patch
+    Object.entries(parentsFor(names.items(accountOf(row)), key, value)).forEach(([k, v]) => { if (!row[k]) patch[k] = v })
+    return patch
+  }
 
   const rows = [draftRow, ...entries]
   return (
-    <SheetGrid columns={columns} rows={rows}
+    <SheetGrid columns={columns} rows={rows} groupBy={dayGroup}
       onChange={async (row, key, value) => {
-        if (row.__draft) { await changeDraft(key, value) } else { await onUpdate(row, { [key]: value }) }
-        if (key in NAME_KIND || key === 'ad_account') names.refresh(accountOf({ ...row, [key]: key === 'ad_account' ? value : row.ad_account }))
+        const patch = withParents(row, key, value)
+        if (row.__draft) await changeDraft(patch)
+        else await onUpdate(row, patch)
+        if (key in NAME_KIND || key === 'ad_account') names.refresh(key === 'ad_account' ? value : accountOf(row))
       }}
       onExpand={row => !row.__draft && onExpand(row)}
       emptyHint="No changes yet — type in the first row to add one." />
   )
 }
 
-export function ActionSheet({ items, accounts, buyers, scopeAccount, myBuyer, onUpdate, onCreate, onToggleDone, onExpand }) {
+export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdate, onCreate, onToggleDone, onExpand }) {
   const showAccount = !scopeAccount
   const [draftRow, changeDraft] = useDraft(
-    { requested_date: todayLocal(), status: 'todo', priority: 'normal', assignee: myBuyer || null, ...(scopeAccount ? { ad_account: scopeAccount } : {}) },
+    { requested_date: todayLocal(), status: 'todo', priority: 'normal', assignee: me || null, ...(scopeAccount ? { ad_account: scopeAccount } : {}) },
     ['ad_account', 'title'],
     onCreate,
+    'Pick the client to save this row',
   )
   const columns = useMemo(() => [
-    { key: '__done', label: '✓', width: 52, type: 'check', sticky: true },
+    { key: '__done', label: '', width: 48, type: 'check', sticky: true },
     ...(showAccount ? [accountCol(accounts)] : []),
-    { key: 'title', label: 'Action item', width: 340, type: 'longtext', placeholder: 'What does the client want?' },
-    { key: 'details', label: 'Notes', width: 260, type: 'longtext' },
-    { key: 'status', label: 'Status', width: 130, type: 'select', options: STATUSES.map(s => ({ value: s.value, label: s.label })),
+    { key: 'title', label: 'Action item', width: 340, type: 'longtext', placeholder: 'What does the client want?',
+      render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500, textDecoration: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.3)' }}>{r.title}</span> },
+    { key: 'status', label: 'Status', width: 140, type: 'select', options: STATUSES.map(s => ({ value: s.value, label: s.label })),
       render: r => <Pill color={statusMeta(r.status).color}>{statusMeta(r.status).label}{r.status === 'done' && r.change_log_id ? ' · logged' : ''}</Pill> },
-    { key: 'assignee', label: 'Assigned', width: 140, type: 'select', options: buyerOptions(buyers) },
-    { key: 'due_date', label: 'Due', width: 150, type: 'date',
-      render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text }}>{d?.label}</span> } },
-    { key: 'priority', label: 'Priority', width: 110, type: 'select', options: PRIORITIES.map(p => ({ value: p.value, label: p.label })),
+    { key: 'due_date', label: 'Due', width: 160, type: 'date',
+      render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text, fontWeight: d?.late ? 600 : 400 }}>{d?.label}</span> } },
+    { key: 'priority', label: 'Priority', width: 116, type: 'select', options: PRIORITIES.map(p => ({ value: p.value, label: p.label })),
       render: r => <Pill color={priorityMeta(r.priority).color}>{priorityMeta(r.priority).label}</Pill> },
+    { key: 'assignee', label: 'Assigned', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.assignee} /> },
+    { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.details}</span> },
     { key: 'requested_by', label: 'Requested by', width: 150, type: 'text' },
-    { key: 'requested_date', label: 'Requested', width: 120, type: 'date' },
-  ], [showAccount, accounts, buyers])
+    { key: 'requested_date', label: 'Requested', width: 120, type: 'date', render: r => <DateCell value={r.requested_date} /> },
+  ], [showAccount, accounts, buyers, me])
 
   const rows = [draftRow, ...items.map(i => ({ ...i, __done: i.status === 'done' }))]
+  const rowStyle = useCallback(r => r.status === 'done' && !r.__draft ? { opacity: 0.5 } : null, [])
   return (
-    <SheetGrid columns={columns} rows={rows}
-      rowStyle={r => r.status === 'done' && !r.__draft ? { opacity: 0.55 } : null}
+    <SheetGrid columns={columns} rows={rows} rowStyle={rowStyle}
       onChange={(row, key, value) => {
-        if (row.__draft) { if (key !== '__done') changeDraft(key, value); return }
+        if (row.__draft) { if (key !== '__done') changeDraft({ [key]: value }); return }
         if (key === '__done') return onToggleDone(row, !!value)
         if (key === 'status') {
           if (value === 'done') return onToggleDone(row, true)
