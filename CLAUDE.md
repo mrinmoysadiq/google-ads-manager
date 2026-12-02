@@ -397,7 +397,7 @@ PATCH  /settings
   Deleting an item keeps its change; deleting the change unlinks the item. Client: `pages/facebook/actions/`; the mark-done form is
   `ChangeDrawer` in `mode="complete"`.
 - Default view on both tabs is a spreadsheet (`shared/SheetGrid.jsx`, configured in `changelog/LogSheets.jsx`): cells save on
-  commit (one-field PATCH); on the action item sheet the top row is a draft that is created once its required cells are filled (the change log sheet has no draft row — use Log change), ticking an action item
+  commit (one-field PATCH); neither sheet has a draft row (add with "+ Action item" / "Log change"), ticking an action item
   completes it instantly with a change built by `changeSeedFromAction`. Change **level is optional** (`''` stored; column is NOT NULL).
 - **Saved names**: `fb_saved_names` (ad_account, kind `campaign|ad_set|ad`, name, parent, hidden) — every logged change saves its
   campaign / ad set / ad names (`rememberNames` in `facebook.js`); seeded from the change log at startup. `GET /change-log/suggestions`

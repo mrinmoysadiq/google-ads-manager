@@ -72,25 +72,6 @@ const peopleOptions = (buyers, me) => {
   return opts
 }
 
-// Rows that only exist on screen until their required cells are filled.
-function useDraft(base, required, create, missingHint) {
-  const [draft, setDraft] = useState({})
-  const row = { id: '__new', __draft: true, ...base, ...draft }
-  async function change(patch) {
-    const next = { ...base, ...draft, ...patch }
-    const missing = required.filter(k => !next[k])
-    if (missing.length) {
-      setDraft(d => ({ ...d, ...patch }))
-      if (missing.includes(required[0]) && Object.keys(patch).some(k => k !== required[0] && patch[k])) toast(missingHint, { id: 'draft-hint' })
-      return
-    }
-    setDraft({})
-    const saved = await create(next)
-    if (!saved) setDraft(Object.fromEntries(Object.entries(next).filter(([k]) => !(k in base) || next[k] !== base[k])))
-  }
-  return [row, change]
-}
-
 export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpdate, onCreate, onExpand }) {
   const showAccount = !scopeAccount
   const names = useSavedNames()
@@ -142,12 +123,6 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
 
 export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdate, onCreate, onToggleDone, onExpand }) {
   const showAccount = !scopeAccount
-  const [draftRow, changeDraft] = useDraft(
-    { requested_date: todayLocal(), status: 'todo', priority: 'normal', assignee: me || null, ...(scopeAccount ? { ad_account: scopeAccount } : {}) },
-    ['ad_account', 'title'],
-    onCreate,
-    'Pick the client to save this row',
-  )
   const columns = useMemo(() => [
     { key: '__done', label: '', width: 48, type: 'check', sticky: true },
     ...(showAccount ? [accountCol(accounts)] : []),
@@ -159,12 +134,11 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
     { key: 'requested_date', label: 'Requested', width: 120, type: 'date', render: r => <DateCell value={r.requested_date} /> },
   ], [showAccount, accounts, buyers, me])
 
-  const rows = [draftRow, ...items.map(i => ({ ...i, __done: i.status === 'done' }))]
-  const rowStyle = useCallback(r => r.status === 'done' && !r.__draft ? { opacity: 0.5 } : null, [])
+  const rows = items.map(i => ({ ...i, __done: i.status === 'done' }))
+  const rowStyle = useCallback(r => r.status === 'done' ? { opacity: 0.5 } : null, [])
   return (
     <SheetGrid columns={columns} rows={rows} rowStyle={rowStyle}
       onChange={(row, key, value) => {
-        if (row.__draft) { if (key !== '__done') changeDraft({ [key]: value }); return }
         if (key === '__done') return onToggleDone(row, !!value)
         if (key === 'status') {
           if (value === 'done') return onToggleDone(row, true)
@@ -173,7 +147,7 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
         if (key === 'title' && !value) { toast.error('An action item needs a description'); return }
         onUpdate(row, { [key]: value })
       }}
-      onExpand={row => !row.__draft && onExpand(row)}
-      emptyHint="No action items — type in the first row when a client asks for something." />
+      onExpand={onExpand}
+      emptyHint="No action items — use + Action item when a client asks for something." />
   )
 }
