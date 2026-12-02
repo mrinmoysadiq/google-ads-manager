@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../utils/api'
+import { fmtDate, fmtDateTime } from '../../utils/dates'
 import toast from 'react-hot-toast'
 import { logout, getUser, decodeToken } from '../../utils/auth'
 import Avatar from '../../components/Avatar'
@@ -312,8 +313,8 @@ export default function Profile() {
                   <div className="min-w-0">
                     <p className="text-sm text-[#c5c1b9] truncate">{t.label || 'Claude'}</p>
                     <p className="text-xs text-[#8a8680]">
-                      Created {new Date(t.created_at.replace(' ', 'T') + (t.created_at.includes('Z') ? '' : 'Z')).toLocaleDateString()}
-                      {' · '}{t.last_used_at ? `last used ${new Date(t.last_used_at.replace(' ', 'T') + 'Z').toLocaleString()}` : 'never used'}
+                      Created {fmtDate(new Date(t.created_at.replace(' ', 'T') + (t.created_at.includes('Z') ? '' : 'Z')).toISOString())}
+                      {' · '}{t.last_used_at ? `last used ${fmtDateTime(new Date(t.last_used_at.replace(' ', 'T') + 'Z').toISOString())}` : 'never used'}
                     </p>
                   </div>
                   <button onClick={() => revokeConnector(t.id)} className="text-xs text-[#8a8680] hover:text-[#ef4444] flex-shrink-0 ml-3">Revoke</button>

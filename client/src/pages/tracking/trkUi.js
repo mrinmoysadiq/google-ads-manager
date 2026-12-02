@@ -1,4 +1,5 @@
 import api from '../../utils/api'
+import { shortStamp } from '../../utils/dates'
 import { C as BASE } from '../facebook/shared/fbUi'
 
 export { btn, inputStyle, labelStyle, selectStyles } from '../facebook/shared/fbUi'
@@ -42,8 +43,8 @@ export function dayLabel(s) {
   if (s === addDays(t, -1)) return 'Yesterday'
   return parseYmd(s).toLocaleDateString('en-US', { weekday: 'long' })
 }
-export const longDate = s => parseYmd(s).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
-export const shortDate = s => parseYmd(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+export const longDate = s => `${parseYmd(s).toLocaleDateString('en-US', { weekday: 'long' })}, ${shortStamp(parseYmd(s))}`
+export const shortDate = s => shortStamp(parseYmd(s))
 export const timeOf = iso => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '')
 export const fmtTime = hhmm => { const [h, m] = hhmm.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) }
 

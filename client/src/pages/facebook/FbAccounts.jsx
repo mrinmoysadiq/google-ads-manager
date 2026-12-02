@@ -522,7 +522,7 @@ function DrawerInfo({ data, fields, onFieldsSaved }) {
         const pd = latest.performance_data;
         return (
           <div>
-            <p style={sectionLabel}>Latest Performance <span style={{ fontWeight: 400, textTransform: 'none', color: '#555', marginLeft: 4 }}>{latest.date}</span></p>
+            <p style={sectionLabel}>Latest Performance <span style={{ fontWeight: 400, textTransform: 'none', color: '#555', marginLeft: 4 }}>{fmtDate(latest.date)}</span></p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {[{ label: 'Last 7 Days', d: pd.days7 }, { label: 'Last 3 Days', d: pd.days3 }].map(({ label, d }) => d && (
                 <div key={label} style={{ background: '#1b1b1f', borderRadius: 8, padding: '12px 14px' }}>
@@ -602,7 +602,7 @@ function DrawerAudit({ sessions }) {
       {sessions.map(s => (
         <div key={s.id} style={{ background: '#1b1b1f', borderRadius: 8, padding: '12px 16px', borderLeft: `3px solid ${s.issue_count > 0 ? '#f59e0b' : '#22c55e'}` }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-            <span style={{ color: '#dcd8d1', fontWeight: 500, fontSize: 15 }}>{s.date}</span>
+            <span style={{ color: '#dcd8d1', fontWeight: 500, fontSize: 15 }}>{fmtDate(s.date)}</span>
             <span style={{ color: s.issue_count > 0 ? '#f59e0b' : '#22c55e', fontSize: 13.5, fontWeight: 600 }}>
               {s.issue_count > 0 ? `${s.issue_count} issue${s.issue_count > 1 ? 's' : ''}` : '✓ Clean'}
             </span>

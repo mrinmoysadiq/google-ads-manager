@@ -5,6 +5,7 @@ import {
   getTeamMembers, createTeamMember, updateTeamMember,
   getDataStats, cleanupOldData
 } from '../utils/api'
+import { fmtDate } from '../utils/dates'
 
 function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }) {
   const [showAddForm, setShowAddForm] = useState(false)
@@ -278,7 +279,7 @@ function DataManagementTab() {
 
   const handleCleanup = async () => {
     if (!window.confirm(
-      `This will permanently delete all sessions, change logs, and slide responses older than 90 days (before ${stats?.cutoffDate}).\n\nDisk space will be reclaimed immediately.\n\nThis cannot be undone. Continue?`
+      `This will permanently delete all sessions, change logs, and slide responses older than 90 days (before ${fmtDate(stats?.cutoffDate)}).\n\nDisk space will be reclaimed immediately.\n\nThis cannot be undone. Continue?`
     )) return
 
     setCleaning(true)
@@ -338,7 +339,7 @@ function DataManagementTab() {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-[#dcd8d1] mb-3">Older Than 90 Days <span className="font-normal text-[#9a968f]">(eligible for deletion — before {stats.cutoffDate})</span></p>
+            <p className="text-sm font-semibold text-[#dcd8d1] mb-3">Older Than 90 Days <span className="font-normal text-[#9a968f]">(eligible for deletion — before {fmtDate(stats.cutoffDate)})</span></p>
             <div className="grid grid-cols-2 gap-3">
               {statCard('Sessions', stats.olderThan90Days.sessions, stats.olderThan90Days.sessions > 0 ? 'Will be deleted' : 'Nothing to delete')}
               {statCard('Change Logs', stats.olderThan90Days.changeLogs, stats.olderThan90Days.changeLogs > 0 ? 'Will be deleted' : 'Nothing to delete')}

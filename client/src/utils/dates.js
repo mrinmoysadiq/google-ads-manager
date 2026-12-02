@@ -1,6 +1,6 @@
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-// "1 Jul 26" from "2026-07-01" or ISO datetime string
+// "2nd Dec'26" from "2026-12-02" or an ISO datetime string — the date format used everywhere.
 export function fmtDate(str) {
   if (!str) return '';
   try {
@@ -11,18 +11,24 @@ export function fmtDate(str) {
     } else {
       d = new Date(str);
     }
-    return `${d.getDate()} ${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+    return shortStamp(d);
   } catch { return String(str); }
 }
 
-// "1 Jul 26 · 3:45 PM"
+// "2nd Dec'26 · 3:45 PM"
 export function fmtDateTime(str) {
   if (!str) return '';
   try {
     const d = new Date(str);
     const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-    return `${d.getDate()} ${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)} · ${time}`;
+    return `${shortStamp(d)} · ${time}`;
   } catch { return String(str); }
+}
+
+// Date object → "2nd Dec'26"
+export function shortStamp(d) {
+  const day = d.getDate();
+  return `${day}${ordinalSuffix(day)} ${MONTHS[d.getMonth()]}'${String(d.getFullYear()).slice(2)}`;
 }
 
 function ordinalSuffix(day) {
@@ -32,8 +38,7 @@ function ordinalSuffix(day) {
   return 'th';
 }
 
-// "12th Sep, 2026" — used by the LinkedIn tracker (kept separate from fmtDate,
-// which is the "1 Jul 26" convention used everywhere else in the app).
+// Kept for older callers; same "2nd Dec'26" format as fmtDate.
 export function fmtDateLong(str) {
   if (!str) return '';
   try {
@@ -44,19 +49,17 @@ export function fmtDateLong(str) {
     } else {
       d = new Date(str);
     }
-    const day = d.getDate();
-    return `${day}${ordinalSuffix(day)} ${MONTHS[d.getMonth()]}, ${d.getFullYear()}`;
+    return shortStamp(d);
   } catch { return String(str); }
 }
 
-// "12th Sep, 2026 · 3:45 PM"
+// Same as fmtDateTime.
 export function fmtDateTimeLong(str) {
   if (!str) return '';
   try {
     const d = new Date(str);
-    const day = d.getDate();
     const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-    return `${day}${ordinalSuffix(day)} ${MONTHS[d.getMonth()]}, ${d.getFullYear()} · ${time}`;
+    return `${shortStamp(d)} · ${time}`;
   } catch { return String(str); }
 }
 

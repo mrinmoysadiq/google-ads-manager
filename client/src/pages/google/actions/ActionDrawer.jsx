@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Select from 'react-select'
 import toast from 'react-hot-toast'
 import AccountSelect from '../shared/AccountSelect'
 import { gApi, apiError } from '../shared/gApi'
-import { C, btn, inputStyle, labelStyle, selectStyles } from '../shared/gUi'
+import { C, btn, inputStyle, labelStyle } from '../shared/gUi'
 import { todayLocal, fmtDate, fmtDateTime } from '../../../utils/dates'
-import { PRIORITIES, STATUSES } from '../../facebook/actions/actionUi'
+import { STATUSES } from '../../facebook/actions/actionUi'
 
 const blank = (seed = {}) => ({
   ad_account: seed.ad_account || null,
@@ -121,7 +120,6 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
     return () => window.removeEventListener('keydown', onKey)
   }, [isEdit])
 
-  const buyerOptions = useMemo(() => buyers.map(b => ({ value: b.name, label: b.name })), [buyers])
 
   return (
     <>
@@ -167,33 +165,15 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
               placeholder="Paste the client’s message or add specifics" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px', gap: 12 }}>
-            <div>
-              <label style={labelStyle}>Requested by</label>
-              <input value={form.requested_by} onChange={e => set('requested_by', e.target.value)} placeholder="Client contact" style={inputStyle()} />
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
               <label style={labelStyle}>Requested on</label>
               <input type="date" value={form.requested_date} onChange={e => set('requested_date', e.target.value)} style={inputStyle()} />
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px', gap: 12 }}>
-            <div>
-              <label style={labelStyle}>Assigned to</label>
-              <Select options={buyerOptions} value={form.assignee ? { value: form.assignee, label: form.assignee } : null}
-                onChange={v => set('assignee', v?.value || null)} placeholder="Team member…" isClearable
-                styles={selectStyles()} menuPortalTarget={document.body} />
             </div>
             <div>
               <label style={labelStyle}>Due</label>
               <input type="date" value={form.due_date} onChange={e => set('due_date', e.target.value)} style={inputStyle()} />
             </div>
-          </div>
-
-          <div>
-            <label style={labelStyle}>Priority</label>
-            <Segmented options={[...PRIORITIES].reverse()} value={form.priority} onChange={v => set('priority', v)} />
           </div>
 
           {isEdit && !isDone && (

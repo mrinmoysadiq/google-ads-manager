@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../../utils/api'
 import { fbState } from './fbState'
+import { fmtDate } from '../../utils/dates'
 
 // ─── Question definitions ─────────────────────────────────────────────────────
 const QUESTIONS = [
@@ -590,7 +591,7 @@ export default function FbChecklist() {
             <span style={{ color: '#444' }}>·</span>
             <span>{fbState.account}</span>
             <span style={{ color: '#444' }}>·</span>
-            <span>{fbState.date}</span>
+            <span>{fmtDate(fbState.date)}</span>
             {fbState.sessionId && (
               <span className="ml-1 px-1.5 py-0.5 rounded text-[13px] font-medium" style={{ backgroundColor: 'rgba(87,94,207,0.15)', color: '#575ECF' }}>editing</span>
             )}

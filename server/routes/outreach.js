@@ -1796,7 +1796,10 @@ router.get('/export/pdf', (req, res) => {
     leads.forEach(l => { byStatus[l.status] = (byStatus[l.status] || 0) + 1; });
     const statusNames = Object.keys(byStatus);
 
-    const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const stamp = d => { const n = d.getDate(), sfx = n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'; return `${n}${sfx} ${MON[d.getMonth()]}'${String(d.getFullYear()).slice(2)}`; };
+    const ymdStamp = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? stamp(new Date(y, m - 1, d)) : s; };
+    const today = stamp(new Date());
     const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const rows = statusNames.map(s => `<tr><td>${esc(s)}</td><td style="text-align:right">${byStatus[s]}</td></tr>`).join('');
 
@@ -1812,7 +1815,7 @@ router.get('/export/pdf', (req, res) => {
       @media print { button { display: none; } }
     </style></head><body>
     <h1>Outreach CRM — Pipeline Report</h1>
-    <p class="sub">Generated: ${today}${date_from ? ` · From: ${date_from}` : ''}${date_to ? ` · To: ${date_to}` : ''}</p>
+    <p class="sub">Generated: ${today}${date_from ? ` · From: ${ymdStamp(date_from)}` : ''}${date_to ? ` · To: ${ymdStamp(date_to)}` : ''}</p>
     <table><thead><tr><th>Status</th><th style="text-align:right">Count</th></tr></thead>
     <tbody>${rows}<tr class="total"><td>Total Leads</td><td style="text-align:right">${leads.length}</td></tr></tbody></table>
     <br/><button onclick="window.print()">🖨 Print / Save as PDF</button>

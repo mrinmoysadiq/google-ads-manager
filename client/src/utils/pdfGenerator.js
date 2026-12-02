@@ -1,20 +1,13 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import { shortStamp, fmtDateTime } from './dates'
 
 function ordinalDate(dateStr) {
   if (!dateStr) return ''
   try {
     const [year, month, day] = dateStr.split('-').map(Number)
     const d = new Date(year, month - 1, day)
-    const dayNum = d.getDate()
-    const suffix =
-      dayNum >= 11 && dayNum <= 13 ? 'th'
-      : dayNum % 10 === 1 ? 'st'
-      : dayNum % 10 === 2 ? 'nd'
-      : dayNum % 10 === 3 ? 'rd'
-      : 'th'
-    const monthName = d.toLocaleString('en-US', { month: 'long' })
-    return `${dayNum}${suffix} ${monthName}`
+    return shortStamp(d)
   } catch { return dateStr }
 }
 
@@ -275,7 +268,7 @@ export function generateSessionPDF(session, slideResponsesMap) {
     doc.setFontSize(7)
     doc.setTextColor(160, 160, 160)
     doc.text(`Infinix Online — Google Ads Daily Manager  |  Page ${i} of ${totalPages}`, margin, 291)
-    doc.text(`Generated: ${new Date().toLocaleString()}`, pageW - margin, 291, { align: 'right' })
+    doc.text(`Generated: ${fmtDateTime(new Date().toISOString())}`, pageW - margin, 291, { align: 'right' })
   }
 
   // ── FILENAME: "Client Alpha - 17th March.pdf" ──

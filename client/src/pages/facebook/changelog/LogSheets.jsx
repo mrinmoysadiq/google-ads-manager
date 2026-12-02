@@ -3,7 +3,7 @@ import toast from 'react-hot-toast'
 import SheetGrid from '../shared/SheetGrid'
 import { C, CHANGE_TYPES, LEVELS, initials, levelMeta, typeMeta } from '../shared/fbUi'
 import { NAME_KIND, PARENT_OF, nameOptions, parentsFor, useSavedNames } from '../shared/NameCombo'
-import { todayLocal } from '../../../utils/dates'
+import { todayLocal, shortStamp } from '../../../utils/dates'
 import { dueInfo } from '../actions/actionUi'
 
 // Soft coloured tag, Airtable-style.
@@ -39,7 +39,7 @@ const DateCell = ({ value }) => {
   const dt = new Date(y, m - 1, d)
   return (
     <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, fontVariantNumeric: 'tabular-nums' }}>
-      <span>{dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+      <span>{shortStamp(dt)}</span>
       <span style={{ color: C.faint, fontSize: 12.5 }}>{dt.toLocaleDateString(undefined, { weekday: 'short' })}</span>
     </span>
   )
@@ -48,14 +48,14 @@ const DateCell = ({ value }) => {
 // Campaign › ad set › ad, each wrapping instead of being cut off.
 const NameText = ({ value, tone }) => <span style={{ color: tone, fontSize: 13.5 }}>{value}</span>
 
-// "Today", "Yesterday", "Monday 30 Nov" headers for the change log.
+// "Today", "Yesterday", "Monday, 30th Nov'26" headers for the change log.
 function dayGroup(row) {
   if (!row.date) return null
   const today = todayLocal()
   const [y, m, d] = row.date.split('-').map(Number)
   const dt = new Date(y, m - 1, d)
   const days = Math.round((new Date(today + 'T00:00:00') - dt) / 86400000)
-  const full = dt.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', ...(y !== new Date().getFullYear() ? { year: 'numeric' } : {}) })
+  const full = `${dt.toLocaleDateString('en-US', { weekday: 'long' })}, ${shortStamp(dt)}`
   if (days === 0) return { key: row.date, label: 'Today', sub: full }
   if (days === 1) return { key: row.date, label: 'Yesterday', sub: full }
   return { key: row.date, label: full }
