@@ -4,6 +4,7 @@ import Select from 'react-select'
 import toast from 'react-hot-toast'
 import { getAccounts, getTeamMembers, createSession, createTeamMember } from '../utils/api'
 import { getUser } from '../utils/auth'
+import DateInput from '../components/DateInput'
 
 const today = () => {
   const d = new Date()
@@ -145,8 +146,7 @@ export default function SessionStart() {
                 <label className="block text-sm font-semibold text-[#9a968f] mb-2">
                   Date <span className="text-[#f87171]">*</span>
                 </label>
-                <input
-                  type="date"
+                <DateInput
                   value={date}
                   onChange={e => setDate(e.target.value)}
                   className="w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors text-[#dcd8d1]"

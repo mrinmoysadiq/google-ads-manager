@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { todayInTz } from '../../../../utils/dates'
+import DateInput from '../../../../components/DateInput'
 
 const inputClass =
   'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#0a66c2] transition-colors'
@@ -100,8 +101,7 @@ export default function FollowupQuickModal({ stageKey, initialData, onSave, onCl
           {/* Date */}
           <div>
             <label style={labelStyle(false)}>Date</label>
-            <input
-              type="date"
+            <DateInput
               className={inputClass}
               value={fields.date}
               onChange={e => setFields(v => ({ ...v, date: e.target.value }))}

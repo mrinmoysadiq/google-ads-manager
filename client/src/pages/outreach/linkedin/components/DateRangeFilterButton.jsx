@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { fmtDate } from '../../../../utils/dates'
+import DateInput from '../../../../components/DateInput'
 
 const DATE_TYPES = [
   { value: 'created', label: 'Created Date' },
@@ -125,11 +126,11 @@ export default function DateRangeFilterButton({ dateType, dateFrom, dateTo, onAp
           <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
             <div style={{ flex: 1 }}>
               <label style={fieldLabel}>From</label>
-              <input type="date" value={draftFrom} onChange={e => setDraftFrom(e.target.value)} style={dateInput} />
+              <DateInput value={draftFrom} onChange={e => setDraftFrom(e.target.value)} style={dateInput} />
             </div>
             <div style={{ flex: 1 }}>
               <label style={fieldLabel}>To</label>
-              <input type="date" value={draftTo} onChange={e => setDraftTo(e.target.value)} style={dateInput} />
+              <DateInput value={draftTo} onChange={e => setDraftTo(e.target.value)} style={dateInput} />
             </div>
           </div>
 

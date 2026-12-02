@@ -7,6 +7,7 @@ import {
   clientDayState, sinceLabel, QUICK_SECONDS,
 } from './trkUi'
 import { Page, PlatformTag, Dot, Empty, Loading, Thumbs, InformBox } from './TrkParts'
+import DateInput from '../../components/DateInput'
 
 const key = (c, s) => `${c}:${s}`
 
@@ -199,7 +200,7 @@ function DateBar({ date, setDate }) {
       </div>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
         <button onClick={() => setDate(addDays(date, -1))} aria-label="Previous day" style={{ ...btn.ghost, padding: '8px 12px' }}>‹</button>
-        <input type="date" value={date} max={today} onChange={e => e.target.value && setDate(e.target.value)}
+        <DateInput value={date} max={today} onChange={e => e.target.value && setDate(e.target.value)}
           style={{ background: C.raised, color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '7px 10px', fontSize: 14, colorScheme: 'dark' }} />
         <button onClick={() => setDate(addDays(date, 1))} disabled={date >= today} aria-label="Next day" style={{ ...btn.ghost, padding: '8px 12px', opacity: date >= today ? 0.4 : 1 }}>›</button>
         {date !== today && <button onClick={() => setDate(today)} style={{ ...btn.ghost, padding: '8px 12px' }}>Today</button>}

@@ -6,6 +6,7 @@ import api from '../../utils/api'
 import { fmtDate, todayLocal, daysAgoLocal } from '../../utils/dates'
 import FbNav from './shared/FbNav'
 import { groupAccountOptions } from './shared/fbUi'
+import DateInput from '../../components/DateInput'
 
 function isoDate(d) {
   const y = d.getFullYear()
@@ -202,7 +203,7 @@ export default function FbAuditLog() {
             </div>
             <div>
               <label className="block text-[13px] text-[#9a968f] mb-1">Date From</label>
-              <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
+              <DateInput value={dateFrom} onChange={e => setDateFrom(e.target.value)}
                 style={dateInputStyle}
                 onFocus={e => e.target.style.borderColor = '#575ECF'}
                 onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.12)'}
@@ -210,7 +211,7 @@ export default function FbAuditLog() {
             </div>
             <div>
               <label className="block text-[13px] text-[#9a968f] mb-1">Date To</label>
-              <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
+              <DateInput value={dateTo} onChange={e => setDateTo(e.target.value)}
                 style={dateInputStyle}
                 onFocus={e => e.target.style.borderColor = '#575ECF'}
                 onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.12)'}

@@ -10,6 +10,7 @@ import { isAdmin } from '../../../utils/auth';
 import { stageColor } from '../stageTypes';
 import { useChannelColors, DEFAULT_CHANNEL_COLOR } from '../channels';
 import { leadTitle } from '../leadDisplay';
+import DateInput from '../../../components/DateInput'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -856,10 +857,10 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
           ))}
           {dateRange === 'custom' && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <input type="date" value={customFrom} onChange={e => setCustomFrom(e.target.value)}
+              <DateInput value={customFrom} onChange={e => setCustomFrom(e.target.value)}
                 style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '4px 8px', fontSize: '0.8rem' }} />
               <span style={mutedText}>–</span>
-              <input type="date" value={customTo} onChange={e => setCustomTo(e.target.value)}
+              <DateInput value={customTo} onChange={e => setCustomTo(e.target.value)}
                 style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '4px 8px', fontSize: '0.8rem' }} />
             </div>
           )}
@@ -1095,10 +1096,10 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
                 ))}
                 {actDateRange === 'custom' && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <input type="date" value={actCustomFrom} onChange={e => setActCustomFrom(e.target.value)}
+                    <DateInput value={actCustomFrom} onChange={e => setActCustomFrom(e.target.value)}
                       style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '3px 8px', fontSize: '0.78rem' }} />
                     <span style={{ color: '#8a8680' }}>–</span>
-                    <input type="date" value={actCustomTo} onChange={e => setActCustomTo(e.target.value)}
+                    <DateInput value={actCustomTo} onChange={e => setActCustomTo(e.target.value)}
                       style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '3px 8px', fontSize: '0.78rem' }} />
                   </div>
                 )}

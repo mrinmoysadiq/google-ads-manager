@@ -8,6 +8,7 @@ import { getUser, isAdmin } from '../../utils/auth'
 import { todayLocal } from '../../utils/dates'
 import FbNav from './shared/FbNav'
 import AccountSelect from './shared/AccountSelect'
+import DateInput from '../../components/DateInput'
 
 const selectStyles = {
   control: (base, { isFocused }) => ({
@@ -125,8 +126,7 @@ export default function FbSessionStart() {
                 </div>
                 <div>
                   <label className="block text-[13px] font-medium text-[#9a968f] mb-2">Date</label>
-                  <input
-                    type="date"
+                  <DateInput
                     className={inputClass}
                     value={date}
                     onChange={e => setDate(e.target.value)}

@@ -5,6 +5,7 @@ import { PHASES, phaseOf, stageColor } from '../../stageTypes'
 import { useAnchoredPosition, useDismiss } from './useAnchored'
 import { addDays } from './boardModel'
 import { leadTitle } from '../../leadDisplay'
+import DateInput from '../../../../components/DateInput'
 
 const WIDTH = 236
 
@@ -62,8 +63,7 @@ export function FollowUpMenu({ lead, anchor, onClose, onSet }) {
         return <Item key={label} onClick={() => set(date)} active={lead.next_followup_date === date} hint={fmtDate(date)}>{label}</Item>
       })}
       <div className="px-2.5 py-1.5">
-        <input
-          type="date"
+        <DateInput
           aria-label="Pick a date"
           defaultValue={lead.next_followup_date || ''}
           onChange={e => e.target.value && set(e.target.value)}

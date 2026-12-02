@@ -4,6 +4,7 @@ import { fmtDate as formatDate } from '../../../utils/dates';
 import { stageColor, isClosedStatus } from '../stageTypes';
 import { useChannelColors, DEFAULT_CHANNEL_COLOR } from '../channels';
 import { leadTitle } from '../leadDisplay';
+import DateInput from '../../../components/DateInput'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -416,8 +417,7 @@ export default function PipelineTable({
         </div>
 
         {/* Date from */}
-        <input
-          type="date"
+        <DateInput
           value={filters.date_from || ''}
           onChange={(e) => onFiltersChange?.({ ...filters, date_from: e.target.value, page: 1 })}
           style={{
@@ -434,8 +434,7 @@ export default function PipelineTable({
         />
 
         {/* Date to */}
-        <input
-          type="date"
+        <DateInput
           value={filters.date_to || ''}
           onChange={(e) => onFiltersChange?.({ ...filters, date_to: e.target.value, page: 1 })}
           style={{

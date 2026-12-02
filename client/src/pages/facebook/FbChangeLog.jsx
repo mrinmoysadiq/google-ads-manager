@@ -21,6 +21,7 @@ import { changeSeedFromAction } from './actions/actionUi'
 import ChangeDrawer from './changelog/ChangeDrawer'
 import { getUser } from '../../utils/auth'
 import { todayLocal, daysAgoLocal, fmtDate } from '../../utils/dates'
+import DateInput from '../../components/DateInput'
 
 const PAGE = 40
 
@@ -490,8 +491,8 @@ export default function FbChangeLog() {
                 ))}
                 <p style={{ ...sectionLabel, margin: '14px 0 8px' }}>Custom range</p>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <input type="date" value={filters.date_from} aria-label="From date" onChange={e => setFilters(f => ({ ...f, preset: 'custom', date_from: e.target.value }))} style={dateInput} />
-                  <input type="date" value={filters.date_to} aria-label="To date" onChange={e => setFilters(f => ({ ...f, preset: 'custom', date_to: e.target.value }))} style={dateInput} />
+                  <DateInput value={filters.date_from} aria-label="From date" onChange={e => setFilters(f => ({ ...f, preset: 'custom', date_from: e.target.value }))} style={dateInput} />
+                  <DateInput value={filters.date_to} aria-label="To date" onChange={e => setFilters(f => ({ ...f, preset: 'custom', date_to: e.target.value }))} style={dateInput} />
                 </div>
               </>}
             </Popover>

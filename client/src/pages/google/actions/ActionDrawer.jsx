@@ -5,6 +5,7 @@ import { gApi, apiError } from '../shared/gApi'
 import { C, btn, inputStyle, labelStyle } from '../shared/gUi'
 import { todayLocal, fmtDate, fmtDateTime } from '../../../utils/dates'
 import { STATUSES } from '../../facebook/actions/actionUi'
+import DateInput from '../../../components/DateInput'
 
 const blank = (seed = {}) => ({
   ad_account: seed.ad_account || null,
@@ -168,11 +169,11 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
               <label style={labelStyle}>Requested on</label>
-              <input type="date" value={form.requested_date} onChange={e => set('requested_date', e.target.value)} style={inputStyle()} />
+              <DateInput value={form.requested_date} onChange={e => set('requested_date', e.target.value)} style={inputStyle()} />
             </div>
             <div>
               <label style={labelStyle}>Due</label>
-              <input type="date" value={form.due_date} onChange={e => set('due_date', e.target.value)} style={inputStyle()} />
+              <DateInput value={form.due_date} onChange={e => set('due_date', e.target.value)} style={inputStyle()} />
             </div>
           </div>
 

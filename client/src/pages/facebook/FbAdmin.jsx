@@ -6,6 +6,7 @@ import { fmtDate } from '../../utils/dates'
 import FbNav from './shared/FbNav'
 import FolderModal from './shared/FolderModal'
 import { folderColor } from './shared/fbUi'
+import DateInput from '../../components/DateInput'
 
 const fb = {
   get: (path, cfg) => api.get(`/facebook${path}`, cfg),
@@ -104,7 +105,7 @@ function FieldInput({ field, value, onChange }) {
     return <textarea value={value || ''} onChange={e => onChange(e.target.value)} rows={3} placeholder={`Enter ${label}…`} style={inputStyle} />
   }
   if (field_type === 'date') {
-    return <input type="date" value={value || ''} onChange={e => onChange(e.target.value)} style={inputStyle} />
+    return <DateInput value={value || ''} onChange={e => onChange(e.target.value)} style={inputStyle} />
   }
   if (field_type === 'currency') {
     const { currency, amount } = parseCurrency(value)

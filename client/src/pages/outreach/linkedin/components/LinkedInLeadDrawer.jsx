@@ -28,6 +28,7 @@ import ImagePasteZone, { ImageLightbox } from '../../../../components/ImagePaste
 import FollowupQuickModal from './FollowupQuickModal'
 import ReplyQuickModal from './ReplyQuickModal'
 import { FOLLOWUP_STAGE_KEYS, REPLIED_STAGE } from '../constants'
+import DateInput from '../../../../components/DateInput'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -207,7 +208,7 @@ function EngagementsSection({ leadId, initialEngagements = [], warmupThreshold, 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div>
             <label style={labelStyle}>Date</label>
-            <input type="date" className={inputClass} value={form.date} onChange={e => setForm(v => ({ ...v, date: e.target.value }))} />
+            <DateInput className={inputClass} value={form.date} onChange={e => setForm(v => ({ ...v, date: e.target.value }))} />
           </div>
           <div>
             <label style={labelStyle}>Post URL <span style={{ color: '#555', fontSize: '10px', textTransform: 'none' }}>(optional)</span></label>

@@ -7,6 +7,7 @@ import { stageColor } from '../../stageTypes'
 import { useChannelColors, DEFAULT_CHANNEL_COLOR } from '../../channels'
 import ChannelSelect from '../ChannelSelect'
 import { inputClass } from '../LeadFields'
+import DateInput from '../../../../components/DateInput'
 
 const MUTED = '#8a8680'
 const KINDS = {
@@ -96,7 +97,7 @@ function TouchpointItem({ tp, leadId, onChanged }) {
         <div className="space-y-2 mt-2">
           <div className="grid grid-cols-[1fr_140px] gap-2">
             <ChannelSelect value={f.channel} onChange={setChannel} />
-            <input type="date" className={inputClass} value={f.date} onChange={e => setF(v => ({ ...v, date: e.target.value }))} style={{ colorScheme: 'dark' }} />
+            <DateInput className={inputClass} value={f.date} onChange={e => setF(v => ({ ...v, date: e.target.value }))} style={{ colorScheme: 'dark' }} />
           </div>
           <textarea className={inputClass} rows={3} value={f.message_body} onChange={e => setF(v => ({ ...v, message_body: e.target.value }))} placeholder="Message" style={{ resize: 'vertical' }} />
           <textarea className={inputClass} rows={2} value={f.notes} onChange={e => setF(v => ({ ...v, notes: e.target.value }))} placeholder="Note" style={{ resize: 'vertical' }} />

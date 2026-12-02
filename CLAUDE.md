@@ -487,6 +487,11 @@ try { db.exec(`ALTER TABLE outreach_leads ADD COLUMN email TEXT`); } catch(e) { 
 - Use `parseCard()` helper when reading dashboard cards from DB (parses JSON fields)
 - Use `serializeDenominator()` when writing denominator to DB
 
+### Dates: always "2nd Dec'26"
+Show dates with `fmtDate` / `fmtDateTime` / `shortStamp` from `client/src/utils/dates.js` — never `toLocaleDateString`.
+For date fields use `components/DateInput.jsx` (drop-in for `<input type="date">`: same value / onChange(e) props,
+shows the formatted date, opens the native calendar on click) — never a bare `<input type="date">`.
+
 ### Date filter param names
 Frontend sends `date_from` / `date_to`. Server expects `date_from` / `date_to`.
 (Was a bug previously where frontend sent `from`/`to` — already fixed.)

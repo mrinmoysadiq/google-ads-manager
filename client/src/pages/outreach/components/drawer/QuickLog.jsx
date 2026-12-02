@@ -8,6 +8,7 @@ import { addDays } from '../kanban/boardModel'
 import ChannelSelect from '../ChannelSelect'
 import FollowUpPicker from '../FollowUpPicker'
 import { inputClass } from '../LeadFields'
+import DateInput from '../../../../components/DateInput'
 
 const MUTED = '#8a8680'
 const LOGGABLE_TYPES = ['new', 'touchpoint'] // logging a touchpoint moves these leads along
@@ -124,7 +125,7 @@ function TouchpointForm({ lead, stages, slots, onLogged, onDirty, nextLeadId, on
         </div>
         <div>
           <Label>Date</Label>
-          <input type="date" className={inputClass} value={f.date} onChange={e => setF(v => ({ ...v, date: e.target.value }))} style={{ colorScheme: 'dark' }} />
+          <DateInput className={inputClass} value={f.date} onChange={e => setF(v => ({ ...v, date: e.target.value }))} style={{ colorScheme: 'dark' }} />
         </div>
       </div>
       <div>
@@ -227,7 +228,7 @@ function ReplyForm({ lead, stages, onLogged, onDirty, nextLeadId, onNext }) {
         </div>
         <div>
           <Label>Date</Label>
-          <input type="date" className={inputClass} value={f.date} onChange={e => setF(v => ({ ...v, date: e.target.value }))} style={{ colorScheme: 'dark' }} />
+          <DateInput className={inputClass} value={f.date} onChange={e => setF(v => ({ ...v, date: e.target.value }))} style={{ colorScheme: 'dark' }} />
         </div>
       </div>
       <div>

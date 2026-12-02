@@ -7,6 +7,7 @@ import NameCombo from '../../facebook/shared/NameCombo'
 import { NAME_KIND, PARENT_OF, nameOptions, parentsFor } from '../shared/names'
 import { C, CAMPAIGN_TYPES, CHANGE_TYPES, LEVELS, btn, inputStyle, isPmax, labelStyle, selectStyles, typeMeta } from '../shared/gUi'
 import { todayLocal } from '../../../utils/dates'
+import DateInput from '../../../components/DateInput'
 
 const NAME_FIELDS = [
   { key: 'campaign_name', label: 'Campaign', placeholder: 'Campaign name', list: 'campaigns' },
@@ -213,7 +214,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
             <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr', gap: 10 }}>
               <div>
                 <label style={labelStyle}>Date</label>
-                <input type="date" value={form.date} onChange={e => set('date', e.target.value)} style={inputStyle(!!errors.date)} />
+                <DateInput value={form.date} onChange={e => set('date', e.target.value)} style={inputStyle(!!errors.date)} />
               </div>
               <div>
                 <label style={labelStyle}>Made by</label>

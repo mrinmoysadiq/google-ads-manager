@@ -9,6 +9,7 @@ import FolderModal from './shared/FolderModal';
 import QuickAccountModal from './shared/QuickAccountModal';
 import { fbApi } from './shared/fbApi';
 import { C, btn as fbBtn, folderColor, levelMeta } from './shared/fbUi';
+import DateInput from '../../components/DateInput'
 
 const fb = {
   get: (path, cfg) => api.get(`/facebook${path}`, cfg),
@@ -162,7 +163,7 @@ function FieldInput({ field, value, onChange }) {
     return <textarea value={value || ''} onChange={e => onChange(e.target.value)} rows={3} placeholder={`Enter ${label}…`} style={inputStyle} />;
   }
   if (field_type === 'date') {
-    return <input type="date" value={value || ''} onChange={e => onChange(e.target.value)} style={inputStyle} />;
+    return <DateInput value={value || ''} onChange={e => onChange(e.target.value)} style={inputStyle} />;
   }
   if (field_type === 'currency') {
     const { currency, amount } = parseCurrency(value);
@@ -307,11 +308,11 @@ function PerfEditModal({ sessionId, initialData, onSave, onClose }) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <div>
                 <label style={labelStyle}>FROM DATE</label>
-                <input type="date" value={form[key].from} onChange={e => set(key, 'from', e.target.value)} style={inputStyle} />
+                <DateInput value={form[key].from} onChange={e => set(key, 'from', e.target.value)} style={inputStyle} />
               </div>
               <div>
                 <label style={labelStyle}>TO DATE</label>
-                <input type="date" value={form[key].to} onChange={e => set(key, 'to', e.target.value)} style={inputStyle} />
+                <DateInput value={form[key].to} onChange={e => set(key, 'to', e.target.value)} style={inputStyle} />
               </div>
             </div>
           </div>

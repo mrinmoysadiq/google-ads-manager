@@ -6,6 +6,7 @@ import {
   getLinkedInActivity, getLinkedInActivityLeads,
 } from '../../../../utils/linkedinApi'
 import { fmtDateLong, fmtDateTimeLong } from '../../../../utils/dates'
+import DateInput from '../../../../components/DateInput'
 
 const ACTIVITY_DATE_RANGE_OPTIONS = [
   { value: 'yesterday', label: 'Yesterday' },
@@ -522,10 +523,10 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
                 ))}
                 {actDateRange === 'custom' && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <input type="date" value={actCustomFrom} onChange={e => setActCustomFrom(e.target.value)}
+                    <DateInput value={actCustomFrom} onChange={e => setActCustomFrom(e.target.value)}
                       style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '3px 8px', fontSize: '0.78rem' }} />
                     <span style={{ color: '#8a8680' }}>–</span>
-                    <input type="date" value={actCustomTo} onChange={e => setActCustomTo(e.target.value)}
+                    <DateInput value={actCustomTo} onChange={e => setActCustomTo(e.target.value)}
                       style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '3px 8px', fontSize: '0.78rem' }} />
                   </div>
                 )}

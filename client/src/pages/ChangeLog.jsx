@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import Select from 'react-select'
 import toast from 'react-hot-toast'
 import { getChangeLogs, exportChangeLogs, getAccounts, getTeamMembers, saveManualChangeLog } from '../utils/api'
+import DateInput from '../components/DateInput'
 
 const CHANGE_TYPE_OPTIONS = [
   { value: 'performance_note', label: 'Performance Note' },
@@ -403,8 +404,7 @@ export default function ChangeLog() {
           </div>
           <div>
             <label className="block text-xs text-[#9a968f] mb-1">Date From</label>
-            <input
-              type="date"
+            <DateInput
               value={filters.date_from}
               onChange={e => setFilters(prev => ({ ...prev, date_from: e.target.value }))}
               style={dateInputStyle}
@@ -414,8 +414,7 @@ export default function ChangeLog() {
           </div>
           <div>
             <label className="block text-xs text-[#9a968f] mb-1">Date To</label>
-            <input
-              type="date"
+            <DateInput
               value={filters.date_to}
               onChange={e => setFilters(prev => ({ ...prev, date_to: e.target.value }))}
               style={dateInputStyle}
@@ -708,8 +707,7 @@ export default function ChangeLog() {
                 <label className="block text-xs font-semibold text-[#9a968f] mb-1.5">
                   Date <span className="text-red-400">*</span>
                 </label>
-                <input
-                  type="date"
+                <DateInput
                   value={manualForm.date}
                   onChange={e => { setManualForm(p => ({ ...p, date: e.target.value })); setManualErrors(p => { const n = { ...p }; delete n.date; return n }) }}
                   style={modalInputStyle(manualErrors.date)}

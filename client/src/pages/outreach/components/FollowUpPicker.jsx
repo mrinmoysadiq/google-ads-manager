@@ -1,5 +1,6 @@
 import { addDays } from './kanban/boardModel'
 import { fmtDate } from '../../../utils/dates'
+import DateInput from '../../../components/DateInput'
 
 const PRESETS = [['Tomorrow', 1], ['3 days', 3], ['1 week', 7], ['2 weeks', 14]]
 
@@ -27,8 +28,7 @@ export default function FollowUpPicker({ value, onChange, inputClass }) {
           </button>
         )
       })}
-      <input
-        type="date"
+      <DateInput
         aria-label="Next follow-up date"
         className={inputClass}
         value={value || ''}

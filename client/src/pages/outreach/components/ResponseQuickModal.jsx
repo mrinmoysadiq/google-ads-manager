@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react'
 import ChannelSelect from './ChannelSelect'
 import toast from 'react-hot-toast'
 import { todayLocal } from '../../../utils/dates'
+import DateInput from '../../../components/DateInput'
 
 const inputClass =
   'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#575ECF] transition-colors'
@@ -101,8 +102,7 @@ export default function ResponseQuickModal({ newStatus, onSave, onClose }) {
           {/* Date */}
           <div>
             <label style={labelStyle(false)}>Date</label>
-            <input
-              type="date"
+            <DateInput
               className={inputClass}
               value={fields.date}
               onChange={e => setFields(v => ({ ...v, date: e.target.value }))}

@@ -111,3 +111,9 @@ button:not(:disabled):active { transform: translateY(0.5px); filter: brightness(
     radial-gradient(55% 440px at 10% -40px, color-mix(in srgb, var(--glow, #575ECF) 17%, transparent), transparent 72%),
     radial-gradient(40% 380px at 96% -60px, rgba(87, 94, 207, 0.10), transparent 72%);
 }
+
+/* DateInput (components/DateInput.jsx): the visible box gets the focus glow its hidden input would have had */
+.dt-input:focus-within {
+  border-color: rgba(107, 114, 227, 0.7) !important;
+  box-shadow: 0 0 0 3px rgba(87, 94, 207, 0.22) !important;
+}

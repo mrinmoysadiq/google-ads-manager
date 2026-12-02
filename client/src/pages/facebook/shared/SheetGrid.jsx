@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { C } from './fbUi'
 import { fmtDate } from '../../../utils/dates'
 import NameCombo from './NameCombo'
+import DateInput from '../../../components/DateInput'
 
 /*
   Spreadsheet-style grid.
@@ -85,7 +86,7 @@ function Editor({ col, row, initial, onCommit, onCancel }) {
       </select>
     )
   }
-  if (col.type === 'date') return <input type="date" {...common} value={val} onChange={e => setVal(e.target.value)} />
+  if (col.type === 'date') return <DateInput {...common} autoOpen placeholder="" value={val} onChange={e => { setVal(e.target.value); finish(e.target.value, null) }} />
   return <textarea {...common} rows={1} value={val} onChange={e => { setVal(e.target.value); autosize(e.target) }} style={{ ...common.style, resize: 'none', overflow: 'hidden', display: 'block' }} />
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { todayInTz } from '../../../../utils/dates'
 import ImagePasteZone from '../../../../components/ImagePasteZone'
+import DateInput from '../../../../components/DateInput'
 
 const CHANNELS = ['LinkedIn', 'Email']
 
@@ -87,8 +88,7 @@ export default function ReplyQuickModal({ onSave, onClose }) {
           {/* Date */}
           <div>
             <label style={labelStyle}>Date</label>
-            <input
-              type="date"
+            <DateInput
               className={inputClass}
               value={fields.date}
               onChange={e => setFields(v => ({ ...v, date: e.target.value }))}

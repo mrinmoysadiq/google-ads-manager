@@ -4,6 +4,7 @@ import ChannelSelect from './ChannelSelect'
 import { addDays } from './kanban/boardModel'
 import FollowUpPicker from './FollowUpPicker'
 import toast from 'react-hot-toast'
+import DateInput from '../../../components/DateInput'
 
 const inputClass =
   'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#575ECF] transition-colors'
@@ -108,8 +109,7 @@ export default function TouchpointQuickModal({ touchpointNumber, initialData, on
           {/* Date */}
           <div>
             <label style={labelStyle(false)}>Date</label>
-            <input
-              type="date"
+            <DateInput
               className={inputClass}
               value={fields.date}
               onChange={e => setFields(v => ({ ...v, date: e.target.value }))}

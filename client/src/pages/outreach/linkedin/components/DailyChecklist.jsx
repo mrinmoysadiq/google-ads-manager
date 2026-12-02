@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { fmtDateLong, todayInTz } from '../../../../utils/dates'
+import DateInput from '../../../../components/DateInput'
 
 const LS_COLLAPSED_KEY = 'linkedin_checklist_collapsed'
 
@@ -64,8 +65,7 @@ export default function DailyChecklist({ date, rows, loading, onDateChange, onPr
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
           <button onClick={onPrevDay} title="Previous day" style={navBtnStyle}>‹</button>
-          <input
-            type="date"
+          <DateInput
             value={date || ''}
             max={todayInTz()}
             onChange={e => e.target.value && onDateChange(e.target.value)}
