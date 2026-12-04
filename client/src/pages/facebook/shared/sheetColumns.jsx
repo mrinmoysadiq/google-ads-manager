@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import api from '../../../utils/api'
-import { shortStamp } from '../../../utils/dates'
+import { fmtDate } from '../../../utils/dates'
 
 /*
   Column layout for the change-log / action-item sheets and their drawers (Meta + Google).
@@ -103,7 +103,7 @@ function customSheetCol(col) {
   const base = { key: col.key, label: col.label, width: col.width || DEFAULT_W[col.type] || 180, custom: true }
   switch (col.type) {
     case 'number': return { ...base, type: 'text', numeric: true, render: r => <span style={{ fontVariantNumeric: 'tabular-nums' }}>{r[col.key]}</span> }
-    case 'date': return { ...base, type: 'date', render: r => <span style={{ color: '#b3aea6' }}>{shortStamp(r[col.key])}</span> }
+    case 'date': return { ...base, type: 'date', render: r => <span style={{ color: '#b3aea6' }}>{fmtDate(r[col.key])}</span> }
     case 'select': return { ...base, type: 'select', options: (col.options || []).map(v => ({ value: v, label: v })), render: r => <OptionTag value={r[col.key]} /> }
     case 'check': return { ...base, type: 'check' }
     case 'longtext': return { ...base, type: 'longtext' }

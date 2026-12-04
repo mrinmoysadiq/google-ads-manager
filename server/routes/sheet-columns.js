@@ -13,7 +13,7 @@ const TYPES = ['text', 'longtext', 'number', 'date', 'select', 'check'];
 
 // [key, label, hiddenInSheet, hiddenInForm (defaults to hiddenInSheet)]
 const ACTION_BUILTINS = [
-  ['ad_account', 'Client'], ['title', 'Action item'], ['due_date', 'Due'], ['details', 'Notes'], ['requested_date', 'Requested'],
+  ['ad_account', 'Client'], ['title', 'Action item'], ['created_at', 'Added'], ['due_date', 'Due'], ['details', 'Notes'], ['requested_date', 'Requested'],
   ['status', 'Status', 1, 0], ['assignee', 'Assigned to', 1], ['priority', 'Priority', 1], ['requested_by', 'Requested by', 1],
 ];
 const BUILTINS = {
@@ -63,13 +63,24 @@ const shape = r => ({
 
 // Adds any built-in column this sheet doesn't have yet (first visit, or a built-in added later) at the end.
 function ensureBuiltins(s) {
-  const have = new Set(db.prepare('SELECT key FROM sheet_columns WHERE module = ? AND sheet = ?').all(s.module, s.sheet).map(r => r.key));
-  const missing = BUILTINS[s.id].filter(([k]) => !have.has(k));
-  if (!missing.length) return;
-  let order = db.prepare('SELECT COALESCE(MAX(sort_order), -1) AS m FROM sheet_columns WHERE module = ? AND sheet = ?').get(s.module, s.sheet).m;
+  const rows = () => db.prepare('SELECT key, sort_order FROM sheet_columns WHERE module = ? AND sheet = ? ORDER BY sort_order, id').all(s.module, s.sheet);
+  const have = new Set(rows().map(r => r.key));
+  const builtins = BUILTINS[s.id];
+  if (builtins.every(([k]) => have.has(k))) return;
   const ins = db.prepare(`INSERT OR IGNORE INTO sheet_columns (module, sheet, key, label, type, sort_order, hidden, hidden_form, is_builtin)
     VALUES (?, ?, ?, ?, 'builtin', ?, ?, ?, 1)`);
-  db.transaction(() => missing.forEach(([k, label, hidden, hiddenForm = hidden]) => ins.run(s.module, s.sheet, k, label, ++order, hidden ? 1 : 0, hiddenForm ? 1 : 0)))();
+  const shift = db.prepare('UPDATE sheet_columns SET sort_order = sort_order + 1 WHERE module = ? AND sheet = ? AND sort_order >= ?');
+  // A built-in added later goes right after the built-in before it, not at the end.
+  db.transaction(() => builtins.forEach(([k, label, hidden, hiddenForm = hidden], i) => {
+    if (have.has(k)) return;
+    const current = rows();
+    const prevKey = builtins.slice(0, i).reverse().map(([pk]) => pk).find(pk => current.some(r => r.key === pk));
+    const prev = current.find(r => r.key === prevKey);
+    const order = prev ? prev.sort_order + 1 : (current.length ? current[0].sort_order : 0);
+    shift.run(s.module, s.sheet, order);
+    ins.run(s.module, s.sheet, k, label, order, hidden ? 1 : 0, hiddenForm ? 1 : 0);
+    have.add(k);
+  }))();
 }
 
 const list = s => db.prepare('SELECT * FROM sheet_columns WHERE module = ? AND sheet = ? ORDER BY sort_order, id').all(s.module, s.sheet).map(shape);

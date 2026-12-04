@@ -141,7 +141,7 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: `1px solid ${C.border}` }}>
           <div>
             <h2 style={{ margin: 0, color: C.text, fontSize: 19, fontWeight: 650 }}>{isEdit ? 'Action item' : 'New action item'}</h2>
-            {isEdit && item.created_by && <p style={{ margin: '2px 0 0', color: C.muted, fontSize: 13.5 }}>Added by {item.created_by} · {fmtDateTime(item.created_at?.replace(' ', 'T') + 'Z')}</p>}
+            {isEdit && item.created_at && <p style={{ margin: '2px 0 0', color: C.muted, fontSize: 13.5 }}>Added {fmtDateTime(item.created_at.replace(' ', 'T') + 'Z')}{item.created_by ? ` by ${item.created_by}` : ''}</p>}
           </div>
           <button onClick={requestClose} aria-label="Close" style={btn.icon}>
             <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>

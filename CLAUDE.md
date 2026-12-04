@@ -420,6 +420,8 @@ PATCH  /settings
   `formLayout`), `ColumnsManager.jsx` (rename, drag/arrow reorder, Sheet / Form toggles, add / delete) and `CustomFields.jsx`.
   The sheets open the manager from the "+" header cell and resize columns by dragging header edges (`SheetGrid` `onResize`);
   drawers have "Customize fields". A drawer keeps its own wording for a built-in field until the column is renamed.
+- Action items show an **Added** column (`created_at`, read-only) by default. A built-in added to `BUILTINS` later is slotted in
+  right after the built-in before it in existing layouts.
 - A new built-in field needs an entry in `BUILTINS`, a def in `LogSheets.jsx` and an `L.shows(key)` guard in its drawer.
 
 ## 6c. Tracking check (`/tracking`)
