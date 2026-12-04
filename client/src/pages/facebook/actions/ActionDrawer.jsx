@@ -16,6 +16,7 @@ const blank = (seed = {}) => ({
   title: '',
   details: '',
   requested_by: '',
+  added_date: todayLocal(),
   requested_date: todayLocal(),
   due_date: '',
   priority: 'normal',
@@ -29,6 +30,7 @@ const fromItem = i => ({
   title: i.title || '',
   details: i.details || '',
   requested_by: i.requested_by || '',
+  added_date: i.added_date || i.created_at?.slice(0, 10) || '',
   requested_date: i.requested_date || '',
   due_date: i.due_date || '',
   priority: i.priority || 'normal',
@@ -178,8 +180,12 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
               placeholder="Details" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
           </div>}
 
-          {(L.shows('requested_date') || L.shows('due_date')) && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          {(L.shows('added_date') || L.shows('requested_date') || L.shows('due_date')) && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+              {L.shows('added_date') && <div>
+                <label style={labelStyle}>{L.label('added_date', 'Added on')}</label>
+                <DateInput value={form.added_date} required onChange={e => set('added_date', e.target.value || todayLocal())} style={inputStyle()} />
+              </div>}
               {L.shows('requested_date') && <div>
                 <label style={labelStyle}>{L.label('requested_date', 'Requested on')}</label>
                 <DateInput value={form.requested_date} onChange={e => set('requested_date', e.target.value)} style={inputStyle()} />

@@ -13,7 +13,7 @@ const TYPES = ['text', 'longtext', 'number', 'date', 'select', 'check'];
 
 // [key, label, hiddenInSheet, hiddenInForm (defaults to hiddenInSheet)]
 const ACTION_BUILTINS = [
-  ['ad_account', 'Client'], ['title', 'Action item'], ['created_at', 'Added'], ['due_date', 'Due'], ['details', 'Notes'], ['requested_date', 'Requested'],
+  ['ad_account', 'Client'], ['title', 'Action item'], ['added_date', 'Added'], ['due_date', 'Due'], ['details', 'Notes'], ['requested_date', 'Requested'],
   ['status', 'Status', 1, 0], ['assignee', 'Assigned to', 1], ['priority', 'Priority', 1], ['requested_by', 'Requested by', 1],
 ];
 const BUILTINS = {

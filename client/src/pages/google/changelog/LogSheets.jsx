@@ -5,7 +5,7 @@ import ColumnsManager from '../../facebook/shared/ColumnsManager'
 import { customPatch, layoutColumns, useSheetColumns, withCustom } from '../../facebook/shared/sheetColumns'
 import { C, CAMPAIGN_TYPES, CHANGE_TYPES, LEVELS, campaignTypeMeta, initials, isPmax, levelMeta, typeMeta } from '../shared/gUi'
 import { NAME_KIND, PARENT_OF, nameOptions, parentsFor, useSavedNames } from '../shared/names'
-import { todayLocal, shortStamp, fmtDate } from '../../../utils/dates'
+import { todayLocal, shortStamp } from '../../../utils/dates'
 import { PRIORITIES, STATUSES, dueInfo } from '../../facebook/actions/actionUi'
 
 // Soft coloured tag, Airtable-style.
@@ -145,8 +145,7 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'title', label: 'Action item', width: 340, type: 'longtext', placeholder: 'What does the client want?',
       render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500, textDecoration: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.3)' }}>{r.title}</span> },
-    { key: 'created_at', label: 'Added', width: 120, type: 'text', editable: false,
-      render: r => <span style={{ color: '#b3aea6' }} title={`Added${r.created_by ? ` by ${r.created_by}` : ''}`}>{fmtDate(r.created_at.replace(' ', 'T') + 'Z')}</span> },
+    { key: 'added_date', label: 'Added', width: 120, type: 'date', render: r => <DateCell value={r.added_date} /> },
     { key: 'due_date', label: 'Due', width: 160, type: 'date',
       render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text, fontWeight: d?.late ? 600 : 400 }}>{d?.label}</span> } },
     { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.details}</span> },
@@ -160,7 +159,7 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
   ], [showAccount, accounts, buyers, me])
   const columns = useMemo(() => layoutColumns(defs, layout.cols, [{ key: '__done', label: '', width: 48, type: 'check', sticky: true }]), [defs, layout.cols])
 
-  const rows = useMemo(() => withCustom(items).map(i => ({ ...i, __done: i.status === 'done' })), [items])
+  const rows = useMemo(() => withCustom(items).map(i => ({ ...i, added_date: i.added_date || i.created_at?.slice(0, 10) || null, __done: i.status === 'done' })), [items])
   const rowStyle = useCallback(r => r.status === 'done' ? { opacity: 0.5 } : null, [])
   return (
     <>

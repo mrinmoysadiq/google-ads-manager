@@ -374,7 +374,7 @@ router.get('/change-log/export', (req, res) => {
 
 const ACTION_STATUSES = ['todo', 'in_progress', 'done'];
 const ACTION_PRIORITIES = ['low', 'normal', 'high'];
-const ACTION_FIELDS = ['ad_account', 'title', 'details', 'requested_by', 'requested_date', 'due_date', 'priority', 'assignee'];
+const ACTION_FIELDS = ['ad_account', 'title', 'details', 'requested_by', 'requested_date', 'due_date', 'priority', 'assignee', 'added_date'];
 
 const ACTION_SELECT = `
   SELECT ai.*, a.id AS account_id, a.folder_id, f.name AS folder_name, f.color AS folder_color,
@@ -426,10 +426,11 @@ router.post('/action-items', (req, res) => {
     if (!a.title) throw badRequest('Describe what needs doing');
     const status = ACTION_STATUSES.includes(req.body.status) && req.body.status !== 'done' ? req.body.status : 'todo';
     const r = db.prepare(`
-      INSERT INTO gads_action_items (ad_account, title, details, requested_by, requested_date, due_date, priority, assignee, status, created_by)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO gads_action_items (ad_account, title, details, requested_by, requested_date, due_date, priority, assignee, status, created_by, added_date)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(a.ad_account ?? null, a.title, a.details ?? null, a.requested_by ?? null, a.requested_date ?? null,
-      a.due_date ?? null, a.priority || 'normal', a.assignee ?? null, status, getRequestUser(req)?.name || null);
+      a.due_date ?? null, a.priority || 'normal', a.assignee ?? null, status, getRequestUser(req)?.name || null,
+      a.added_date || new Date().toISOString().slice(0, 10));
     applyCustom('google', 'actions', r.lastInsertRowid, req.body.custom_fields);
     res.status(201).json(actionRow(r.lastInsertRowid));
   } catch (err) { fail(res, err, 'Failed to create action item'); }
@@ -440,6 +441,7 @@ router.patch('/action-items/:id', (req, res) => {
     const item = db.prepare('SELECT * FROM gads_action_items WHERE id = ?').get(req.params.id);
     if (!item) return res.status(404).json({ error: 'Action item not found' });
     const next = { ...item, ...cleanAction(req.body) };
+    if (!next.added_date) next.added_date = item.added_date || (item.created_at || '').slice(0, 10) || null;
     if (!next.title) throw badRequest('Describe what needs doing');
     let status = item.status;
     if (req.body.status !== undefined) {
@@ -453,7 +455,7 @@ router.patch('/action-items/:id', (req, res) => {
     db.transaction(() => {
       db.prepare(`
         UPDATE gads_action_items SET ad_account = ?, title = ?, details = ?, requested_by = ?, requested_date = ?, due_date = ?,
-          priority = ?, assignee = ?, status = ?, updated_at = CURRENT_TIMESTAMP,
+          priority = ?, assignee = ?, added_date = ?, status = ?, updated_at = CURRENT_TIMESTAMP,
           completed_at = CASE WHEN ? THEN NULL ELSE completed_at END,
           completed_by = CASE WHEN ? THEN NULL ELSE completed_by END,
           change_log_id = CASE WHEN ? THEN NULL ELSE change_log_id END

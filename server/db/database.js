@@ -1030,6 +1030,14 @@ function initializeDatabase() {
   ['fb_change_log', 'fb_action_items', 'gads_change_log', 'gads_action_items'].forEach(t => {
     try { db.exec(`ALTER TABLE ${t} ADD COLUMN custom_fields TEXT`); } catch (e) { /* already exists */ }
   });
+  // Action items: the editable date an item was added (defaults to today; old rows take their created_at date).
+  ['fb_action_items', 'gads_action_items'].forEach(t => {
+    try { db.exec(`ALTER TABLE ${t} ADD COLUMN added_date TEXT`); } catch (e) { /* already exists */ }
+    db.exec(`UPDATE ${t} SET added_date = substr(created_at, 1, 10) WHERE added_date IS NULL AND created_at IS NOT NULL`);
+  });
+  // The read-only "Added" column (created_at) became the editable added_date.
+  db.exec("UPDATE OR IGNORE sheet_columns SET key = 'added_date' WHERE sheet = 'actions' AND key = 'created_at'");
+  db.exec("DELETE FROM sheet_columns WHERE sheet = 'actions' AND key = 'created_at'");
 
   // ── App Users (JWT auth) ─────────────────────────────────────────────────
   db.prepare(`CREATE TABLE IF NOT EXISTS app_users (
