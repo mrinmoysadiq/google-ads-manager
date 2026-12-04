@@ -5,11 +5,13 @@ import { isAdmin } from '../../utils/auth'
 import { trkApi } from './trkApi'
 import {
   C, btn, inputStyle, apiError, todayStr, longDate, isWorkday, dueAt, durationLabel, fmtTime, timeOf, shortDate,
-  sinceLabel, clientDayState, STATE_META, platformMeta,
+  sinceLabel, clientDayState, STATE_META, platformMeta, PHONE_SLOTS, phoneKey, numbersFilled, numbersMatch,
 } from './trkUi'
-import { Page, PlatformTag, Dot, Empty, Loading, Thumbs, ShotDrop, InformBox, linkBtn, Kbd } from './TrkParts'
+import { Page, PlatformTag, Dot, Empty, Loading, Thumbs, ShotDrop, InformBox, linkBtn, Kbd, NumbersTable } from './TrkParts'
 
 const key = (clientId, stepId) => `${clientId}:${stepId}`
+// The server writes "Numbers don't match: …" when a phone match is saved broken without a note; don't carry it into an edit.
+const savedNote = (check, phone) => (phone && check?.note?.startsWith("Numbers don't match:") ? '' : check?.note || '')
 
 // The tracking specialist's daily screen: a queue of clients on the left, the selected client's
 // steps on the right. Every step needs a screenshot and a Working / Broken result.
@@ -88,15 +90,24 @@ export default function TrkToday() {
     const k = key(c.id, stepId)
     const draft = draftOf(k)
     const existing = checksByKey.get(k)
-    const note = (draft.note ?? existing?.note ?? '').trim()
+    const phone = stepsById.get(stepId)?.kind === 'phone_match'
+    const note = (draft.note ?? savedNote(existing, phone)).trim()
+    const numbers = phone ? { ...(existing?.numbers || {}), ...(draft.numbers || {}) } : undefined
+    if (phone) {
+      const missing = PHONE_SLOTS.find(sl => phoneKey(numbers[sl.key]).length < 7)
+      if (missing) return toast.error(`Enter the ${missing.short} number`)
+      const noShot = PHONE_SLOTS.find(sl => !draft.pending.some(p => p.slot === sl.key) && !existing?.shots?.some(x => x.slot === sl.key))
+      if (noShot) return toast.error(`Add a screenshot of the ${noShot.short} number`)
+      if (status === 'working' && !numbersMatch(numbers)) return toast.error("The numbers don't match — mark it Broken")
+    }
     if (!draft.pending.length && !existing?.shots?.length) return toast.error('Add a screenshot first')
     if (existing && existing.status !== status && !draft.pending.length) return toast.error(`Add a new screenshot that shows it's ${status === 'working' ? 'working now' : 'broken'}`)
-    if (status === 'broken' && !note) return toast.error("Say what's broken in the note")
+    if (status === 'broken' && !note && !(phone && !numbersMatch(numbers))) return toast.error("Say what's broken in the note")
     setSaving(k + status)
     try {
       const r = await trkApi.saveCheck({
-        date, client_id: c.id, step_id: stepId, status, note,
-        images: draft.pending.map(p => ({ data: p.data, width: p.width, height: p.height })),
+        date, client_id: c.id, step_id: stepId, status, note, numbers,
+        images: draft.pending.map(p => ({ data: p.data, width: p.width, height: p.height, slot: p.slot })),
       })
       const nextChecks = [...data.checks.filter(x => x.id !== r.check.id), r.check]
       let nextIssues = data.open_issues
@@ -321,7 +332,7 @@ function OpenIssuesStrip({ issues, onPick, informName }) {
 
 function StepCard({ n, step, check, issue, draft, editing, active, saving, informName, sKey, onActivate, onDraft, onEdit, onCancelEdit, onSave, onDelete, onIssueChange }) {
   const open = !check || editing
-  const note = draft.note ?? check?.note ?? ''
+  const note = draft.note ?? savedNote(check, step.kind === 'phone_match')
   const hasShot = draft.pending.length > 0 || (check?.shots?.length > 0 && !editing) || (editing && check?.shots?.length > 0)
   const status = check?.status
   const border = active && open ? 'rgba(101,219,56,0.55)' : status === 'broken' && !open ? 'rgba(239,68,68,0.4)' : C.border
@@ -362,15 +373,21 @@ function StepCard({ n, step, check, issue, draft, editing, active, saving, infor
 
           {open ? (
             <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {editing && check?.shots?.length > 0 && (
-                <div>
-                  <Thumbs shots={check.shots} size={44} />
-                </div>
+              {step.kind === 'phone_match' ? (
+                <PhoneMatch check={check} draft={draft} editing={editing} active={active} onActivate={onActivate} onDraft={onDraft} />
+              ) : (
+                <>
+                  {editing && check?.shots?.length > 0 && (
+                    <div>
+                      <Thumbs shots={check.shots} size={44} />
+                    </div>
+                  )}
+                  <ShotDrop listening={active} pending={draft.pending}
+                    label={editing ? 'New screenshot' : 'Screenshot'}
+                    onAdd={imgs => { onActivate(); onDraft({ pending: [...draft.pending, ...imgs] }) }}
+                    onRemove={s => onDraft({ pending: draft.pending.filter(p => p.id !== s.id) })} />
+                </>
               )}
-              <ShotDrop listening={active} pending={draft.pending}
-                label={editing ? 'New screenshot' : 'Screenshot'}
-                onAdd={imgs => { onActivate(); onDraft({ pending: [...draft.pending, ...imgs] }) }}
-                onRemove={s => onDraft({ pending: draft.pending.filter(p => p.id !== s.id) })} />
               <textarea value={note} onChange={e => onDraft({ note: e.target.value })} rows={1}
                 placeholder="Note"
                 style={{ ...inputStyle(false), resize: 'vertical', minHeight: 40, fontSize: 14 }} />
@@ -388,7 +405,8 @@ function StepCard({ n, step, check, issue, draft, editing, active, saving, infor
             </div>
           ) : (
             <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <Thumbs shots={check.shots} size={48} />
+              {step.kind === 'phone_match' && check.numbers && <NumbersTable numbers={check.numbers} shots={check.shots} />}
+              {step.kind !== 'phone_match' && <Thumbs shots={check.shots} size={48} />}
               {check.note && <div style={{ color: '#c9c4bb', fontSize: 13.5, whiteSpace: 'pre-wrap' }}>{check.note}</div>}
               {status === 'broken' && issue && <InformBox issue={issue} informName={informName} onChange={onIssueChange} />}
               <div style={{ display: 'flex', gap: 16 }}>
@@ -407,4 +425,60 @@ function StepNumber({ n, status }) {
   if (status === 'working') return <span style={{ ...circle(28), background: C.workingSoft, color: C.working, border: '1px solid rgba(34,197,94,0.4)', fontSize: 14 }}>✓</span>
   if (status === 'broken') return <span style={{ ...circle(28), background: C.brokenSoft, color: '#f87171', border: '1px solid rgba(239,68,68,0.4)', fontSize: 14 }}>✕</span>
   return <span style={{ ...circle(28), border: `1px solid ${C.borderStrong}`, color: C.muted, fontSize: 13 }}>{n}</span>
+}
+
+// Phone number match: a row per source with the number and its screenshot. ⌘V lands in the active row,
+// then moves to the next row that still needs a screenshot.
+function PhoneMatch({ check, draft, editing, active, onActivate, onDraft }) {
+  const numbers = { ...(check?.numbers || {}), ...(draft.numbers || {}) }
+  const hasShot = key => draft.pending.some(p => p.slot === key) || (check?.shots || []).some(s => s.slot === key)
+  const [slot, setSlot] = useState(() => (PHONE_SLOTS.find(s => !hasShot(s.key)) || PHONE_SLOTS[0]).key)
+  const filled = numbersFilled(numbers)
+  const match = numbersMatch(numbers)
+  const landing = numbers.landing
+
+  const add = (key, imgs) => {
+    onActivate()
+    const pending = [...draft.pending, ...imgs.map(i => ({ ...i, slot: key }))]
+    onDraft({ pending })
+    const next = PHONE_SLOTS.find(s => s.key !== key && !pending.some(p => p.slot === s.key) && !(check?.shots || []).some(x => x.slot === s.key))
+    if (next) setSlot(next.key)
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {PHONE_SLOTS.map(s => {
+        const v = numbers[s.key] || ''
+        const off = filled && !match && s.key !== 'landing' && v && phoneKey(v) !== phoneKey(landing)
+        const saved = editing ? (check?.shots || []).filter(x => x.slot === s.key) : []
+        const sel = active && slot === s.key
+        return (
+          <div key={s.key} onMouseDown={() => setSlot(s.key)} onFocusCapture={() => setSlot(s.key)}
+            style={{ display: 'grid', gridTemplateColumns: 'minmax(150px, 190px) minmax(150px, 210px) 1fr', gap: 10, alignItems: 'start',
+              padding: 8, borderRadius: 10, background: sel ? 'rgba(101,219,56,0.04)' : 'rgba(255,255,255,0.015)', border: `1px solid ${sel ? 'rgba(101,219,56,0.25)' : C.border}` }}
+            className="trk-phone-row">
+            <div style={{ paddingTop: 9, color: C.text, fontSize: 13.5, fontWeight: 600 }}>{s.label}</div>
+            <input value={v} onChange={e => onDraft({ numbers: { ...(draft.numbers || {}), [s.key]: e.target.value } })}
+              placeholder="Number" inputMode="tel" aria-label={`${s.short} number`}
+              style={{ ...inputStyle(false), fontSize: 14, fontVariantNumeric: 'tabular-nums', borderColor: off ? 'rgba(239,68,68,0.6)' : undefined }} />
+            <div style={{ minWidth: 0 }}>
+              {saved.length > 0 && <div style={{ marginBottom: 6 }}><Thumbs shots={saved} size={40} /></div>}
+              <ShotDrop compact listening={sel} label={hasShot(s.key) ? 'Add another' : 'Screenshot'}
+                pending={draft.pending.filter(p => p.slot === s.key)}
+                onAdd={imgs => add(s.key, imgs)}
+                onRemove={x => onDraft({ pending: draft.pending.filter(p => p.id !== x.id) })} />
+            </div>
+          </div>
+        )
+      })}
+      {filled && (
+        <div style={{ padding: '8px 12px', borderRadius: 8, fontSize: 13.5, fontWeight: 600,
+          background: match ? C.workingSoft : C.brokenSoft, color: match ? C.working : '#f87171',
+          border: `1px solid ${match ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)'}` }}>
+          {match ? '✓ All three numbers match' : "✕ The numbers don't match — mark it Broken"}
+        </div>
+      )}
+      <style>{`@media (max-width: 760px) { .trk-phone-row { grid-template-columns: 1fr !important; } }`}</style>
+    </div>
+  )
 }

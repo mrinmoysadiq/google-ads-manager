@@ -340,7 +340,7 @@ function StepsSection({ steps, setSteps, onEdit }) {
 
 function StepModal({ step, onClose, onSaved, onDeleted }) {
   const isNew = !step.id
-  const [f, setF] = useState({ label: step.label || '', platform: step.platform || 'site', help: step.help || '' })
+  const [f, setF] = useState({ label: step.label || '', platform: step.platform || 'site', help: step.help || '', kind: step.kind || 'standard' })
   const [saving, setSaving] = useState(false)
   const save = async () => {
     if (!f.label.trim()) return toast.error('Name the step')
@@ -377,6 +377,19 @@ function StepModal({ step, onClose, onSaved, onDeleted }) {
               </button>
             ))}
           </div>
+        </div>
+        <div>
+          <label style={labelStyle}>Proof</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {[['standard', 'Screenshot'], ['phone_match', 'Phone numbers match']].map(([v, label]) => (
+              <button key={v} type="button" onClick={() => setF({ ...f, kind: v })}
+                style={{ flex: 1, padding: '9px 10px', borderRadius: 8, cursor: 'pointer', fontSize: 14, fontWeight: 600,
+                  border: `1px solid ${f.kind === v ? C.accentText : C.borderStrong}`, background: f.kind === v ? 'rgba(87,94,207,0.15)' : 'transparent', color: f.kind === v ? C.text : C.muted }}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {f.kind === 'phone_match' && <div style={{ color: C.muted, fontSize: 12.5, marginTop: 6 }}>Landing page, Google Ads call asset and GHL number, each with a screenshot. They must match to mark it Working.</div>}
         </div>
         <div>
           <label style={labelStyle}>How to check it</label>

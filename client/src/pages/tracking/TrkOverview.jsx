@@ -8,7 +8,7 @@ import {
   C, btn, apiError, todayStr, addDays, longDate, dayLabel, isWorkday, dueAt, durationLabel, fmtTime, timeOf, shortDate,
   clientDayState, sinceLabel, QUICK_SECONDS,
 } from './trkUi'
-import { Page, PlatformTag, Dot, Empty, Loading, Thumbs, InformBox } from './TrkParts'
+import { Page, PlatformTag, Dot, Empty, Loading, Thumbs, InformBox, NumbersTable } from './TrkParts'
 import DateInput from '../../components/DateInput'
 
 const key = (c, s) => `${c}:${s}`
@@ -270,7 +270,8 @@ function CheckDetail({ client, step, check, issue, date, informName, quick, onIs
           {quick && <span style={{ color: C.open, fontSize: 13 }}>· ⚡ saved within {QUICK_SECONDS}s of the previous step</span>}
         </div>
         {check?.note && <div style={{ color: C.text, fontSize: 14, whiteSpace: 'pre-wrap', background: 'rgba(255,255,255,0.03)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '10px 12px' }}>{check.note}</div>}
-        {check?.shots?.length > 0 && <Thumbs shots={check.shots} size={110} />}
+        {step.kind === 'phone_match' && check?.numbers && <NumbersTable numbers={check.numbers} shots={check.shots} />}
+        {step.kind !== 'phone_match' && check?.shots?.length > 0 && <Thumbs shots={check.shots} size={110} />}
         {issue && (
           <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 14 }}>
             <div style={{ color: C.open, fontWeight: 700, fontSize: 14 }}>Open issue · broken since {shortDate(issue.opened_date)} ({sinceLabel(issue)})</div>

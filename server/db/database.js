@@ -1189,6 +1189,24 @@ function initializeDatabase() {
     db.pragma('foreign_keys = ON');
     console.log('Purged old tracking audit + learning data');
   }
+
+  // Phone number match: a step kind where the specialist enters the call tracking number from the landing
+  // page, the Google Ads call asset and GHL, with a screenshot of each (trk_shots.slot), and they must match.
+  try { db.exec(`ALTER TABLE trk_steps ADD COLUMN kind TEXT NOT NULL DEFAULT 'standard'`); } catch (e) { /* exists */ }
+  try { db.exec('ALTER TABLE trk_checks ADD COLUMN numbers TEXT'); } catch (e) { /* exists */ }
+  try { db.exec('ALTER TABLE trk_shots ADD COLUMN slot TEXT'); } catch (e) { /* exists */ }
+  if (!db.prepare("SELECT 1 FROM app_migrations WHERE name = 'trk_phone_match_step'").get()) {
+    db.transaction(() => {
+      if (!db.prepare("SELECT 1 FROM trk_steps WHERE kind = 'phone_match'").get()) {
+        const max = db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS m FROM trk_steps').get().m;
+        db.prepare("INSERT INTO trk_steps (label, platform, help, sort_order, kind) VALUES (?, 'google', ?, ?, 'phone_match')").run(
+          'Call tracking numbers match',
+          'The phone number on the landing page, the Google Ads call asset and the GHL tracking number must be the same. Enter each number and add a screenshot of where you found it.',
+          max + 1);
+      }
+      db.prepare("INSERT INTO app_migrations (name) VALUES ('trk_phone_match_step')").run();
+    })();
+  }
 }
 
 module.exports = { db, initializeDatabase };

@@ -115,3 +115,15 @@ export function imageFilesFrom(dataTransfer) {
   if (files.length) return files
   return [...(dataTransfer.items || [])].filter(i => i.kind === 'file' && i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean)
 }
+
+// ─── phone number match steps (step.kind === 'phone_match') ─────────────────
+// One number + a screenshot per source; all three must be the same number.
+export const PHONE_SLOTS = [
+  { key: 'landing', label: 'Landing page', short: 'Landing page' },
+  { key: 'ads', label: 'Google Ads call asset', short: 'Call asset' },
+  { key: 'ghl', label: 'GHL tracking number', short: 'GHL' },
+]
+// Compare on the last 10 digits so "+1 (555) 123-4567" and "555.123.4567" count as the same.
+export const phoneKey = v => String(v || '').replace(/\D/g, '').slice(-10)
+export const numbersFilled = n => PHONE_SLOTS.every(s => phoneKey(n?.[s.key]).length >= 7)
+export const numbersMatch = n => numbersFilled(n) && PHONE_SLOTS.every(s => phoneKey(n[s.key]) === phoneKey(n.landing))

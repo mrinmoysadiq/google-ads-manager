@@ -4,7 +4,7 @@ import { ModuleNav, MarkTile } from '../../components/ModuleChrome'
 import toast from 'react-hot-toast'
 import { isAdmin } from '../../utils/auth'
 import { trkApi } from './trkApi'
-import { C, btn, platformMeta, shotSrc, timeOf, shortDate, compressImage, imageFilesFrom } from './trkUi'
+import { C, btn, platformMeta, shotSrc, timeOf, shortDate, compressImage, imageFilesFrom, PHONE_SLOTS, phoneKey } from './trkUi'
 
 // ─── module tab bar ──────────────────────────────────────────────────────────
 
@@ -271,3 +271,25 @@ export function InformBox({ issue, informName, onChange, compact }) {
 }
 
 export const linkBtn = { background: 'none', border: 'none', padding: 0, color: C.accentText, fontSize: 13, cursor: 'pointer', fontWeight: 500 }
+
+// Saved numbers with their screenshots, ✓ / ✕ against the landing page number.
+export function NumbersTable({ numbers, shots = [] }) {
+  const base = phoneKey(numbers.landing)
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      {PHONE_SLOTS.map(s => {
+        const ok = phoneKey(numbers[s.key]) === base
+        const own = shots.filter(x => x.slot === s.key)
+        return (
+          <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span style={{ width: 18, color: ok ? C.working : '#f87171', fontWeight: 700 }}>{ok ? '✓' : '✕'}</span>
+            <span style={{ width: 170, color: C.muted, fontSize: 13 }}>{s.label}</span>
+            <span style={{ minWidth: 130, color: ok ? C.text : '#f87171', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{numbers[s.key] || '—'}</span>
+            {own.length > 0 && <Thumbs shots={own} size={36} />}
+          </div>
+        )
+      })}
+      {shots.some(x => !x.slot) && <Thumbs shots={shots.filter(x => !x.slot)} size={36} />}
+    </div>
+  )
+}

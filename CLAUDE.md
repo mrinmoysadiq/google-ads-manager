@@ -433,6 +433,11 @@ Dec 2026 — their data was purged once at startup (`purge_old_tracking_and_lear
   works. **Every step needs at least one screenshot** (enforced server-side in `PUT /api/tracking/checks`); Broken needs a note.
 - A tracking client links an optional Google Ads account (`accounts`) and/or Meta ad account (`fb_ad_accounts`). Steps have a
   platform: `site` steps apply to every client, `google` / `meta` steps only when that account is linked (`stepApplies`).
+- **Phone number match** steps (`trk_steps.kind = 'phone_match'`, seeded once as "Call tracking numbers match", Google):
+  the specialist enters the landing-page number, the Google Ads call asset number and the GHL tracking number
+  (`trk_checks.numbers` JSON `{ landing, ads, ghl }`) with at least one screenshot each (`trk_shots.slot`). Numbers are
+  compared on their last 10 digits; Working is refused unless all three match. Saved Broken without a note gets an
+  automatic "Numbers don't match: …" note. Admin → Settings → step "Proof" switches a step between Screenshot and this.
 - Broken step → opens a `trk_issues` row (or reuses the open one for that client + step). The UI then demands
   "Inform <inform_name> on ClickUp now" (copy message + "I've informed" → `informed_at`; no ClickUp API). Checking the step
   Working again (any day) closes the issue; the Issues page can also close it with a fix screenshot.
@@ -473,9 +478,9 @@ fb_ad_accounts: id, name, active
 ### Tracking check
 ```sql
 trk_clients: id, name, gads_account_id → accounts, meta_account_id → fb_ad_accounts, website, test_notes, active
-trk_steps: id, label, platform (site|google|meta), help, sort_order, active
-trk_checks: id, date, client_id, step_id, status (working|broken), note, checked_by, checked_at, issue_id — UNIQUE(date, client_id, step_id)
-trk_shots: id, check_id, issue_id, kind (check|fix), status, file, uploaded_by, created_at
+trk_steps: id, label, platform (site|google|meta), kind (standard|phone_match), help, sort_order, active
+trk_checks: id, date, client_id, step_id, status (working|broken), note, numbers (JSON, phone_match), checked_by, checked_at, issue_id — UNIQUE(date, client_id, step_id)
+trk_shots: id, check_id, issue_id, kind (check|fix), status, slot (landing|ads|ghl), file, uploaded_by, created_at
 trk_issues: id, client_id, step_id, status (open|fixed), opened_date/at/by, note, informed_at/by, fixed_at/by, fix_note
 trk_settings: key/value (due_time, workdays, retention_days, inform_name)
 app_migrations: name — one-time data migrations that already ran

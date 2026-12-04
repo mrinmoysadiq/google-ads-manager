@@ -19,6 +19,20 @@ fs.mkdirSync(SHOT_DIR, { recursive: true });
 const PLATFORMS = ['site', 'google', 'meta'];
 const STATUSES = ['working', 'broken'];
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+const KINDS = ['standard', 'phone_match'];
+
+// Phone number match steps: one number + at least one screenshot per source.
+const PHONE_SLOTS = [['landing', 'Landing page'], ['ads', 'Google Ads call asset'], ['ghl', 'GHL']];
+// Compare on the last 10 digits so "+1 (555) 123-4567" and "555.123.4567" count as the same number.
+const phoneKey = v => String(v || '').replace(/\D/g, '').slice(-10);
+function cleanNumbers(raw) {
+  const out = {};
+  PHONE_SLOTS.forEach(([k]) => { out[k] = String(raw?.[k] || '').trim(); });
+  return out;
+}
+const numbersMatch = n => PHONE_SLOTS.every(([k]) => phoneKey(n[k]) && phoneKey(n[k]) === phoneKey(n.landing));
+const parseNumbers = v => { if (!v) return null; try { return JSON.parse(v); } catch { return null; } };
+const checkOut = (c, shots) => ({ ...c, numbers: parseNumbers(c.numbers), shots });
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -60,18 +74,19 @@ function writeImage(dataUrl) {
 }
 
 function saveImages(images, cols) {
-  const ins = db.prepare(`INSERT INTO trk_shots (check_id, issue_id, kind, status, file, width, height, bytes, uploaded_by, created_at)
-    VALUES (@check_id, @issue_id, @kind, @status, @file, @width, @height, @bytes, @uploaded_by, @created_at)`);
+  const ins = db.prepare(`INSERT INTO trk_shots (check_id, issue_id, kind, status, file, width, height, bytes, uploaded_by, created_at, slot)
+    VALUES (@check_id, @issue_id, @kind, @status, @file, @width, @height, @bytes, @uploaded_by, @created_at, @slot)`);
   return images.map(img => {
     const src = typeof img === 'string' ? { data: img } : img || {};
     const { file, bytes } = writeImage(src.data);
-    ins.run({ check_id: null, issue_id: null, status: null, width: Number(src.width) || null, height: Number(src.height) || null, ...cols, file, bytes, created_at: nowIso() });
+    const slot = PHONE_SLOTS.some(([k]) => k === src.slot) ? src.slot : null;
+    ins.run({ check_id: null, issue_id: null, status: null, width: Number(src.width) || null, height: Number(src.height) || null, ...cols, file, bytes, slot, created_at: nowIso() });
     return file;
   });
 }
 
 const shotOut = s => ({
-  id: s.id, kind: s.kind, status: s.status, check_id: s.check_id, issue_id: s.issue_id,
+  id: s.id, kind: s.kind, status: s.status, check_id: s.check_id, issue_id: s.issue_id, slot: s.slot || null,
   url: s.file ? `/tracking/shots/${s.file}` : null, expired: !s.file,
   width: s.width, height: s.height, uploaded_by: s.uploaded_by, created_at: s.created_at,
 });
@@ -234,8 +249,9 @@ router.post('/steps', adminOnly, handle((req, res) => {
   if (!clean(b.label)) return res.status(400).json({ error: 'Step name is required' });
   if (!PLATFORMS.includes(b.platform)) return res.status(400).json({ error: 'Pick where the step is checked' });
   const max = db.prepare('SELECT COALESCE(MAX(sort_order), 0) AS m FROM trk_steps').get().m;
-  const id = db.prepare('INSERT INTO trk_steps (label, platform, help, sort_order) VALUES (?, ?, ?, ?)')
-    .run(clean(b.label), b.platform, clean(b.help), max + 1).lastInsertRowid;
+  const kind = KINDS.includes(b.kind) ? b.kind : 'standard';
+  const id = db.prepare('INSERT INTO trk_steps (label, platform, help, sort_order, kind) VALUES (?, ?, ?, ?, ?)')
+    .run(clean(b.label), b.platform, clean(b.help), max + 1, kind).lastInsertRowid;
   const s = db.prepare('SELECT * FROM trk_steps WHERE id = ?').get(id);
   res.status(201).json({ ...s, active: !!s.active });
 }));
@@ -249,10 +265,11 @@ router.patch('/steps/:id', adminOnly, handle((req, res) => {
     platform: b.platform !== undefined ? b.platform : cur.platform,
     help: b.help !== undefined ? clean(b.help) : cur.help,
     active: b.active !== undefined ? (b.active ? 1 : 0) : cur.active,
+    kind: KINDS.includes(b.kind) ? b.kind : cur.kind || 'standard',
   };
   if (!next.label) return res.status(400).json({ error: 'Step name is required' });
   if (!PLATFORMS.includes(next.platform)) return res.status(400).json({ error: 'Pick where the step is checked' });
-  db.prepare('UPDATE trk_steps SET label=@label, platform=@platform, help=@help, active=@active WHERE id=@id').run({ ...next, id: cur.id });
+  db.prepare('UPDATE trk_steps SET label=@label, platform=@platform, help=@help, active=@active, kind=@kind WHERE id=@id').run({ ...next, id: cur.id });
   const s = db.prepare('SELECT * FROM trk_steps WHERE id = ?').get(cur.id);
   res.json({ ...s, active: !!s.active });
 }));
@@ -291,7 +308,7 @@ router.get('/day', handle((req, res) => {
     settings: settings(),
     steps: steps.map(s => ({ ...s, active: !!s.active })),
     clients,
-    checks: checks.map(c => ({ ...c, shots: shots.filter(s => s.check_id === c.id).map(shotOut) })),
+    checks: checks.map(c => checkOut(c, shots.filter(s => s.check_id === c.id).map(shotOut))),
     open_issues: openIssues,
     fixed_today: fixedToday,
   });
@@ -308,13 +325,28 @@ router.put('/checks', handle((req, res) => {
   const step = db.prepare('SELECT * FROM trk_steps WHERE id = ?').get(b.step_id);
   if (!client || !step) return res.status(404).json({ error: 'Client or step not found' });
   const images = Array.isArray(b.images) ? b.images : [];
-  const note = clean(b.note);
+  let note = clean(b.note);
 
   const existing = db.prepare('SELECT * FROM trk_checks WHERE date = ? AND client_id = ? AND step_id = ?').get(b.date, client.id, step.id);
   const savedShots = existing ? db.prepare('SELECT COUNT(*) AS n FROM trk_shots WHERE check_id = ?').get(existing.id).n : 0;
   if (!images.length && !savedShots) return res.status(400).json({ error: 'Add at least one screenshot' });
   if (existing && existing.status !== b.status && !images.length) {
     return res.status(400).json({ error: `Add a new screenshot that shows it's ${b.status === 'working' ? 'working now' : 'broken'}` });
+  }
+
+  let numbers = null;
+  if (step.kind === 'phone_match') {
+    numbers = cleanNumbers(b.numbers || parseNumbers(existing?.numbers));
+    const missing = PHONE_SLOTS.find(([k]) => phoneKey(numbers[k]).length < 7);
+    if (missing) return res.status(400).json({ error: `Enter the ${missing[1]} number` });
+    const saved = existing ? db.prepare('SELECT slot FROM trk_shots WHERE check_id = ?').all(existing.id).map(r => r.slot) : [];
+    const noShot = PHONE_SLOTS.find(([k]) => !saved.includes(k) && !images.some(i => i?.slot === k));
+    if (noShot) return res.status(400).json({ error: `Add a screenshot of the ${noShot[1]} number` });
+    const match = numbersMatch(numbers);
+    if (b.status === 'working' && !match) return res.status(400).json({ error: "The numbers don't match — mark it Broken" });
+    if (b.status === 'broken' && !note && !match) {
+      note = `Numbers don't match: ${PHONE_SLOTS.map(([k, label]) => `${label} ${numbers[k]}`).join(' · ')}`;
+    }
   }
   if (b.status === 'broken' && !note) return res.status(400).json({ error: "Say what's broken" });
 
@@ -324,12 +356,12 @@ router.put('/checks', handle((req, res) => {
   const result = db.transaction(() => {
     let checkId;
     if (existing) {
-      db.prepare('UPDATE trk_checks SET status = ?, note = ?, checked_by = ?, checked_by_id = ?, checked_at = ? WHERE id = ?')
-        .run(b.status, note, user.name, user.id, existing.status !== b.status || images.length ? at : existing.checked_at, existing.id);
+      db.prepare('UPDATE trk_checks SET status = ?, note = ?, numbers = ?, checked_by = ?, checked_by_id = ?, checked_at = ? WHERE id = ?')
+        .run(b.status, note, numbers ? JSON.stringify(numbers) : existing.numbers, user.name, user.id, existing.status !== b.status || images.length ? at : existing.checked_at, existing.id);
       checkId = existing.id;
     } else {
-      checkId = db.prepare(`INSERT INTO trk_checks (date, client_id, step_id, status, note, checked_by, checked_by_id, checked_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(b.date, client.id, step.id, b.status, note, user.name, user.id, at).lastInsertRowid;
+      checkId = db.prepare(`INSERT INTO trk_checks (date, client_id, step_id, status, note, numbers, checked_by, checked_by_id, checked_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(b.date, client.id, step.id, b.status, note, numbers ? JSON.stringify(numbers) : null, user.name, user.id, at).lastInsertRowid;
     }
 
     let issueId = null;
@@ -369,7 +401,7 @@ router.put('/checks', handle((req, res) => {
   const issueRow = result.issueId || result.closed
     ? issuesWithShots([db.prepare(`${ISSUE_SELECT} WHERE i.id = ?`).get(result.issueId || result.closed)])[0]
     : null;
-  res.json({ check: { ...check, shots }, issue: issueRow, issue_opened: result.opened, issue_closed: !!result.closed });
+  res.json({ check: checkOut(check, shots), issue: issueRow, issue_opened: result.opened, issue_closed: !!result.closed });
 }));
 
 // ─── clean up (test submissions) ─────────────────────────────────────────────
