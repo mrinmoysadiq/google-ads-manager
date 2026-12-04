@@ -2,10 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import AccountSelect from '../shared/AccountSelect'
 import { gApi, apiError } from '../shared/gApi'
-import { C, btn, inputStyle, labelStyle } from '../shared/gUi'
+import Select from 'react-select'
+import { C, btn, inputStyle, labelStyle, selectStyles } from '../shared/gUi'
 import { todayLocal, fmtDate, fmtDateTime } from '../../../utils/dates'
-import { STATUSES } from '../../facebook/actions/actionUi'
+import { PRIORITIES, STATUSES } from '../../facebook/actions/actionUi'
 import DateInput from '../../../components/DateInput'
+import CustomFields from '../../facebook/shared/CustomFields'
+import ColumnsManager from '../../facebook/shared/ColumnsManager'
+import { customOf, formLayout, useSheetColumns } from '../../facebook/shared/sheetColumns'
 
 const blank = (seed = {}) => ({
   ad_account: seed.ad_account || null,
@@ -17,6 +21,7 @@ const blank = (seed = {}) => ({
   priority: 'normal',
   assignee: seed.assignee || null,
   status: 'todo',
+  custom_fields: {},
 })
 
 const fromItem = i => ({
@@ -29,6 +34,7 @@ const fromItem = i => ({
   priority: i.priority || 'normal',
   assignee: i.assignee,
   status: i.status,
+  custom_fields: customOf(i),
 })
 
 function Segmented({ options, value, onChange }) {
@@ -57,6 +63,12 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
   const [saving, setSaving] = useState(false)
   const initial = useRef(JSON.stringify(form))
   const dirty = JSON.stringify(form) !== initial.current
+
+  const { cols } = useSheetColumns('google', 'actions')
+  const L = formLayout(cols, ['assignee', 'priority', 'requested_by'])
+  const [managing, setManaging] = useState(false)
+  const setCustom = (key, val) => setForm(p => ({ ...p, custom_fields: { ...p.custom_fields, [key]: val } }))
+  const buyerOptions = useMemo(() => (buyers || []).map(b => ({ value: b.name, label: b.name })), [buyers])
 
   const set = (k, v) => { setForm(p => ({ ...p, [k]: v })); if (k === 'title') setError('') }
 
@@ -154,35 +166,64 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
           </div>
 
           <div>
-            <label style={labelStyle}>What does the client want?</label>
+            <label style={labelStyle}>{L.label('title', 'What does the client want?')}</label>
             <input value={form.title} onChange={e => set('title', e.target.value)} autoFocus={!isEdit && !!form.ad_account}
               placeholder="e.g. Pause the summer promo campaign" style={inputStyle(!!error)} />
             {error && <p style={{ color: '#f87171', fontSize: 13.5, margin: '5px 0 0' }}>{error}</p>}
           </div>
 
-          <div>
-            <label style={labelStyle}>Details <span style={{ color: C.faint }}>(optional)</span></label>
+          {L.shows('details') && <div>
+            <label style={labelStyle}>{L.label('details', 'Details')} <span style={{ color: C.faint }}>(optional)</span></label>
             <textarea rows={4} value={form.details} onChange={e => set('details', e.target.value)}
               placeholder="Details" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
-          </div>
+          </div>}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div>
-              <label style={labelStyle}>Requested on</label>
-              <DateInput value={form.requested_date} onChange={e => set('requested_date', e.target.value)} style={inputStyle()} />
+          {(L.shows('requested_date') || L.shows('due_date')) && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              {L.shows('requested_date') && <div>
+                <label style={labelStyle}>{L.label('requested_date', 'Requested on')}</label>
+                <DateInput value={form.requested_date} onChange={e => set('requested_date', e.target.value)} style={inputStyle()} />
+              </div>}
+              {L.shows('due_date') && <div>
+                <label style={labelStyle}>{L.label('due_date', 'Due')}</label>
+                <DateInput value={form.due_date} onChange={e => set('due_date', e.target.value)} style={inputStyle()} />
+              </div>}
             </div>
-            <div>
-              <label style={labelStyle}>Due</label>
-              <DateInput value={form.due_date} onChange={e => set('due_date', e.target.value)} style={inputStyle()} />
-            </div>
-          </div>
+          )}
 
-          {isEdit && !isDone && (
+          {(L.shows('requested_by') || L.shows('assignee')) && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              {L.shows('requested_by') && <div>
+                <label style={labelStyle}>{L.label('requested_by', 'Requested by')}</label>
+                <input value={form.requested_by} onChange={e => set('requested_by', e.target.value)} placeholder="Name" style={inputStyle()} />
+              </div>}
+              {L.shows('assignee') && <div>
+                <label style={labelStyle}>{L.label('assignee', 'Assigned to')}</label>
+                <Select options={buyerOptions} value={form.assignee ? { value: form.assignee, label: form.assignee } : null}
+                  onChange={v => set('assignee', v?.value || null)} placeholder="Pick…" isClearable styles={selectStyles()} menuPortalTarget={document.body} />
+              </div>}
+            </div>
+          )}
+
+          {L.shows('priority') && (
             <div>
-              <label style={labelStyle}>Status</label>
+              <label style={labelStyle}>{L.label('priority', 'Priority')}</label>
+              <Segmented options={PRIORITIES} value={form.priority} onChange={v => set('priority', v)} />
+            </div>
+          )}
+
+          {isEdit && !isDone && L.shows('status') && (
+            <div>
+              <label style={labelStyle}>{L.label('status', 'Status')}</label>
               <Segmented options={STATUSES.filter(s => s.value !== 'done')} value={form.status} onChange={v => set('status', v)} />
             </div>
           )}
+
+          <CustomFields fields={L.custom} values={form.custom_fields} onChange={setCustom} />
+          <button type="button" onClick={() => setManaging(true)} style={customizeBtn}>
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+            Customize fields
+          </button>
         </div>
 
         <footer style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 24px', borderTop: `1px solid ${C.border}`, background: 'rgba(0,0,0,0.15)', flexWrap: 'wrap' }}>
@@ -196,6 +237,9 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
           </button>
         </footer>
       </aside>
+      {managing && <ColumnsManager module="google" sheet="actions" title="Action item fields" onClose={() => setManaging(false)} />}
     </>
   )
 }
+
+const customizeBtn = { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', background: 'none', padding: '2px 0', color: C.faint, fontSize: 13, fontWeight: 500, cursor: 'pointer' }

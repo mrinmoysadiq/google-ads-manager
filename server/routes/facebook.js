@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const { db } = require('../db/database');
+const { applyCustom } = require('./sheet-columns');
 
 const SECRET = process.env.JWT_SECRET || 'infinix_secret_key_v2';
 
@@ -899,6 +900,7 @@ router.post('/change-log', (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(...changeValues(c), user?.name || null);
     rememberNames(c);
+    applyCustom('meta', 'changes', result.lastInsertRowid, req.body.custom_fields);
     res.status(201).json(changeRow(result.lastInsertRowid));
   } catch (err) {
     console.error(err);
@@ -919,6 +921,7 @@ router.patch('/change-log/:id', (req, res) => {
       WHERE id = ?
     `).run(...changeValues(next), entry.id);
     rememberNames(next);
+    applyCustom('meta', 'changes', entry.id, req.body.custom_fields);
     res.json(changeRow(entry.id));
   } catch (err) {
     console.error(err);
@@ -1027,6 +1030,7 @@ router.post('/action-items', (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(a.ad_account ?? null, a.title, a.details ?? null, a.requested_by ?? null, a.requested_date ?? null,
       a.due_date ?? null, a.priority || 'normal', a.assignee ?? null, status, user?.name || null);
+    applyCustom('meta', 'actions', r.lastInsertRowid, req.body.custom_fields);
     res.status(201).json(actionRow(r.lastInsertRowid));
   } catch (err) {
     console.error(err);
@@ -1060,6 +1064,7 @@ router.patch('/action-items/:id', (req, res) => {
         WHERE id = ?
       `).run(...ACTION_FIELDS.map(k => next[k] ?? null), status, reopened ? 1 : 0, reopened ? 1 : 0, reopened ? 1 : 0, item.id);
       if (removedChangeId) db.prepare('DELETE FROM fb_change_log WHERE id = ?').run(removedChangeId);
+      applyCustom('meta', 'actions', item.id, req.body.custom_fields);
     })();
     res.json({ ...actionRow(item.id), removed_change_id: removedChangeId || null });
   } catch (err) {
@@ -1091,6 +1096,7 @@ router.post('/action-items/:id/complete', (req, res) => {
           `).run(...changeValues(c), user?.name || null).lastInsertRowid;
         }
         rememberNames(c);
+        applyCustom('meta', 'changes', changeId, req.body.change.custom_fields);
       }
       db.prepare(`UPDATE fb_action_items SET status = 'done', change_log_id = ?, completed_at = CURRENT_TIMESTAMP,
         completed_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(changeId, user?.name || null, item.id);

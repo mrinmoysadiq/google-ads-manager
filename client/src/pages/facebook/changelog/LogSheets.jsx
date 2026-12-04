@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import SheetGrid from '../shared/SheetGrid'
+import ColumnsManager from '../shared/ColumnsManager'
+import { customPatch, layoutColumns, useSheetColumns, withCustom } from '../shared/sheetColumns'
 import { C, CHANGE_TYPES, LEVELS, initials, levelMeta, typeMeta } from '../shared/fbUi'
 import { NAME_KIND, PARENT_OF, nameOptions, parentsFor, useSavedNames } from '../shared/NameCombo'
 import { todayLocal, shortStamp } from '../../../utils/dates'
-import { dueInfo } from '../actions/actionUi'
+import { PRIORITIES, STATUSES, dueInfo } from '../actions/actionUi'
 
 // Soft coloured tag, Airtable-style.
 const Pill = ({ color, children }) => (
@@ -74,6 +76,8 @@ const peopleOptions = (buyers, me) => {
 
 export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpdate, onCreate, onExpand }) {
   const showAccount = !scopeAccount
+  const layout = useSheetColumns('meta', 'changes')
+  const [managing, setManaging] = useState(false)
   const names = useSavedNames()
   const accountOf = row => row.ad_account || scopeAccount
   const nameCol = (key, label, width, tone) => ({
@@ -83,7 +87,7 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     onForget: (row, name) => names.hide(accountOf(row), NAME_KIND[key], name),
     emptyLabel: row => accountOf(row) ? `No saved ${label.toLowerCase()} names yet — type one, it’s saved with the change` : 'Pick the client first to see saved names',
   })
-  const columns = useMemo(() => [
+  const defs = useMemo(() => [
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'what_changed', label: 'Update', width: 340, type: 'longtext', placeholder: 'Type the update…', sticky: !showAccount,
       render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500 }}>{r.what_changed}</span> },
@@ -99,6 +103,7 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     nameCol('ad_name', 'Ad', 230, '#bdb8ae'),
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [showAccount, accounts, buyers, me, names.items])
+  const columns = useMemo(() => layoutColumns(defs, layout.cols), [defs, layout.cols])
 
   // Picking a known ad set or ad fills in its campaign / ad set when those are empty.
   const withParents = (row, key, value) => {
@@ -108,23 +113,29 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     return patch
   }
 
-  const rows = entries
+  const rows = useMemo(() => withCustom(entries), [entries])
   return (
+    <>
     <SheetGrid columns={columns} rows={rows} groupBy={dayGroup}
+      onResize={layout.resize} onAddColumn={() => setManaging(true)}
       onChange={async (row, key, value) => {
+        if (key.startsWith('cf_')) return onUpdate(row, customPatch(row, key, value))
         const patch = withParents(row, key, value)
         await onUpdate(row, patch)
         if (key in NAME_KIND || key === 'ad_account') names.refresh(key === 'ad_account' ? value : accountOf(row))
       }}
       onExpand={onExpand}
       emptyHint="No changes yet" />
+    {managing && <ColumnsManager module="meta" sheet="changes" title="Change log columns" onClose={() => setManaging(false)} />}
+    </>
   )
 }
 
 export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdate, onCreate, onToggleDone, onExpand }) {
   const showAccount = !scopeAccount
-  const columns = useMemo(() => [
-    { key: '__done', label: '', width: 48, type: 'check', sticky: true },
+  const layout = useSheetColumns('meta', 'actions')
+  const [managing, setManaging] = useState(false)
+  const defs = useMemo(() => [
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'title', label: 'Action item', width: 340, type: 'longtext', placeholder: 'What does the client want?',
       render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500, textDecoration: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.3)' }}>{r.title}</span> },
@@ -132,14 +143,24 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
       render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text, fontWeight: d?.late ? 600 : 400 }}>{d?.label}</span> } },
     { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.details}</span> },
     { key: 'requested_date', label: 'Requested', width: 120, type: 'date', render: r => <DateCell value={r.requested_date} /> },
+    { key: 'status', label: 'Status', width: 140, type: 'select', defaultHidden: true, options: STATUSES.map(s => ({ value: s.value, label: s.label })),
+      render: r => { const s = STATUSES.find(x => x.value === r.status); return s ? <Pill color={s.color}>{s.label}</Pill> : null } },
+    { key: 'assignee', label: 'Assigned to', width: 150, type: 'select', defaultHidden: true, options: peopleOptions(buyers, me), render: r => <Person name={r.assignee} /> },
+    { key: 'priority', label: 'Priority', width: 120, type: 'select', defaultHidden: true, options: PRIORITIES.map(p => ({ value: p.value, label: p.label })),
+      render: r => { const p = PRIORITIES.find(x => x.value === r.priority); return p ? <Pill color={p.color}>{p.label}</Pill> : null } },
+    { key: 'requested_by', label: 'Requested by', width: 160, type: 'text', defaultHidden: true },
   ], [showAccount, accounts, buyers, me])
+  const columns = useMemo(() => layoutColumns(defs, layout.cols, [{ key: '__done', label: '', width: 48, type: 'check', sticky: true }]), [defs, layout.cols])
 
-  const rows = items.map(i => ({ ...i, __done: i.status === 'done' }))
+  const rows = useMemo(() => withCustom(items).map(i => ({ ...i, __done: i.status === 'done' })), [items])
   const rowStyle = useCallback(r => r.status === 'done' ? { opacity: 0.5 } : null, [])
   return (
+    <>
     <SheetGrid columns={columns} rows={rows} rowStyle={rowStyle}
+      onResize={layout.resize} onAddColumn={() => setManaging(true)}
       onChange={(row, key, value) => {
         if (key === '__done') return onToggleDone(row, !!value)
+        if (key.startsWith('cf_')) return onUpdate(row, customPatch(row, key, value))
         if (key === 'status') {
           if (value === 'done') return onToggleDone(row, true)
           if (!value) return
@@ -149,5 +170,7 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
       }}
       onExpand={onExpand}
       emptyHint="No action items" />
+    {managing && <ColumnsManager module="meta" sheet="actions" title="Action item columns" onClose={() => setManaging(false)} />}
+    </>
   )
 }

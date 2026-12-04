@@ -13,6 +13,7 @@ const googleRouter = require('./routes/google');
 const authRouter = require('./routes/auth');
 const appAdminRouter = require('./routes/app-admin');
 const trackingRouter = require('./routes/tracking');
+const sheetColumnsRouter = require('./routes/sheet-columns');
 const { handleMcpRequest } = require('./mcp/outreach-mcp');
 
 const app = express();
@@ -42,6 +43,7 @@ app.use('/api/google', googleRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/app-admin', appAdminRouter);
 app.use('/api/tracking', trackingRouter);
+app.use('/api/sheet-columns', sheetColumnsRouter);
 
 // Remote MCP connector for the Claude app (Outreach CRM tools).
 // Auth is the per-user token in the URL — see server/mcp/.

@@ -1007,6 +1007,30 @@ function initializeDatabase() {
   `);
   try { db.exec('ALTER TABLE accounts ADD COLUMN folder_id INTEGER REFERENCES gads_folders(id) ON DELETE SET NULL'); } catch (e) { /* already exists */ }
 
+  // ── Sheet columns (Meta / Google change log + action items) ──────────────
+  // Layout per module + sheet; custom column values live in each row's custom_fields JSON.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS sheet_columns (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      module TEXT NOT NULL,
+      sheet TEXT NOT NULL,
+      key TEXT NOT NULL,
+      label TEXT NOT NULL,
+      type TEXT NOT NULL DEFAULT 'text',
+      options TEXT,
+      width INTEGER,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      hidden INTEGER NOT NULL DEFAULT 0,
+      hidden_form INTEGER NOT NULL DEFAULT 0,
+      is_builtin INTEGER NOT NULL DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(module, sheet, key)
+    );
+  `);
+  ['fb_change_log', 'fb_action_items', 'gads_change_log', 'gads_action_items'].forEach(t => {
+    try { db.exec(`ALTER TABLE ${t} ADD COLUMN custom_fields TEXT`); } catch (e) { /* already exists */ }
+  });
+
   // ── App Users (JWT auth) ─────────────────────────────────────────────────
   db.prepare(`CREATE TABLE IF NOT EXISTS app_users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

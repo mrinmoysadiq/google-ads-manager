@@ -34,7 +34,7 @@ All routes are protected by JWT auth. Login at `/login`. Default superadmin: `ad
 ### Backend (`server/`)
 - **Node.js** + **Express**
 - **better-sqlite3** — synchronous SQLite driver (no async/await needed for DB queries)
-- **jsonwebtoken** — JWT auth, secret: `process.env.JWT_SECRET || 'infinix_secret_key'`
+- **jsonwebtoken** — JWT auth, secret: `process.env.JWT_SECRET || 'infinix_secret_key_v2'`
 - **bcryptjs** — password hashing
 - **json2csv** — CSV export
 
@@ -407,6 +407,20 @@ PATCH  /settings
   `/change-log/suggestions?ad_account=` returns previously used campaign / ad set / ad names.
 
 ---
+
+## 6b-2. Sheet columns (Meta + Google change log and action items)
+
+- Layout lives in `sheet_columns` (module `meta|google`, sheet `changes|actions`): label, order, width, `hidden` (sheet),
+  `hidden_form` (drawer), `is_builtin`. Built-ins are seeded lazily by `GET /api/sheet-columns` from `BUILTINS` in
+  `server/routes/sheet-columns.js`; `LOCKED` keys (account, update/title, date) can't be hidden. Shared by everyone.
+- Custom columns have keys `cf_<id>` and types text, longtext, number, date, select (options), check. Values sit in the row's
+  `custom_fields` JSON (`fb_change_log`, `fb_action_items`, `gads_change_log`, `gads_action_items`); every create / PATCH /
+  complete route calls `applyCustom` (empty values are removed). Deleting a column keeps old values.
+- Client: `pages/facebook/shared/sheetColumns.jsx` (`useSheetColumns` store, `layoutColumns`, `withCustom`, `customPatch`,
+  `formLayout`), `ColumnsManager.jsx` (rename, drag/arrow reorder, Sheet / Form toggles, add / delete) and `CustomFields.jsx`.
+  The sheets open the manager from the "+" header cell and resize columns by dragging header edges (`SheetGrid` `onResize`);
+  drawers have "Customize fields". A drawer keeps its own wording for a built-in field until the column is renamed.
+- A new built-in field needs an entry in `BUILTINS`, a def in `LogSheets.jsx` and an `L.shows(key)` guard in its drawer.
 
 ## 6c. Tracking check (`/tracking`)
 

@@ -7,6 +7,9 @@ import NameCombo, { NAME_KIND, PARENT_OF, nameOptions, parentsFor } from '../sha
 import { C, CHANGE_TYPES, LEVELS, btn, inputStyle, labelStyle, levelMeta, selectStyles } from '../shared/fbUi'
 import { todayLocal } from '../../../utils/dates'
 import DateInput from '../../../components/DateInput'
+import CustomFields from '../shared/CustomFields'
+import ColumnsManager from '../shared/ColumnsManager'
+import { customOf, formLayout, useSheetColumns } from '../shared/sheetColumns'
 
 const NAME_FIELDS = [
   { key: 'campaign_name', label: 'Campaign', placeholder: 'Campaign name', list: 'campaigns' },
@@ -35,6 +38,7 @@ const blank = (seed = {}) => {
     changes_made_to: null,
     what_changed: '',
     why_changed: '',
+    custom_fields: {},
   }
   Object.keys(base).forEach(k => { if (seed[k] !== undefined && seed[k] !== null) base[k] = seed[k] })
   return base
@@ -51,6 +55,7 @@ const fromEntry = (e) => blank({
   changes_made_to: e.changes_made_to,
   what_changed: e.what_changed || '',
   why_changed: e.why_changed || '',
+  custom_fields: customOf(e),
 })
 
 // Slide-in form for logging or editing a change.
@@ -65,6 +70,10 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
   const [suggestions, setSuggestions] = useState({ campaigns: [], ad_sets: [], ads: [] })
   const initial = useRef(JSON.stringify(form))
   const whatRef = useRef(null)
+  const { cols } = useSheetColumns('meta', 'changes')
+  const L = formLayout(cols)
+  const [managing, setManaging] = useState(false)
+  const setCustom = (key, val) => setForm(p => ({ ...p, custom_fields: { ...p.custom_fields, [key]: val } }))
 
   const dirty = JSON.stringify(form) !== initial.current
   const level = levelMeta(form.change_level)
@@ -87,7 +96,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
   }
 
   // All three names are always offered — a campaign-level change often still names the ad set it was about.
-  const visibleNameFields = NAME_FIELDS
+  const visibleNameFields = NAME_FIELDS.filter(f => L.shows(f.key))
 
   async function save(again = false) {
     if (isComplete) again = false
@@ -98,7 +107,6 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
     if (Object.keys(errs).length) { setErrors(errs); return }
 
     const payload = { ...form }
-    NAME_FIELDS.forEach(f => { if (!visibleNameFields.includes(f)) payload[f.key] = null })
     setSaving(true)
     try {
       if (isComplete) {
@@ -193,23 +201,26 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
               />
               {errors.ad_account && <p style={errStyle}>{errors.ad_account}</p>}
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: L.shows('media_buyer') ? '150px 1fr' : '1fr', gap: 10 }}>
               <div>
-                <label style={labelStyle}>Date</label>
+                <label style={labelStyle}>{L.label('date', 'Date')}</label>
                 <DateInput value={form.date} onChange={e => set('date', e.target.value)} style={inputStyle(!!errors.date)} />
               </div>
+              {L.shows('media_buyer') && (
               <div>
-                <label style={labelStyle}>Made by</label>
+                <label style={labelStyle}>{L.label('media_buyer', 'Made by')}</label>
                 <Select options={buyerOptions} value={form.media_buyer ? { value: form.media_buyer, label: form.media_buyer } : null}
                   onChange={v => set('media_buyer', v?.value || null)} placeholder="Media buyer…" isClearable
                   styles={selectStyles()} menuPortalTarget={document.body} />
               </div>
+              )}
             </div>
           </section>
 
           {/* Level */}
-          <section>
-            <label style={labelStyle}>Level</label>
+          {(L.shows('change_level') || visibleNameFields.length > 0) && <section>
+            {L.shows('change_level') && <>
+            <label style={labelStyle}>{L.label('change_level', 'Level')}</label>
             <div role="radiogroup" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4, background: C.raised, border: `1px solid ${C.borderStrong}`, borderRadius: 9, padding: 3 }}>
               {LEVELS.map(l => {
                 const on = form.change_level === l.value
@@ -221,12 +232,13 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
                 )
               })}
             </div>
+            </>}
             {visibleNameFields.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
                 {visibleNameFields.map((f, i) => (
                   <div key={f.key} style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: i * 14 }}>
                     {i > 0 && <span style={{ color: C.faint, fontSize: 14.5 }}>↳</span>}
-                    <span style={{ width: 64, flexShrink: 0, color: C.muted, fontSize: 13.5 }}>{f.label}</span>
+                    <span style={{ width: 64, flexShrink: 0, color: C.muted, fontSize: 13.5 }}>{L.label(f.key, f.label)}</span>
                     <NameCombo value={form[f.key]} placeholder={f.placeholder} style={inputStyle()}
                       onChange={v => set(f.key, v)}
                       onPick={v => {
@@ -244,11 +256,11 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
                 ))}
               </div>
             )}
-          </section>
+          </section>}
 
           {/* What */}
-          <section>
-            <label style={labelStyle}>Update</label>
+          {L.shows('changes_made_to') && <section>
+            <label style={labelStyle}>{L.label('changes_made_to', 'Update')}</label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {CHANGE_TYPES.map(t => {
                 const on = form.changes_made_to === t.value
@@ -260,21 +272,27 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
                 )
               })}
             </div>
-          </section>
+          </section>}
 
           <section>
-            <label style={labelStyle}>Details</label>
+            <label style={labelStyle}>{L.label('what_changed', 'Details')}</label>
             <textarea ref={whatRef} autoFocus={!!form.ad_account} rows={4} value={form.what_changed} onChange={e => set('what_changed', e.target.value)}
               placeholder={WHAT_HINTS[form.changes_made_to] || 'What changed?'}
               style={{ ...inputStyle(!!errors.what_changed), resize: 'vertical', lineHeight: 1.5 }} />
             {errors.what_changed && <p style={errStyle}>{errors.what_changed}</p>}
           </section>
 
-          <section>
-            <label style={labelStyle}>Why?</label>
+          {L.shows('why_changed') && <section>
+            <label style={labelStyle}>{L.label('why_changed', 'Why?')}</label>
             <textarea rows={3} value={form.why_changed} onChange={e => set('why_changed', e.target.value)}
               placeholder="e.g. CPL 30% under target for 7 days — scaling" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
-          </section>
+          </section>}
+
+          <CustomFields fields={L.custom} values={form.custom_fields} onChange={setCustom} />
+          <button type="button" onClick={() => setManaging(true)} style={customizeBtn}>
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+            Customize fields
+          </button>
         </div>
 
         <footer style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 24px', borderTop: `1px solid ${C.border}`, background: 'rgba(0,0,0,0.15)' }}>
@@ -288,8 +306,10 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
           </button>
         </footer>
       </aside>
+      {managing && <ColumnsManager module="meta" sheet="changes" title="Change log fields" onClose={() => setManaging(false)} />}
     </>
   )
 }
 
 const errStyle = { color: '#f87171', fontSize: 13.5, margin: '5px 0 0' }
+const customizeBtn = { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', background: 'none', padding: '2px 0', color: C.faint, fontSize: 13, fontWeight: 500, cursor: 'pointer' }

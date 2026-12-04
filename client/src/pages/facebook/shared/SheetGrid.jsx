@@ -13,6 +13,9 @@ import DateInput from '../../../components/DateInput'
   groupBy?: row => { key, label, sub? } — section rows (e.g. one per day) while no column sort is on.
   onChange(row, key, value)  — commit one cell
   onExpand(row)              — open the full record
+  onResize?(key, width)      — drag a header's right edge to resize; called once on release
+  onAddColumn?()             — shows a "+" header cell at the end
+  numeric: true on a column  — only numbers are accepted
   Keys: arrows / Tab move · Enter or typing edits · Enter commits (Shift+Enter = new line) · Esc cancels · Delete clears ·
         Space toggles a tick box · ⌘C / ⌘V copy and paste a cell.
 */
@@ -90,7 +93,9 @@ function Editor({ col, row, initial, onCommit, onCancel }) {
   return <textarea {...common} rows={1} value={val} onChange={e => { setVal(e.target.value); autosize(e.target) }} style={{ ...common.style, resize: 'none', overflow: 'hidden', display: 'block' }} />
 }
 
-export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle, groupBy, maxHeight = 'calc(100vh - 330px)', emptyHint }) {
+export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand, onResize, onAddColumn, rowStyle, groupBy, maxHeight = 'calc(100vh - 330px)', emptyHint }) {
+  const [liveW, setLiveW] = useState({}) // widths while a header edge is being dragged
+  const columns = useMemo(() => columnsIn.map(c => liveW[c.key] ? { ...c, width: liveW[c.key] } : c), [columnsIn, liveW])
   const [sel, setSel] = useState(null) // { id, key }
   const [edit, setEdit] = useState(null) // { id, key, initial }
   const [sort, setSort] = useState(null) // { key, dir }
@@ -156,6 +161,7 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
     setEdit(null)
     const before = row[col.key] ?? ''
     const next = typeof val === 'string' && col.type !== 'longtext' ? val.trim() : val
+    if (col.numeric && next !== '' && next != null && !Number.isFinite(Number(next))) return
     if (String(next ?? '') !== String(before)) onChange(row, col.key, next === '' ? null : next)
     if (dir === 'down') move(1, 0)
     else if (dir === 'right') move(0, 1)
@@ -194,6 +200,7 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
       text = opt.value
     }
     if (col.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(text)) return
+    if (col.numeric && !Number.isFinite(Number(text))) return
     onChange(row, col.key, text)
   }
 
@@ -208,7 +215,23 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
   let acc = GUTTER
   columns.forEach(c => { stickyLeft.push(c.sticky ? acc : null); if (c.sticky) acc += c.width })
   const lastSticky = columns.reduce((n, c, i) => c.sticky ? i : n, -1)
-  const totalWidth = GUTTER + columns.reduce((n, c) => n + c.width, 0)
+  const ADD_W = onAddColumn ? 48 : 0
+  const totalWidth = GUTTER + columns.reduce((n, c) => n + c.width, 0) + ADD_W
+
+  function startResize(e, col) {
+    e.preventDefault(); e.stopPropagation()
+    const x0 = e.clientX, w0 = col.width
+    let w = w0
+    const onMove = ev => { w = Math.max(70, Math.min(800, Math.round(w0 + ev.clientX - x0))); setLiveW(p => ({ ...p, [col.key]: w })) }
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp)
+      document.body.style.cursor = ''
+      if (w !== w0) onResize?.(col.key, w)
+      setLiveW(p => { const n = { ...p }; delete n[col.key]; return n })
+    }
+    document.body.style.cursor = 'col-resize'
+    window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp)
+  }
 
   const headCell = (extra = {}) => ({
     position: 'sticky', top: 0, zIndex: 2, background: HEAD_BG, borderBottom: `1px solid ${LINE}`, padding: '0 14px', height: 40,
@@ -225,6 +248,7 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
         <colgroup>
           <col style={{ width: GUTTER }} />
           {columns.map(c => <col key={c.key} style={{ width: c.width }} />)}
+          {onAddColumn && <col style={{ width: ADD_W }} />}
         </colgroup>
         <thead>
           <tr>
@@ -239,9 +263,19 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
                     {c.label}
                     {s && <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} style={{ transform: s === 'asc' ? 'rotate(180deg)' : 'none' }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>}
                   </span>
+                  {onResize && c.type !== 'check' && (
+                    <span className="sg-resize" onMouseDown={e => startResize(e, c)} onClick={e => e.stopPropagation()} title="Drag to resize"
+                      style={{ position: 'absolute', top: 0, right: -3, width: 7, height: '100%', cursor: 'col-resize', zIndex: 5 }} />
+                  )}
                 </th>
               )
             })}
+            {onAddColumn && (
+              <th style={headCell({ padding: 0, textAlign: 'center' })}>
+                <button onClick={onAddColumn} title="Add or arrange columns" aria-label="Add column"
+                  style={{ width: 28, height: 26, borderRadius: 7, border: `1px solid ${C.borderStrong}`, background: 'transparent', color: C.muted, cursor: 'pointer', fontSize: 16, lineHeight: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -255,7 +289,7 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
               <Fragment key={row.id}>
                 {group && (
                   <tr>
-                    <td colSpan={columns.length + 1} style={{ padding: 0, background: BG, borderBottom: `1px solid ${LINE}` }}>
+                    <td colSpan={columns.length + 1 + (onAddColumn ? 1 : 0)} style={{ padding: 0, background: BG, borderBottom: `1px solid ${LINE}` }}>
                       <div style={{ position: 'sticky', left: 0, display: 'inline-flex', alignItems: 'baseline', gap: 10, padding: '16px 16px 8px 18px' }}>
                         <span style={{ color: C.text, fontSize: 13, fontWeight: 650, letterSpacing: '-0.005em' }}>{group.label}</span>
                         {group.sub && <span style={{ color: C.faint, fontSize: 12.5 }}>{group.sub}</span>}
@@ -308,6 +342,7 @@ export default function SheetGrid({ columns, rows, onChange, onExpand, rowStyle,
                       </td>
                     )
                   })}
+                  {onAddColumn && <td style={{ background: rowBg, borderBottom: `1px solid ${LINE}` }} />}
                 </tr>
               </Fragment>
             )

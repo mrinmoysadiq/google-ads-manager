@@ -5,6 +5,7 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const { db } = require('../db/database');
+const { applyCustom } = require('./sheet-columns');
 
 const SECRET = process.env.JWT_SECRET || 'infinix_secret_key_v2';
 
@@ -321,6 +322,7 @@ router.post('/change-log', (req, res) => {
     validateChange(c);
     const r = db.prepare(INSERT_CHANGE).run(...changeValues(c), getRequestUser(req)?.name || null);
     rememberNames(c);
+    applyCustom('google', 'changes', r.lastInsertRowid, req.body.custom_fields);
     res.status(201).json(changeRow(r.lastInsertRowid));
   } catch (err) { fail(res, err, 'Failed to create change log entry'); }
 });
@@ -333,6 +335,7 @@ router.patch('/change-log/:id', (req, res) => {
     validateChange(next);
     db.prepare(UPDATE_CHANGE).run(...changeValues(next), entry.id);
     rememberNames(next);
+    applyCustom('google', 'changes', entry.id, req.body.custom_fields);
     res.json(changeRow(entry.id));
   } catch (err) { fail(res, err, 'Failed to update change log entry'); }
 });
@@ -427,6 +430,7 @@ router.post('/action-items', (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(a.ad_account ?? null, a.title, a.details ?? null, a.requested_by ?? null, a.requested_date ?? null,
       a.due_date ?? null, a.priority || 'normal', a.assignee ?? null, status, getRequestUser(req)?.name || null);
+    applyCustom('google', 'actions', r.lastInsertRowid, req.body.custom_fields);
     res.status(201).json(actionRow(r.lastInsertRowid));
   } catch (err) { fail(res, err, 'Failed to create action item'); }
 });
@@ -456,6 +460,7 @@ router.patch('/action-items/:id', (req, res) => {
         WHERE id = ?
       `).run(...ACTION_FIELDS.map(k => next[k] ?? null), status, reopened, reopened, reopened, item.id);
       if (removedChangeId) db.prepare('DELETE FROM gads_change_log WHERE id = ?').run(removedChangeId);
+      applyCustom('google', 'actions', item.id, req.body.custom_fields);
     })();
     res.json({ ...actionRow(item.id), removed_change_id: removedChangeId || null });
   } catch (err) { fail(res, err, 'Failed to update action item'); }
@@ -475,6 +480,7 @@ router.post('/action-items/:id/complete', (req, res) => {
         if (id) db.prepare(UPDATE_CHANGE).run(...changeValues(c), id);
         else id = db.prepare(INSERT_CHANGE).run(...changeValues(c), user?.name || null).lastInsertRowid;
         rememberNames(c);
+        applyCustom('google', 'changes', id, req.body.change.custom_fields);
       }
       db.prepare(`UPDATE gads_action_items SET status = 'done', change_log_id = ?, completed_at = CURRENT_TIMESTAMP,
         completed_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(id, user?.name || null, item.id);
