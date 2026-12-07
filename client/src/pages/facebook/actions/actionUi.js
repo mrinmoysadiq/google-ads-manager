@@ -29,13 +29,12 @@ export function dueInfo(item) {
 }
 
 // What the "mark done" change form starts with.
+// "Why" is left empty for the person to fill in.
 export function changeSeedFromAction(item, myBuyer) {
-  const why = item.requested_by ? `Client request from ${item.requested_by}` : 'Client request'
   return {
     ad_account: item.ad_account,
     date: todayLocal(),
     media_buyer: item.assignee || myBuyer || null,
     what_changed: [item.title, item.details].filter(Boolean).join('\n'),
-    why_changed: `${why}: ${item.title}`,
   }
 }
