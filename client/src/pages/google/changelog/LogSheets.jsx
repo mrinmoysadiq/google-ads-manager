@@ -144,11 +144,11 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
   const defs = useMemo(() => [
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'title', label: 'Action item', width: 340, type: 'longtext', placeholder: 'What does the client want?',
-      render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500, textDecoration: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.3)' }}>{r.title}</span> },
+      render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500, textDecoration: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.3)' }}>{r.title}</span> },
     { key: 'added_date', label: 'Added', width: 120, type: 'date', render: r => <DateCell value={r.added_date} /> },
     { key: 'due_date', label: 'Due', width: 160, type: 'date',
       render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text, fontWeight: d?.late ? 600 : 400 }}>{d?.label}</span> } },
-    { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.details}</span> },
+    { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#b3aea6' }}>{r.details}</span> },
     { key: 'requested_date', label: 'Requested', width: 120, type: 'date', render: r => <DateCell value={r.requested_date} /> },
     { key: 'status', label: 'Status', width: 140, type: 'select', defaultHidden: true, options: STATUSES.map(s => ({ value: s.value, label: s.label })),
       render: r => { const s = STATUSES.find(x => x.value === r.status); return s ? <Pill color={s.color}>{s.label}</Pill> : null } },
