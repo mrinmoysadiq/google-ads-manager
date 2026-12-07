@@ -90,8 +90,8 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
   const defs = useMemo(() => [
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'what_changed', label: 'Update', width: 340, type: 'longtext', placeholder: 'Type the update…', sticky: !showAccount,
-      render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontWeight: 500 }}>{r.what_changed}</span> },
-    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', color: '#b3aea6' }}>{r.why_changed}</span> },
+      render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500 }}>{r.what_changed}</span> },
+    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#b3aea6' }}>{r.why_changed}</span> },
     { key: 'date', label: 'Date', width: 118, type: 'date', render: r => <DateCell value={r.date} /> },
     { key: 'media_buyer', label: 'By', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.media_buyer} /> },
     { key: 'changes_made_to', label: 'Type', width: 186, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
