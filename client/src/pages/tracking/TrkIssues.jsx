@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import Modal from '../facebook/shared/Modal'
@@ -15,11 +15,18 @@ export default function TrkIssues() {
   const [fixing, setFixing] = useState(null)
 
   useEffect(() => { trkApi.settings().then(s => setInformName(s.inform_name)).catch(() => {}) }, [])
-  useEffect(() => {
-    setIssues(null)
+  const load = useCallback((quiet = false) => {
+    if (!quiet) setIssues(null)
     trkApi.issues(tab).then(r => { setIssues(r); if (tab === 'open') setOpenCount(r.length) }).catch(e => toast.error(apiError(e, "Couldn't load issues")))
     if (tab !== 'open') trkApi.issues('open').then(r => setOpenCount(r.length)).catch(() => {})
   }, [tab])
+  useEffect(() => { load() }, [load])
+  // Reload when coming back to the tab, so issues closed elsewhere (e.g. checked Working on the daily check) drop off.
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') load(true) }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [load])
 
   const replace = u => setIssues(list => list.map(i => (i.id === u.id ? u : i)))
   const uninformed = tab === 'open' && issues ? issues.filter(i => !i.informed_at).length : 0

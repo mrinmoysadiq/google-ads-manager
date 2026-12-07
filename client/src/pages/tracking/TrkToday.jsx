@@ -30,6 +30,12 @@ export default function TrkToday() {
     trkApi.day(date).then(d => { setData(d); setError(null) }).catch(e => setError(apiError(e, "Couldn't load today's check")))
   }, [date])
   useEffect(() => { load() }, [load])
+  // Reload when coming back to the tab, so issues fixed elsewhere (Issues page, another person) drop off.
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') load() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [load])
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(t) }, [])
 
   // Warn before leaving with screenshots that aren't saved yet.
@@ -335,7 +341,8 @@ function StepCard({ n, step, check, issue, draft, editing, active, saving, infor
   const note = draft.note ?? savedNote(check, step.kind === 'phone_match')
   const hasShot = draft.pending.length > 0 || (check?.shots?.length > 0 && !editing) || (editing && check?.shots?.length > 0)
   const status = check?.status
-  const border = active && open ? 'rgba(101,219,56,0.55)' : status === 'broken' && !open ? 'rgba(239,68,68,0.4)' : C.border
+  const fixed = status === 'broken' ? check?.issue_fixed : null
+  const border = active && open ? 'rgba(101,219,56,0.55)' : status === 'broken' && !open && !fixed ? 'rgba(239,68,68,0.4)' : C.border
   const isSaving = s => saving === sKey + s
   const [showHelp, setShowHelp] = useState(false)
 
@@ -358,6 +365,7 @@ function StepCard({ n, step, check, issue, draft, editing, active, saving, infor
             {!open && (
               <span style={{ marginLeft: 'auto', color: C.muted, fontSize: 12.5 }}>
                 <span style={{ color: status === 'working' ? C.working : '#f87171', fontWeight: 600 }}>{status === 'working' ? 'Working' : 'Broken'}</span>
+                {fixed && <span style={{ color: C.working, fontWeight: 600 }}> → Fixed</span>}
                 {' · '}{timeOf(check.checked_at)}{check.checked_by ? ` · ${check.checked_by}` : ''}
               </span>
             )}
@@ -408,6 +416,12 @@ function StepCard({ n, step, check, issue, draft, editing, active, saving, infor
               {step.kind === 'phone_match' && check.numbers && <NumbersTable numbers={check.numbers} shots={check.shots} />}
               {step.kind !== 'phone_match' && <Thumbs shots={check.shots} size={48} />}
               {check.note && <div style={{ color: '#c9c4bb', fontSize: 13.5, whiteSpace: 'pre-wrap' }}>{check.note}</div>}
+              {fixed && (
+                <div style={{ padding: '9px 12px', borderRadius: 8, background: C.workingSoft, border: '1px solid rgba(34,197,94,0.35)', color: C.working, fontSize: 13.5 }}>
+                  <strong>Fixed {timeOf(fixed.fixed_at)}{fixed.fixed_by ? ` by ${fixed.fixed_by}` : ''}</strong>
+                  {fixed.fix_note ? <span style={{ color: '#c9c4bb' }}> — {fixed.fix_note}</span> : null}
+                </div>
+              )}
               {status === 'broken' && issue && <InformBox issue={issue} informName={informName} onChange={onIssueChange} />}
               <div style={{ display: 'flex', gap: 16 }}>
                 <button type="button" onClick={onEdit} style={linkBtn}>Change</button>

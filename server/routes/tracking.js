@@ -301,6 +301,12 @@ router.get('/day', handle((req, res) => {
     ? db.prepare(`SELECT * FROM trk_shots WHERE check_id IN (${checks.map(() => '?').join(',')}) ORDER BY created_at`).all(...checks.map(c => c.id))
     : [];
   const openIssues = issuesWithShots(db.prepare(`${ISSUE_SELECT} WHERE i.status = 'open' ORDER BY i.opened_at`).all());
+  // A broken check whose issue was fixed since (from the Issues page) says so, instead of just "Broken".
+  const issueIds = [...new Set(checks.map(c => c.issue_id).filter(Boolean))];
+  const fixedById = new Map(issueIds.length
+    ? db.prepare(`SELECT id, fixed_at, fixed_by, fix_note FROM trk_issues WHERE status = 'fixed' AND id IN (${issueIds.map(() => '?').join(',')})`)
+      .all(...issueIds).map(i => [i.id, { fixed_at: i.fixed_at, fixed_by: i.fixed_by, fix_note: i.fix_note }])
+    : []);
   // Issues fixed on this day, so the overview can show "fixed today".
   const fixedToday = db.prepare(`${ISSUE_SELECT} WHERE i.status = 'fixed' AND substr(i.fixed_at, 1, 10) = ?`).all(date);
   res.json({
@@ -308,7 +314,7 @@ router.get('/day', handle((req, res) => {
     settings: settings(),
     steps: steps.map(s => ({ ...s, active: !!s.active })),
     clients,
-    checks: checks.map(c => checkOut(c, shots.filter(s => s.check_id === c.id).map(shotOut))),
+    checks: checks.map(c => ({ ...checkOut(c, shots.filter(s => s.check_id === c.id).map(shotOut)), issue_fixed: fixedById.get(c.issue_id) || null })),
     open_issues: openIssues,
     fixed_today: fixedToday,
   });
