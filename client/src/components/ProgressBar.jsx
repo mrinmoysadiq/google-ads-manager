@@ -24,7 +24,7 @@ export default function ProgressBar({ currentStep, totalSteps = 3 }) {
                         ? 'bg-[#2383e2] border-[#2383e2] text-white'
                         : isCurrent
                         ? 'bg-[#2383e2] border-[#2383e2] text-white'
-                        : 'bg-[#e9e9e7] border-[#e9e9e7] text-[#787774]'
+                        : 'bg-[#e9e9e7] border-[#e9e9e7] text-[#5f5e5b]'
                     }`}
                     style={isCurrent ? { boxShadow: '0 0 0 3px rgba(35,131,226,0.15)' } : {}}
                   >
@@ -42,7 +42,7 @@ export default function ProgressBar({ currentStep, totalSteps = 3 }) {
                         ? 'text-[#2383e2]'
                         : isCurrent
                         ? 'text-[#37352f]'
-                        : 'text-[#787774]'
+                        : 'text-[#5f5e5b]'
                     }`}
                   >
                     {step.title}

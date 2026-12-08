@@ -450,7 +450,7 @@ export default function FbChangeLog() {
                   <button key={t.key} role="tab" aria-selected={on} onClick={() => switchTab(t.key)}
                     style={{ border: 'none', borderRadius: 7, padding: '0 14px', height: 32, cursor: 'pointer', fontSize: 14, fontWeight: on ? 600 : 500, color: on ? C.text : C.muted, background: on ? 'rgba(55,53,47,0.081)' : 'transparent', display: 'inline-flex', alignItems: 'center', gap: 8, transition: 'background .12s' }}>
                     {t.label}
-                    {t.count > 0 && <span style={{ background: on ? C.accent : 'rgba(55,53,47,0.072)', color: on ? '#fff' : C.muted, borderRadius: 999, fontSize: 11.5, fontWeight: 700, minWidth: 18, height: 18, padding: '0 6px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.count}</span>}
+                    {t.count > 0 && <span style={{ background: on ? C.accent : 'rgba(55,53,47,0.072)', color: on ? '#fff' : C.muted, borderRadius: 999, fontSize: 12.5, fontWeight: 700, minWidth: 18, height: 18, padding: '0 6px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.count}</span>}
                   </button>
                 )
               })}
@@ -496,7 +496,7 @@ export default function FbChangeLog() {
               </>}
             </Popover>
 
-            <Popover label={<>Filters{moreFilterCount ? <span style={{ background: C.accent, color: '#fff', borderRadius: 999, fontSize: 12, fontWeight: 700, minWidth: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 6px', boxSizing: 'border-box' }}>{moreFilterCount}</span> : null}</>}
+            <Popover label={<>Filters{moreFilterCount ? <span style={{ background: C.accent, color: '#fff', borderRadius: 999, fontSize: 13, fontWeight: 700, minWidth: 20, height: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 6px', boxSizing: 'border-box' }}>{moreFilterCount}</span> : null}</>}
               active={moreFilterCount > 0} align="right" width={320}>
               <p style={sectionLabel}>Level</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}>
@@ -504,7 +504,7 @@ export default function FbChangeLog() {
                   const on = filters.change_level === l.value
                   return (
                     <button key={l.value || 'all'} onClick={() => setFilters(f => ({ ...f, change_level: l.value }))}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 8, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? 'rgba(35,131,226,0.6)' : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.text : '#787774' }}>
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 8, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? 'rgba(35,131,226,0.6)' : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.text : '#5f5e5b' }}>
                       {l.color && <span style={{ width: 8, height: 8, borderRadius: '50%', background: l.color }} />}{l.short}
                     </button>
                   )
@@ -674,4 +674,4 @@ function Empty({ title, text, action }) {
 
 const dateInput = { flex: 1, minWidth: 0, background: C.raised, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '8px 8px', color: C.text, fontSize: 13.5, outline: 'none', colorScheme: 'dark' }
 const linkBtn = { border: 'none', background: 'none', padding: 0, color: C.accentText, cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit' }
-const menuItem = (on) => ({ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', borderRadius: 8, padding: '9px 10px', fontSize: 14.5, cursor: 'pointer', textAlign: 'left', background: on ? 'rgba(55,53,47,0.054)' : 'transparent', color: on ? C.text : '#787774', fontWeight: on ? 600 : 400 })
+const menuItem = (on) => ({ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', borderRadius: 8, padding: '9px 10px', fontSize: 14.5, cursor: 'pointer', textAlign: 'left', background: on ? 'rgba(55,53,47,0.054)' : 'transparent', color: on ? C.text : '#5f5e5b', fontWeight: on ? 600 : 400 })

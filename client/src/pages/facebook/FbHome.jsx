@@ -64,7 +64,7 @@ const ACTIONS_CARD = {
   icon: <svg fill="none" viewBox="0 0 24 24" stroke="#cb912f" strokeWidth={1.9} style={{ width: 22, height: 22 }}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4M7 4h10a3 3 0 013 3v10a3 3 0 01-3 3H7a3 3 0 01-3-3V7a3 3 0 013-3z" /></svg>,
 }
 const SETTINGS_CARD = {
-  to: '/facebook/admin', accent: '#787774', label: 'Settings', desc: 'Media buyers, checklist and module settings.',
+  to: '/facebook/admin', accent: '#5f5e5b', label: 'Settings', desc: 'Media buyers, checklist and module settings.',
   icon: <svg fill="none" viewBox="0 0 24 24" stroke="#57564f" strokeWidth={1.8} style={{ width: 22, height: 22 }}><path strokeLinecap="round" strokeLinejoin="round" d="M10.3 4.3c.4-1.7 2.9-1.7 3.4 0a1.7 1.7 0 002.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 001 2.5c1.8.4 1.8 2.9 0 3.4a1.7 1.7 0 00-1 2.5c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 00-2.6 1c-.4 1.8-2.9 1.8-3.4 0a1.7 1.7 0 00-2.5-1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 00-1-2.5c-1.8-.5-1.8-3 0-3.4a1.7 1.7 0 001-2.5c-.9-1.6.9-3.3 2.4-2.4 1 .6 2.3.1 2.5-1.1zM15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>,
 }
 

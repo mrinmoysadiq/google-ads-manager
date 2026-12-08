@@ -235,7 +235,7 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
 
   const headCell = (extra = {}) => ({
     position: 'sticky', top: 0, zIndex: 2, background: HEAD_BG, borderBottom: `1px solid ${LINE}`, padding: '0 14px', height: 40,
-    textAlign: 'left', color: '#787774', fontSize: 13, fontWeight: 400,
+    textAlign: 'left', color: '#5f5e5b', fontSize: 13, fontWeight: 400,
     whiteSpace: 'nowrap', userSelect: 'none', boxSizing: 'border-box', ...extra,
   })
   const edgeShadow = i => i === lastSticky ? { boxShadow: '1px 0 0 rgba(55,53,47,0.09)' } : {}
@@ -258,7 +258,7 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
               return (
                 <th key={c.key} onClick={() => setSort(p => p?.key !== c.key ? { key: c.key, dir: 'asc' } : p.dir === 'asc' ? { key: c.key, dir: 'desc' } : null)}
                   title={s ? 'Click to change the sort' : 'Click to sort'}
-                  style={headCell({ cursor: 'pointer', ...(c.sticky ? { left: stickyLeft[i], zIndex: 3, ...edgeShadow(i) } : {}), color: s ? C.accentText : '#9b9a97', textAlign: c.type === 'check' ? 'center' : 'left' })}>
+                  style={headCell({ cursor: 'pointer', ...(c.sticky ? { left: stickyLeft[i], zIndex: 3, ...edgeShadow(i) } : {}), color: s ? C.accentText : '#87857f', textAlign: c.type === 'check' ? 'center' : 'left' })}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     {c.label}
                     {s && <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} style={{ transform: s === 'asc' ? 'rotate(180deg)' : 'none' }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>}
@@ -292,14 +292,14 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
                     <td colSpan={columns.length + 1 + (onAddColumn ? 1 : 0)} style={{ padding: 0, background: BG, borderBottom: `1px solid ${LINE}` }}>
                       <div style={{ position: 'sticky', left: 0, display: 'inline-flex', alignItems: 'baseline', gap: 10, padding: '16px 16px 8px 18px' }}>
                         <span style={{ color: C.text, fontSize: 13, fontWeight: 650, letterSpacing: '-0.005em' }}>{group.label}</span>
-                        {group.sub && <span style={{ color: C.faint, fontSize: 12.5 }}>{group.sub}</span>}
-                        <span style={{ color: '#9b9a97', fontSize: 12, background: 'rgba(55,53,47,0.045)', borderRadius: 999, padding: '1px 8px' }}>{group.count}</span>
+                        {group.sub && <span style={{ color: C.faint, fontSize: 13 }}>{group.sub}</span>}
+                        <span style={{ color: '#87857f', fontSize: 13, background: 'rgba(55,53,47,0.045)', borderRadius: 999, padding: '1px 8px' }}>{group.count}</span>
                       </div>
                     </td>
                   </tr>
                 )}
                 <tr onMouseEnter={() => setHoverRow(row.id)} onMouseLeave={() => setHoverRow(h => h === row.id ? null : h)}>
-                  <td style={{ position: 'sticky', left: 0, zIndex: 1, background: rowBg, borderBottom: `1px solid ${draft ? 'rgba(35,131,226,0.25)' : LINE}`, textAlign: 'center', verticalAlign: 'top', padding: '12px 0', color: C.faint, fontSize: 11.5,
+                  <td style={{ position: 'sticky', left: 0, zIndex: 1, background: rowBg, borderBottom: `1px solid ${draft ? 'rgba(35,131,226,0.25)' : LINE}`, textAlign: 'center', verticalAlign: 'top', padding: '12px 0', color: C.faint, fontSize: 12.5,
                     ...(draft ? { boxShadow: `inset 2px 0 0 ${C.accent}` } : {}) }}>
                     {draft ? <span style={{ color: C.accentText, fontSize: 17, lineHeight: '20px' }}>+</span>
                       : hovered && onExpand
@@ -319,7 +319,7 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
                     if (isEdit) content = <Editor col={col} row={row} initial={edit.initial} onCommit={(val, dir) => commit(row, col, val, dir)} onCancel={() => { wrapRef.current?.focus({ preventScroll: true }); setEdit(null) }} />
                     else if (col.type === 'check') content = draft ? null : <Check on={v} onToggle={() => { setSel({ id: row.id, key: col.key }); onChange(row, col.key, !v) }} />
                     else if (col.render && !empty) content = col.render(row)
-                    else if (empty) content = <span style={{ color: draft ? '#9b9a97' : 'transparent' }}>{draft ? (col.placeholder || '') : '·'}</span>
+                    else if (empty) content = <span style={{ color: draft ? '#87857f' : 'transparent' }}>{draft ? (col.placeholder || '') : '·'}</span>
                     else if (WRAP.has(col.type) && !isSel) content = <span style={clamp(col.type === 'longtext' ? 2 : 3)}>{full}</span>
                     else content = full
                     return (

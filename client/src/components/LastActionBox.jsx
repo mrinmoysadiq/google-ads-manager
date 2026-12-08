@@ -35,7 +35,7 @@ export default function LastActionBox({ account, section }) {
     <div className="rounded-lg p-4 mb-5" style={{ backgroundColor: '#f1f1ef' }}>
       <div className="flex items-start gap-2">
         <div className="mt-0.5">
-          <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ color: '#787774' }}>
+          <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ color: '#5f5e5b' }}>
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
@@ -51,7 +51,7 @@ export default function LastActionBox({ account, section }) {
               )}
             </p>
           ) : (
-            <p className="text-sm italic" style={{ color: '#787774' }}>
+            <p className="text-sm italic" style={{ color: '#5f5e5b' }}>
               No previous actions recorded for this account.
             </p>
           )}

@@ -18,7 +18,7 @@ const fb = {
 const inputClass = 'w-full rounded-lg px-3 py-2 text-[15px] focus:outline-none bg-[#f7f7f5] border border-[#e9e9e7] text-[#37352f] focus:border-[#2383e2] transition-colors'
 const s = { background: '#ffffff', border: '1px solid rgba(55,53,47,0.072)', color: '#37352f', borderRadius: 8, padding: '6px 10px', fontSize: 14.5, outline: 'none', width: '100%', boxSizing: 'border-box' }
 const inputStyle = { width: '100%', background: '#f7f7f5', border: '1px solid rgba(55,53,47,0.09)', borderRadius: 8, padding: '9px 12px', color: '#37352f', fontSize: 15, boxSizing: 'border-box' }
-const labelStyle = { color: '#787774', fontSize: 12.5, fontWeight: 600, display: 'block', marginBottom: 6 }
+const labelStyle = { color: '#5f5e5b', fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }
 const smallBtn = { background: 'rgba(55,53,47,0.045)', border: '1px solid rgba(55,53,47,0.09)', borderRadius: 6, padding: '5px 10px', color: '#37352f', cursor: 'pointer', fontSize: 13.5 }
 
 const FIELD_TYPES = [
@@ -65,7 +65,7 @@ function AdminCard({ id, title, subtitle, children }) {
   return (
     <div id={id} className="bg-[#ffffff] border border-[rgba(55,53,47,0.104)] rounded-lg p-6 scroll-mt-32">
       <h2 className="text-base font-semibold text-[#37352f] mb-1">{title}</h2>
-      {subtitle && <p className="text-[13px] text-[#787774] mb-5">{subtitle}</p>}
+      {subtitle && <p className="text-[13px] text-[#5f5e5b] mb-5">{subtitle}</p>}
       {children}
     </div>
   )
@@ -93,11 +93,11 @@ function FieldInput({ field, value, onChange }) {
     return (
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {options.map(tag => (
-          <button key={tag} onClick={() => toggle(tag)} style={{ background: selected.includes(tag) ? 'rgba(35,131,226,0.3)' : 'rgba(55,53,47,0.045)', border: `1px solid ${selected.includes(tag) ? '#2383e2' : 'rgba(55,53,47,0.09)'}`, color: selected.includes(tag) ? '#2383e2' : '#787774', borderRadius: 8, padding: '4px 12px', fontSize: 13.5, cursor: 'pointer', fontWeight: 500 }}>
+          <button key={tag} onClick={() => toggle(tag)} style={{ background: selected.includes(tag) ? 'rgba(35,131,226,0.3)' : 'rgba(55,53,47,0.045)', border: `1px solid ${selected.includes(tag) ? '#2383e2' : 'rgba(55,53,47,0.09)'}`, color: selected.includes(tag) ? '#2383e2' : '#5f5e5b', borderRadius: 8, padding: '4px 12px', fontSize: 13.5, cursor: 'pointer', fontWeight: 500 }}>
             {tag}
           </button>
         ))}
-        {options.length === 0 && <span style={{ color: '#787774', fontSize: 14.5 }}>No tag options defined — add them above.</span>}
+        {options.length === 0 && <span style={{ color: '#5f5e5b', fontSize: 14.5 }}>No tag options defined — add them above.</span>}
       </div>
     )
   }
@@ -191,7 +191,7 @@ function EntitySection({ title, subtitle, items, setItems, endpoint }) {
         </button>
       </div>
       {items.length === 0 ? (
-        <p className="text-[15px] text-[#787774] text-center py-4">No entries yet</p>
+        <p className="text-[15px] text-[#5f5e5b] text-center py-4">No entries yet</p>
       ) : (
         <ul className="divide-y divide-[rgba(55,53,47,0.065)]">
           {items.map(item => (
@@ -208,7 +208,7 @@ function EntitySection({ title, subtitle, items, setItems, endpoint }) {
                     title="Click to rename">{item.name}</span>
                 )}
               </div>
-              <span className={`text-[13px] px-2 py-0.5 rounded-full font-medium ${item.active ? 'bg-[rgba(68,131,97,0.12)] text-[#448361]' : 'bg-[rgba(55,53,47,0.04)] text-[#787774]'}`}>
+              <span className={`text-[13px] px-2 py-0.5 rounded-full font-medium ${item.active ? 'bg-[rgba(68,131,97,0.12)] text-[#448361]' : 'bg-[rgba(55,53,47,0.04)] text-[#5f5e5b]'}`}>
                 {item.active ? 'Active' : 'Inactive'}
               </span>
               <button onClick={() => handleToggle(item)}
@@ -292,12 +292,12 @@ function CampaignGroupsPanel({ account }) {
       <button onClick={toggle} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#2383e2', fontSize: 13.5, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0' }}>
         <span>{open ? '▾' : '▸'}</span>
         Campaign Groups {groups !== null && groups.length > 0 ? `(${groups.length})` : ''}
-        {groups === null && <span style={{ color: '#9b9a97', fontWeight: 400 }}>— click to manage</span>}
+        {groups === null && <span style={{ color: '#87857f', fontWeight: 400 }}>— click to manage</span>}
       </button>
 
       {open && (
         <div style={{ marginTop: 10, padding: 12, background: 'rgba(55,53,47,0.018)', borderRadius: 8, border: '1px solid rgba(55,53,47,0.054)' }}>
-          <p style={{ color: '#787774', fontSize: 12.5, marginBottom: 10 }}>
+          <p style={{ color: '#5f5e5b', fontSize: 13, marginBottom: 10 }}>
             Define named campaign groups with individual target CPLs. The daily checklist will collect per-group performance for this account.
           </p>
 
@@ -310,15 +310,15 @@ function CampaignGroupsPanel({ account }) {
                       <input autoFocus value={editName} onChange={e => setEditName(e.target.value)} placeholder="Group name" style={{ ...s, flex: 2 }} />
                       <input value={editCpl} onChange={e => setEditCpl(e.target.value)} placeholder="Target CPL" type="number" min="0" step="0.01" style={{ ...s, flex: 1 }} />
                       <button onClick={() => handleEditSave(g)} style={{ background: '#2383e2', border: 'none', borderRadius: 6, padding: '4px 10px', color: '#fff', fontSize: 13.5, cursor: 'pointer' }}>Save</button>
-                      <button onClick={() => setEditId(null)} style={{ background: 'none', border: 'none', color: '#787774', fontSize: 13.5, cursor: 'pointer' }}>Cancel</button>
+                      <button onClick={() => setEditId(null)} style={{ background: 'none', border: 'none', color: '#5f5e5b', fontSize: 13.5, cursor: 'pointer' }}>Cancel</button>
                     </>
                   ) : (
                     <>
                       <span style={{ flex: 1, color: '#37352f', fontSize: 14.5 }}>{g.name}</span>
-                      {g.target_cpl != null && <span style={{ fontSize: 12.5, color: '#787774', background: 'rgba(55,53,47,0.045)', borderRadius: 4, padding: '2px 6px' }}>Target: {g.target_cpl}</span>}
-                      <button onClick={() => { setEditId(g.id); setEditName(g.name); setEditCpl(g.target_cpl != null ? String(g.target_cpl) : '') }} style={{ background: 'none', border: 'none', color: '#2383e2', fontSize: 12.5, cursor: 'pointer' }}>Edit</button>
-                      <button onClick={() => handleToggle(g)} style={{ background: 'none', border: 'none', color: '#787774', fontSize: 12.5, cursor: 'pointer' }}>{g.active ? 'Disable' : 'Enable'}</button>
-                      <button onClick={() => handleDelete(g)} style={{ background: 'none', border: 'none', color: '#d44c47', fontSize: 12.5, cursor: 'pointer' }}>✕</button>
+                      {g.target_cpl != null && <span style={{ fontSize: 13, color: '#5f5e5b', background: 'rgba(55,53,47,0.045)', borderRadius: 4, padding: '2px 6px' }}>Target: {g.target_cpl}</span>}
+                      <button onClick={() => { setEditId(g.id); setEditName(g.name); setEditCpl(g.target_cpl != null ? String(g.target_cpl) : '') }} style={{ background: 'none', border: 'none', color: '#2383e2', fontSize: 13, cursor: 'pointer' }}>Edit</button>
+                      <button onClick={() => handleToggle(g)} style={{ background: 'none', border: 'none', color: '#5f5e5b', fontSize: 13, cursor: 'pointer' }}>{g.active ? 'Disable' : 'Enable'}</button>
+                      <button onClick={() => handleDelete(g)} style={{ background: 'none', border: 'none', color: '#d44c47', fontSize: 13, cursor: 'pointer' }}>✕</button>
                     </>
                   )}
                 </div>
@@ -329,7 +329,7 @@ function CampaignGroupsPanel({ account }) {
           <div style={{ display: 'flex', gap: 6 }}>
             <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Campaign group name (e.g. Residential – Dubai)" style={{ ...s, flex: 2 }} onKeyDown={e => { if (e.key === 'Enter') handleAdd() }} />
             <input value={newCpl} onChange={e => setNewCpl(e.target.value)} placeholder="Target CPL" type="number" min="0" step="0.01" style={{ ...s, flex: 1 }} />
-            <button onClick={handleAdd} disabled={adding || !newName.trim()} style={{ background: adding || !newName.trim() ? '#f7f7f5' : '#2383e2', border: 'none', borderRadius: 8, padding: '6px 14px', color: adding || !newName.trim() ? '#9b9a97' : '#fff', fontSize: 14.5, cursor: newName.trim() ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+            <button onClick={handleAdd} disabled={adding || !newName.trim()} style={{ background: adding || !newName.trim() ? '#f7f7f5' : '#2383e2', border: 'none', borderRadius: 8, padding: '6px 14px', color: adding || !newName.trim() ? '#87857f' : '#fff', fontSize: 14.5, cursor: newName.trim() ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
               {adding ? '…' : '+ Add'}
             </button>
           </div>
@@ -348,7 +348,7 @@ function ManageFolders({ folders, accounts, onSaved }) {
         <button onClick={() => setModal({})} style={{ background: '#2383e2', border: 'none', borderRadius: 8, padding: '8px 16px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 14.5 }}>+ New folder</button>
       </div>
       {folders.length === 0 ? (
-        <p style={{ color: '#787774', textAlign: 'center', padding: 16, fontSize: 14.5 }}>No folders yet. Create one per agency and put its clients’ ad accounts inside.</p>
+        <p style={{ color: '#5f5e5b', textAlign: 'center', padding: 16, fontSize: 14.5 }}>No folders yet. Create one per agency and put its clients’ ad accounts inside.</p>
       ) : folders.map(f => {
         const inFolder = accounts.filter(a => a.folder_id === f.id)
         return (
@@ -356,9 +356,9 @@ function ManageFolders({ folders, accounts, onSaved }) {
             <span style={{ width: 10, height: 10, borderRadius: 3, background: folderColor(f), flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <span style={{ color: '#37352f', fontWeight: 500 }}>{f.name}</span>
-              <span style={{ color: '#787774', fontSize: 13.5, marginLeft: 8 }}>{inFolder.length} account{inFolder.length === 1 ? '' : 's'}</span>
+              <span style={{ color: '#5f5e5b', fontSize: 13.5, marginLeft: 8 }}>{inFolder.length} account{inFolder.length === 1 ? '' : 's'}</span>
               {inFolder.length > 0 && (
-                <div style={{ color: '#9b9a97', fontSize: 13.5, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{inFolder.map(a => a.name).join(' · ')}</div>
+                <div style={{ color: '#87857f', fontSize: 13.5, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{inFolder.map(a => a.name).join(' · ')}</div>
               )}
             </div>
             <button onClick={() => setModal(f)} style={smallBtn}>Edit</button>
@@ -433,7 +433,7 @@ function ManageAccounts({ accounts, fields, folders, onSaved }) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#787774', fontSize: 14.5, cursor: 'pointer' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#5f5e5b', fontSize: 14.5, cursor: 'pointer' }}>
           <input type="checkbox" checked={showInactive} onChange={e => setShowInactive(e.target.checked)} style={{ accentColor: '#2383e2' }} /> Show inactive
         </label>
         <button onClick={openAdd} style={{ background: '#2383e2', border: 'none', borderRadius: 8, padding: '8px 16px', color: '#fff', fontWeight: 600, cursor: 'pointer', fontSize: 14.5 }}>+ Add Account</button>
@@ -479,18 +479,18 @@ function ManageAccounts({ accounts, fields, folders, onSaved }) {
       )}
 
       {visible.length === 0 ? (
-        <p style={{ color: '#787774', textAlign: 'center', padding: 20 }}>No accounts yet.</p>
+        <p style={{ color: '#5f5e5b', textAlign: 'center', padding: 20 }}>No accounts yet.</p>
       ) : visible.map(a => (
         <div key={a.id} style={{ background: '#f7f7f5', borderRadius: 8, marginBottom: 8, padding: '10px 14px', opacity: a.active ? 1 : 0.5 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
               <span style={{ color: '#37352f', fontWeight: 500 }}>{a.name}</span>
               {a.folder_name && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#787774', fontSize: 13.5, marginLeft: 10 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#5f5e5b', fontSize: 13.5, marginLeft: 10 }}>
                   <span style={{ width: 7, height: 7, borderRadius: 2, background: a.folder_color || '#2383e2' }} />{a.folder_name}
                 </span>
               )}
-              {!a.active && <span style={{ color: '#787774', fontSize: 12.5, marginLeft: 8 }}>inactive</span>}
+              {!a.active && <span style={{ color: '#5f5e5b', fontSize: 13, marginLeft: 8 }}>inactive</span>}
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
               <button onClick={() => openEdit(a)} style={smallBtn}>Edit</button>
@@ -610,18 +610,18 @@ function ManageFields({ fields, onSaved }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span style={{ color: '#d3d1cb', fontSize: 15, cursor: 'grab', userSelect: 'none', padding: '0 2px' }} title="Drag to reorder">⠿</span>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  <button onClick={() => move(idx, -1)} disabled={idx === 0} style={{ background: 'none', border: 'none', color: idx === 0 ? '#e9e9e7' : '#787774', cursor: idx === 0 ? 'default' : 'pointer', fontSize: 12, lineHeight: 1, padding: '1px 3px' }}>▲</button>
-                  <button onClick={() => move(idx, 1)} disabled={idx === list.length - 1} style={{ background: 'none', border: 'none', color: idx === list.length - 1 ? '#e9e9e7' : '#787774', cursor: idx === list.length - 1 ? 'default' : 'pointer', fontSize: 12, lineHeight: 1, padding: '1px 3px' }}>▼</button>
+                  <button onClick={() => move(idx, -1)} disabled={idx === 0} style={{ background: 'none', border: 'none', color: idx === 0 ? '#e9e9e7' : '#5f5e5b', cursor: idx === 0 ? 'default' : 'pointer', fontSize: 13, lineHeight: 1, padding: '1px 3px' }}>▲</button>
+                  <button onClick={() => move(idx, 1)} disabled={idx === list.length - 1} style={{ background: 'none', border: 'none', color: idx === list.length - 1 ? '#e9e9e7' : '#5f5e5b', cursor: idx === list.length - 1 ? 'default' : 'pointer', fontSize: 13, lineHeight: 1, padding: '1px 3px' }}>▼</button>
                 </div>
                 <span style={{ fontSize: 16, width: 22, textAlign: 'center' }}>{FIELD_TYPES.find(t => t.value === f.field_type)?.icon}</span>
                 <div>
                   <span style={{ color: '#37352f', fontWeight: 500, fontSize: 15 }}>{f.label}</span>
-                  <span style={{ color: '#787774', fontSize: 13.5, marginLeft: 8 }}>{FIELD_TYPES.find(t => t.value === f.field_type)?.label}</span>
-                  {f.pinned ? <span style={{ color: '#2383e2', fontSize: 12.5, marginLeft: 8, fontWeight: 600 }}>📌 pinned</span> : null}
+                  <span style={{ color: '#5f5e5b', fontSize: 13.5, marginLeft: 8 }}>{FIELD_TYPES.find(t => t.value === f.field_type)?.label}</span>
+                  {f.pinned ? <span style={{ color: '#2383e2', fontSize: 13, marginLeft: 8, fontWeight: 600 }}>📌 pinned</span> : null}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
-                <button onClick={() => togglePinned(f)} title={f.pinned ? 'Unpin from table' : 'Pin to table'} style={{ ...smallBtn, color: f.pinned ? '#2383e2' : '#787774' }}>📌</button>
+                <button onClick={() => togglePinned(f)} title={f.pinned ? 'Unpin from table' : 'Pin to table'} style={{ ...smallBtn, color: f.pinned ? '#2383e2' : '#5f5e5b' }}>📌</button>
                 <button onClick={() => startEdit(f)} style={smallBtn}>Edit</button>
                 <button onClick={() => del(f)} style={{ ...smallBtn, color: '#d44c47', borderColor: 'rgba(212,76,71,0.25)', background: 'rgba(212,76,71,0.08)' }}>Delete</button>
               </div>
@@ -661,7 +661,7 @@ function ManageFields({ fields, onSaved }) {
                 {form.options.map(t => (
                   <span key={t} style={{ background: 'rgba(35,131,226,0.2)', color: '#2383e2', borderRadius: 8, padding: '3px 10px', fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 6 }}>
                     {t}
-                    <button onClick={() => setForm(p => ({ ...p, options: p.options.filter(x => x !== t) }))} style={{ background: 'none', border: 'none', color: '#787774', cursor: 'pointer', padding: 0, fontSize: 15, lineHeight: 1 }}>×</button>
+                    <button onClick={() => setForm(p => ({ ...p, options: p.options.filter(x => x !== t) }))} style={{ background: 'none', border: 'none', color: '#5f5e5b', cursor: 'pointer', padding: 0, fontSize: 15, lineHeight: 1 }}>×</button>
                   </span>
                 ))}
               </div>
@@ -726,11 +726,11 @@ function ColumnOrderTab({ columnOrder, pinnedFields, onChange }) {
 
   return (
     <div>
-      <p style={{ color: '#787774', fontSize: 14.5, marginBottom: 16 }}>Drag or use arrows to reorder columns on the Ad Accounts table. The Account column is always first.</p>
+      <p style={{ color: '#5f5e5b', fontSize: 14.5, marginBottom: 16 }}>Drag or use arrows to reorder columns on the Ad Accounts table. The Account column is always first.</p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: '#f7f7f5', borderRadius: 8, marginBottom: 8, opacity: 0.5 }}>
         <span style={{ color: '#d3d1cb', fontSize: 15 }}>⠿</span>
         <span style={{ color: '#37352f', fontSize: 15, fontWeight: 500 }}>Account</span>
-        <span style={{ color: '#787774', fontSize: 12.5, marginLeft: 4 }}>— always first</span>
+        <span style={{ color: '#5f5e5b', fontSize: 13, marginLeft: 4 }}>— always first</span>
       </div>
       {list.map((key, idx) => {
         const meta = getLabel(key)
@@ -745,12 +745,12 @@ function ColumnOrderTab({ columnOrder, pinnedFields, onChange }) {
             style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: dragOverIdx === idx ? 'rgba(35,131,226,0.12)' : '#f7f7f5', borderRadius: 8, marginBottom: 8, border: `1px solid ${dragOverIdx === idx ? 'rgba(35,131,226,0.4)' : 'transparent'}`, cursor: 'grab', transition: 'background 0.12s' }}>
             <span style={{ color: '#d3d1cb', fontSize: 15, userSelect: 'none' }}>⠿</span>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              <button onClick={() => move(idx, -1)} disabled={idx === 0} style={{ background: 'none', border: 'none', color: idx === 0 ? '#e9e9e7' : '#787774', cursor: idx === 0 ? 'default' : 'pointer', fontSize: 12, lineHeight: 1, padding: '1px 3px' }}>▲</button>
-              <button onClick={() => move(idx, 1)} disabled={idx === list.length - 1} style={{ background: 'none', border: 'none', color: idx === list.length - 1 ? '#e9e9e7' : '#787774', cursor: idx === list.length - 1 ? 'default' : 'pointer', fontSize: 12, lineHeight: 1, padding: '1px 3px' }}>▼</button>
+              <button onClick={() => move(idx, -1)} disabled={idx === 0} style={{ background: 'none', border: 'none', color: idx === 0 ? '#e9e9e7' : '#5f5e5b', cursor: idx === 0 ? 'default' : 'pointer', fontSize: 13, lineHeight: 1, padding: '1px 3px' }}>▲</button>
+              <button onClick={() => move(idx, 1)} disabled={idx === list.length - 1} style={{ background: 'none', border: 'none', color: idx === list.length - 1 ? '#e9e9e7' : '#5f5e5b', cursor: idx === list.length - 1 ? 'default' : 'pointer', fontSize: 13, lineHeight: 1, padding: '1px 3px' }}>▼</button>
             </div>
             <span style={{ fontSize: 15, width: 20, textAlign: 'center' }}>{meta.icon}</span>
             <span style={{ color: '#37352f', fontWeight: 500, fontSize: 15 }}>{meta.label}</span>
-            {meta.builtin && <span style={{ color: '#9b9a97', fontSize: 12.5, marginLeft: 4 }}>built-in</span>}
+            {meta.builtin && <span style={{ color: '#87857f', fontSize: 13, marginLeft: 4 }}>built-in</span>}
           </div>
         )
       })}
@@ -772,7 +772,7 @@ function TrashSection({ sessions, accounts, onRestore, onPermanentDelete }) {
     return (
       <div style={{ textAlign: 'center', padding: '40px 0' }}>
         <div style={{ fontSize: 32, marginBottom: 8 }}>✨</div>
-        <p style={{ color: '#787774', fontSize: 15, margin: 0 }}>Trash is empty</p>
+        <p style={{ color: '#5f5e5b', fontSize: 15, margin: 0 }}>Trash is empty</p>
       </div>
     )
   }
@@ -813,7 +813,7 @@ function TrashGroup({ title, children }) {
   return (
     <div style={{ background: '#ffffff', borderRadius: 10, border: '1px solid rgba(55,53,47,0.072)', overflow: 'hidden' }}>
       <div style={{ padding: '12px 16px', borderBottom: '1px solid rgba(55,53,47,0.054)' }}>
-        <span style={{ color: '#787774', fontSize: 13.5, fontWeight: 600 }}>{title}</span>
+        <span style={{ color: '#5f5e5b', fontSize: 13.5, fontWeight: 600 }}>{title}</span>
       </div>
       {children}
     </div>
@@ -826,7 +826,7 @@ function TrashRow({ label, sublabel, daysLeft: days, onRestore, onDelete }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 16px', borderBottom: '1px solid rgba(55,53,47,0.036)' }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ color: '#37352f', fontSize: 15, margin: 0, fontWeight: 500 }}>{label}</p>
-        {sublabel && <p style={{ color: '#787774', fontSize: 13.5, margin: '2px 0 0' }}>{sublabel}</p>}
+        {sublabel && <p style={{ color: '#5f5e5b', fontSize: 13.5, margin: '2px 0 0' }}>{sublabel}</p>}
       </div>
       <span style={{ fontSize: 13.5, fontWeight: 500, padding: '3px 8px', borderRadius: 6, flexShrink: 0, background: urgent ? 'rgba(212,76,71,0.12)' : 'rgba(203,145,47,0.1)', color: urgent ? '#d44c47' : '#cb912f' }}>
         {days === 0 ? 'Expiring today' : `${days}d left`}
@@ -948,7 +948,7 @@ export default function FbAdmin() {
           <div className="flex flex-wrap gap-2 mt-4">
             {[['media-buyers', 'Media buyers'], ['folders', 'Folders'], ['ad-accounts', 'Ad accounts'], ['custom-fields', 'Custom fields'], ['column-order', 'Columns'], ['trash', 'Trash']].map(([id, label]) => (
               <a key={id} href={`#${id}`} onClick={e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
-                className="px-3 py-1.5 rounded-full text-[13px] font-medium text-[#787774] hover:text-[#37352f] border border-[#e9e9e7] hover:border-[#d3d1cb] transition-colors">{label}</a>
+                className="px-3 py-1.5 rounded-full text-[13px] font-medium text-[#5f5e5b] hover:text-[#37352f] border border-[#e9e9e7] hover:border-[#d3d1cb] transition-colors">{label}</a>
             ))}
           </div>
         </div>

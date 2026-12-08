@@ -20,7 +20,7 @@ const hueOf = (name = '') => HUES[[...name].reduce((n, ch) => (n * 31 + ch.charC
 const ClientTag = ({ name }) => (
   <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 10, minWidth: 0 }}>
     <span style={{ width: 22, height: 22, borderRadius: 4, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      background: TAGS[tagName(hueOf(name))][1], color: TAGS[tagName(hueOf(name))][0], fontSize: 10.5, fontWeight: 600 }}>{initials(name)}</span>
+      background: TAGS[tagName(hueOf(name))][1], color: TAGS[tagName(hueOf(name))][0], fontSize: 12, fontWeight: 600 }}>{initials(name)}</span>
     <span style={{ fontWeight: 500, lineHeight: '22px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
   </span>
 )
@@ -28,7 +28,7 @@ const ClientTag = ({ name }) => (
 const Person = ({ name }) => (
   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
     <span style={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      background: TAGS[tagName(hueOf(name))][1], color: TAGS[tagName(hueOf(name))][0], fontSize: 9.5, fontWeight: 600 }}>{initials(name)}</span>
+      background: TAGS[tagName(hueOf(name))][1], color: TAGS[tagName(hueOf(name))][0], fontSize: 11, fontWeight: 600 }}>{initials(name)}</span>
     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name.split(/\s+/)[0]}</span>
   </span>
 )
@@ -39,7 +39,7 @@ const DateCell = ({ value }) => {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, fontVariantNumeric: 'tabular-nums' }}>
       <span>{shortStamp(dt)}</span>
-      <span style={{ color: C.faint, fontSize: 12.5 }}>{dt.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+      <span style={{ color: C.faint, fontSize: 13 }}>{dt.toLocaleDateString(undefined, { weekday: 'short' })}</span>
     </span>
   )
 }
@@ -88,7 +88,7 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'what_changed', label: 'Update', width: 340, type: 'longtext', placeholder: 'Type the update…', sticky: !showAccount,
       render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500 }}>{r.what_changed}</span> },
-    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#787774' }}>{r.why_changed}</span> },
+    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#5f5e5b' }}>{r.why_changed}</span> },
     { key: 'date', label: 'Date', width: 118, type: 'date', render: r => <DateCell value={r.date} /> },
     { key: 'media_buyer', label: 'By', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.media_buyer} /> },
     { key: 'changes_made_to', label: 'Type', width: 186, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
@@ -97,7 +97,7 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
       render: r => <Pill color={levelMeta(r.change_level).color}>{levelMeta(r.change_level).short}</Pill> },
     nameCol('campaign_name', 'Campaign', 260, C.text),
     nameCol('ad_set_name', 'Ad set', 240, '#57564f'),
-    nameCol('ad_name', 'Ad', 230, '#787774'),
+    nameCol('ad_name', 'Ad', 230, '#5f5e5b'),
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [showAccount, accounts, buyers, me, names.items])
   const columns = useMemo(() => layoutColumns(defs, layout.cols), [defs, layout.cols])
@@ -139,7 +139,7 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
     { key: 'added_date', label: 'Added', width: 120, type: 'date', render: r => <DateCell value={r.added_date} /> },
     { key: 'due_date', label: 'Due', width: 160, type: 'date',
       render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text, fontWeight: d?.late ? 600 : 400 }}>{d?.label}</span> } },
-    { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#787774' }}>{r.details}</span> },
+    { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#5f5e5b' }}>{r.details}</span> },
     { key: 'requested_date', label: 'Requested', width: 120, type: 'date', render: r => <DateCell value={r.requested_date} /> },
     { key: 'status', label: 'Status', width: 140, type: 'select', defaultHidden: true, options: STATUSES.map(s => ({ value: s.value, label: s.label })),
       render: r => { const s = STATUSES.find(x => x.value === r.status); return s ? <Pill color={s.color}>{s.label}</Pill> : null } },
@@ -151,7 +151,7 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
     { key: 'created_by', label: 'Added by', width: 140, editable: false, render: r => <Person name={r.created_by} /> },
     { key: 'completed_by', label: 'Done by', width: 190, editable: false,
       render: r => r.status === 'done' && r.completed_by
-        ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Person name={r.completed_by} />{r.completed_at && <span style={{ color: C.faint, fontSize: 12.5 }}>{shortStamp(new Date(r.completed_at.replace(' ', 'T') + 'Z'))}</span>}</span>
+        ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Person name={r.completed_by} />{r.completed_at && <span style={{ color: C.faint, fontSize: 13 }}>{shortStamp(new Date(r.completed_at.replace(' ', 'T') + 'Z'))}</span>}</span>
         : null },
   ], [showAccount, accounts, buyers, me])
   const columns = useMemo(() => layoutColumns(defs, layout.cols, [{ key: '__done', label: '', width: 48, type: 'check', sticky: true }]), [defs, layout.cols])

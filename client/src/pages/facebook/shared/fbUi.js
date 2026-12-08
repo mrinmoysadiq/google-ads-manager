@@ -8,8 +8,8 @@ export const C = {
   panel: '#fbfbfa',
   hover: 'rgba(55,53,47,0.06)',
   text: '#37352f',
-  muted: '#787774',
-  faint: '#9b9a97',
+  muted: '#5f5e5b',
+  faint: '#87857f',
   border: 'rgba(55,53,47,0.09)',
   borderStrong: 'rgba(55,53,47,0.16)',
   shadow: '0 0 0 transparent', // safe to combine with other shadows
@@ -34,7 +34,7 @@ export const TAGS = {
 // Map any hex used across the modules to the nearest Notion tag colour.
 const TAG_OF = {
   '#448361': 'green', '#d44c47': 'red', '#c4403b': 'red', '#cb912f': 'yellow', '#d9730d': 'orange', '#9065b0': 'purple', '#c14c8a': 'pink',
-  '#337ea9': 'blue', '#2383e2': 'blue', '#1877f2': 'blue', '#4285f4': 'blue', '#787774': 'gray', '#9b9a97': 'gray', '#9f6b53': 'brown',
+  '#337ea9': 'blue', '#2383e2': 'blue', '#1877f2': 'blue', '#4285f4': 'blue', '#5f5e5b': 'gray', '#87857f': 'gray', '#9f6b53': 'brown',
 }
 export const tagName = color => TAG_OF[String(color || '').toLowerCase()] || 'gray'
 export const tagStyle = (color, extra = {}) => {
@@ -62,11 +62,11 @@ export const CHANGE_TYPES = [
   { value: 'Placements', icon: '▦', color: '#448361' },
   { value: 'Schedule', icon: '◷', color: '#d9730d' },
   { value: 'Landing Page', icon: '⌂', color: '#337ea9' },
-  { value: 'Other', icon: '…', color: '#787774' },
+  { value: 'Other', icon: '…', color: '#5f5e5b' },
 ]
 export const typeMeta = (value) => CHANGE_TYPES.find(t => t.value === value) || { value, icon: '…', color: C.muted }
 
-export const FOLDER_COLORS = ['#2383e2', '#1877f2', '#448361', '#cb912f', '#d44c47', '#c14c8a', '#448361', '#9065b0', '#d9730d', '#787774']
+export const FOLDER_COLORS = ['#2383e2', '#1877f2', '#448361', '#cb912f', '#d44c47', '#c14c8a', '#448361', '#9065b0', '#d9730d', '#5f5e5b']
 export const folderColor = (f) => f?.color || f?.folder_color || C.accent
 
 // Account options grouped by folder for react-select. Accounts outside any folder come last.
@@ -100,7 +100,7 @@ export const selectStyles = ({ error = false, compact = false } = {}) => ({
   menuPortal: (base) => ({ ...base, zIndex: 1300 }),
   menuList: (base) => ({ ...base, padding: 4, maxHeight: 320 }),
   group: (base) => ({ ...base, padding: '4px 0' }),
-  groupHeading: (base) => ({ ...base, color: C.faint, fontSize: 12, fontWeight: 500, letterSpacing: 0, textTransform: 'none', padding: '6px 8px 4px', margin: 0 }),
+  groupHeading: (base) => ({ ...base, color: C.faint, fontSize: 13, fontWeight: 500, letterSpacing: 0, textTransform: 'none', padding: '6px 8px 4px', margin: 0 }),
   option: (base, state) => ({
     ...base,
     backgroundColor: state.isFocused ? C.hover : 'transparent',

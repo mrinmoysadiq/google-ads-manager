@@ -449,8 +449,9 @@ Dec 2026 — their data was purged once at startup (`purge_old_tracking_and_lear
   `GET /api/tracking/shots/:file` (no auth — random UUID names). Files older than `retention_days` are deleted unless they
   belong to an issue (row kept, `file = NULL`).
 - Pages (`client/src/pages/tracking/`): `TrkToday` (specialist's queue: clients left, steps right, ⌘V pastes into the active
-  step, auto-advances), `TrkOverview` (manager view of one day: clients × steps grid, ⚡ flags steps saved < 20s after the
-  previous one, timeline), `TrkHistory` (month calendar), `TrkIssues`, `TrkSettings` (admin: clients, steps, due time, workdays).
+  step, auto-advances), `TrkOverview` (manager view of one day: clients × steps grid with Needs attention / Not finished filters, ⚡ flags steps saved
+  < 20s after the previous one, activity log), `TrkHistory` (month calendar, labelled cells), `TrkClientDay` (side panel: one client on one
+  day — every step's result, note, screenshots, issue; ← → change day; opened from a History square or an Overview client name), `TrkIssues`, `TrkSettings` (admin: clients, steps, due time, workdays).
   Shared bits in `TrkParts.jsx`, helpers in `trkUi.js`, API in `trkApi.js`. Dates are the browser's local date.
 - Clean-up (admin): Settings → "Clean up submissions" (`POST /api/tracking/cleanup { from, to | all, client_id, dry_run }`) and
   Delete on a saved check (`DELETE /api/tracking/checks/:id`). Both use `purgeChecks` in `tracking.js`: checks + their screenshot

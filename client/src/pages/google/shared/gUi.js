@@ -43,12 +43,12 @@ export const CHANGE_TYPES = [
   { value: 'Conversion tracking', icon: '◆', color: '#448361' },
   { value: 'Landing page', icon: '⌂', color: '#337ea9' },
   { value: 'Campaign settings', icon: '⚙', color: '#337ea9' },
-  { value: 'Pause / enable', icon: '❚❚', color: '#787774' },
-  { value: 'Other', icon: '…', color: '#787774' },
+  { value: 'Pause / enable', icon: '❚❚', color: '#5f5e5b' },
+  { value: 'Other', icon: '…', color: '#5f5e5b' },
 ]
 export const typeMeta = (value) => CHANGE_TYPES.find(t => t.value === value) || { value, icon: '…', color: C.muted }
 
-export const FOLDER_COLORS = ['#2383e2', '#4285F4', '#448361', '#cb912f', '#d44c47', '#c14c8a', '#448361', '#9065b0', '#d9730d', '#787774']
+export const FOLDER_COLORS = ['#2383e2', '#4285F4', '#448361', '#cb912f', '#d44c47', '#c14c8a', '#448361', '#9065b0', '#d9730d', '#5f5e5b']
 export const folderColor = (f) => f?.color || f?.folder_color || C.accent
 
 // Account options grouped by folder for react-select. Accounts outside any folder come last.

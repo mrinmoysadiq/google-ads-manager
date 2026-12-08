@@ -96,7 +96,7 @@ export default function SessionStart() {
       fontSize: '14px',
     }),
     singleValue: (base) => ({ ...base, color: '#37352f' }),
-    placeholder: (base) => ({ ...base, color: '#787774' }),
+    placeholder: (base) => ({ ...base, color: '#5f5e5b' }),
     input: (base) => ({ ...base, color: '#37352f' }),
     multiValue: (base) => ({ ...base, backgroundColor: 'rgba(35,131,226,0.13)' }),
     multiValueLabel: (base) => ({ ...base, color: '#37352f' }),
@@ -121,7 +121,7 @@ export default function SessionStart() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Your Name */}
               <div>
-                <label className="block text-sm font-semibold text-[#787774] mb-2">
+                <label className="block text-sm font-semibold text-[#5f5e5b] mb-2">
                   Your Name <span className="text-[#d44c47]">*</span>
                 </label>
                 <Select
@@ -137,7 +137,7 @@ export default function SessionStart() {
 
               {/* Date */}
               <div>
-                <label className="block text-sm font-semibold text-[#787774] mb-2">
+                <label className="block text-sm font-semibold text-[#5f5e5b] mb-2">
                   Date <span className="text-[#d44c47]">*</span>
                 </label>
                 <DateInput
@@ -155,7 +155,7 @@ export default function SessionStart() {
 
               {/* Ad Account */}
               <div>
-                <label className="block text-sm font-semibold text-[#787774] mb-2">
+                <label className="block text-sm font-semibold text-[#5f5e5b] mb-2">
                   Ad Account <span className="text-[#d44c47]">*</span>
                 </label>
                 <Select
@@ -180,7 +180,7 @@ export default function SessionStart() {
                 }`}
                 style={canSubmit
                   ? { backgroundColor: '#2383e2' }
-                  : { backgroundColor: '#e9e9e7', color: '#9b9a97' }
+                  : { backgroundColor: '#e9e9e7', color: '#87857f' }
                 }
                 onMouseEnter={e => { if (canSubmit) e.currentTarget.style.backgroundColor = '#2383e2' }}
                 onMouseLeave={e => { if (canSubmit) e.currentTarget.style.backgroundColor = '#2383e2' }}
@@ -202,7 +202,7 @@ export default function SessionStart() {
         </div>
 
         {/* Footer links */}
-        <div className="text-center mt-6 flex justify-center gap-6 text-sm text-[#787774]">
+        <div className="text-center mt-6 flex justify-center gap-6 text-sm text-[#5f5e5b]">
           <a href="/google/changelog" className="transition-colors hover:text-[#2383e2]">View Change Log</a>
           <a href="/google/admin" className="transition-colors hover:text-[#2383e2]">Admin Panel</a>
         </div>

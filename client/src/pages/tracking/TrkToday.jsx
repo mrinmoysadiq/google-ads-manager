@@ -219,7 +219,7 @@ export default function TrkToday() {
                   <StateIcon state={s.state} done={s.done} total={s.total} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', color: s.state === 'done' ? C.muted : C.text, fontSize: 14, fontWeight: sel ? 600 : 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
-                    <span style={{ display: 'block', color: s.state === 'broken' ? C.brokenText : C.faint, fontSize: 12, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ display: 'block', color: s.state === 'broken' ? C.brokenText : C.faint, fontSize: 13, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
                       {s.state === 'partial' ? `${s.done} / ${s.total}` : s.state === 'broken' ? `Broken · ${timeOf(s.last)}` : s.state === 'done' ? timeOf(s.last) : ''}
                     </span>
                   </span>
@@ -300,7 +300,7 @@ export function StateIcon({ state, done = 0, total = 0 }) {
     </svg>
   )
 }
-const circle = s => ({ width: s, height: s, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, flexShrink: 0, boxSizing: 'border-box' })
+const circle = s => ({ width: s, height: s, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0, boxSizing: 'border-box' })
 
 function ClientHeader({ client, state, next, onNext }) {
   const admin = isAdmin()
@@ -312,7 +312,7 @@ function ClientHeader({ client, state, next, onNext }) {
           <h2 style={{ margin: '0 6px 0 0', color: C.text, fontSize: 21, fontWeight: 600, letterSpacing: '-0.02em' }}>{client.name}</h2>
           <LinkChip platform="google" name={client.gads_account_name} clientId={client.id} admin={admin} />
           <LinkChip platform="meta" name={client.meta_account_name} clientId={client.id} admin={admin} />
-          {site && <a href={site} target="_blank" rel="noreferrer" title={client.website} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: C.muted, fontSize: 12.5, textDecoration: 'none' }}>Website <Icon name="external" size={12} /></a>}
+          {site && <a href={site} target="_blank" rel="noreferrer" title={client.website} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: C.muted, fontSize: 13, textDecoration: 'none' }}>Website <Icon name="external" size={12} /></a>}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ color: C.muted, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}><span style={{ color: C.text, fontWeight: 600 }}>{state.done}</span> of {state.total} steps</span>
@@ -320,7 +320,7 @@ function ClientHeader({ client, state, next, onNext }) {
         </div>
       </div>
       {client.test_notes && (
-        <div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.hair}`, color: '#787774', fontSize: 13.5, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{client.test_notes}</div>
+        <div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.hair}`, color: '#5f5e5b', fontSize: 13.5, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{client.test_notes}</div>
       )}
     </div>
   )
@@ -343,12 +343,12 @@ function OpenIssuesStrip({ issues, onPick, informName }) {
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: C.text, fontSize: 14, fontWeight: 600 }}>
           <Icon name="alert" size={15} color={C.broken} />{issues.length} open issue{issues.length > 1 ? 's' : ''}
         </span>
-        {uninformed ? <span style={{ color: C.brokenText, fontSize: 12.5 }}>{uninformed} not yet reported to {informName}</span> : null}
+        {uninformed ? <span style={{ color: C.brokenText, fontSize: 13 }}>{uninformed} not yet reported to {informName}</span> : null}
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
         {issues.map(i => (
           <button key={i.id} onClick={() => onPick(i.client_id)}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 11px', borderRadius: 8, border: `1px solid ${C.hair}`, background: 'rgba(55,53,47,0.023)', color: C.text, fontSize: 12.5, cursor: 'pointer' }}>
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 11px', borderRadius: 8, border: `1px solid ${C.hair}`, background: 'rgba(55,53,47,0.023)', color: C.text, fontSize: 13, cursor: 'pointer' }}>
             <Dot color={C.broken} size={5} />
             {i.client_name}<span style={{ color: C.faint }}>·</span><span style={{ color: C.muted }}>{i.step_label}</span>
           </button>
@@ -384,10 +384,10 @@ function StepCard({ n, step, check, issue, draft, editing, active, saving, infor
             <PlatformTag platform={step.platform} small />
             {step.help && open && (
               <button type="button" onClick={() => setShowHelp(v => !v)} aria-label="How to check this" title={step.help}
-                style={{ width: 20, height: 20, borderRadius: '50%', border: `1px solid ${showHelp ? C.accentText : C.borderStrong}`, background: 'transparent', color: showHelp ? C.accentText : C.faint, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>i</button>
+                style={{ width: 20, height: 20, borderRadius: '50%', border: `1px solid ${showHelp ? C.accentText : C.borderStrong}`, background: 'transparent', color: showHelp ? C.accentText : C.faint, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>i</button>
             )}
             {!open && (
-              <span style={{ marginLeft: 'auto', color: C.muted, fontSize: 12.5 }}>
+              <span style={{ marginLeft: 'auto', color: C.muted, fontSize: 13 }}>
                 <span style={{ color: status === 'working' ? C.working : C.brokenText, fontWeight: 600 }}>{status === 'working' ? 'Working' : 'Broken'}</span>
                 {fixed && <span style={{ color: C.working, fontWeight: 600 }}> · Fixed</span>}
                 {' · '}{timeOf(check.checked_at)}{check.checked_by ? ` · ${check.checked_by}` : ''}
@@ -462,7 +462,7 @@ function StepCard({ n, step, check, issue, draft, editing, active, saving, infor
 function StepNumber({ n, status }) {
   if (status === 'working') return <span style={{ ...circle(28), background: C.workingSoft, border: `1px solid ${C.workingLine}` }}><Icon name="check" size={13} color={C.working} stroke={2.4} /></span>
   if (status === 'broken') return <span style={{ ...circle(28), background: C.brokenSoft, border: `1px solid ${C.brokenLine}` }}><Icon name="x" size={12} color={C.broken} stroke={2.4} /></span>
-  return <span style={{ ...circle(28), border: `1px solid ${C.borderStrong}`, color: C.muted, fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{n}</span>
+  return <span style={{ ...circle(28), border: `1px solid ${C.borderStrong}`, color: C.muted, fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{n}</span>
 }
 
 // Phone number match: a row per source with the number and its screenshot. ⌘V lands in the active row,

@@ -2,7 +2,7 @@ import { C } from '../shared/fbUi'
 import { todayLocal, fmtDate } from '../../../utils/dates'
 
 export const STATUSES = [
-  { value: 'todo', label: 'To do', color: '#787774' },
+  { value: 'todo', label: 'To do', color: '#5f5e5b' },
   { value: 'in_progress', label: 'In progress', color: '#337ea9' },
   { value: 'done', label: 'Done', color: '#448361' },
 ]
@@ -10,8 +10,8 @@ export const statusMeta = v => STATUSES.find(s => s.value === v) || STATUSES[0]
 
 export const PRIORITIES = [
   { value: 'high', label: 'High', color: '#d44c47' },
-  { value: 'normal', label: 'Normal', color: '#787774' },
-  { value: 'low', label: 'Low', color: '#9b9a97' },
+  { value: 'normal', label: 'Normal', color: '#5f5e5b' },
+  { value: 'low', label: 'Low', color: '#87857f' },
 ]
 export const priorityMeta = v => PRIORITIES.find(p => p.value === v) || PRIORITIES[1]
 

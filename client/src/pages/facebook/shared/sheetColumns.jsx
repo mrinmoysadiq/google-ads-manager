@@ -102,7 +102,7 @@ function customSheetCol(col) {
   const base = { key: col.key, label: col.label, width: col.width || DEFAULT_W[col.type] || 180, custom: true }
   switch (col.type) {
     case 'number': return { ...base, type: 'text', numeric: true, render: r => <span style={{ fontVariantNumeric: 'tabular-nums' }}>{r[col.key]}</span> }
-    case 'date': return { ...base, type: 'date', render: r => <span style={{ color: '#787774' }}>{fmtDate(r[col.key])}</span> }
+    case 'date': return { ...base, type: 'date', render: r => <span style={{ color: '#5f5e5b' }}>{fmtDate(r[col.key])}</span> }
     case 'select': return { ...base, type: 'select', options: (col.options || []).map(v => ({ value: v, label: v })), render: r => <OptionTag value={r[col.key]} /> }
     case 'check': return { ...base, type: 'check' }
     case 'longtext': return { ...base, type: 'longtext' }

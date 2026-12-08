@@ -160,3 +160,15 @@ body.theme-light .dt-input input { color-scheme: light; }
 .mc-tab:hover { background: rgba(55,53,47,0.06); }
 /* Notion page titles */
 body.theme-light h1 { font-family: Lyon-Text, Georgia, ui-serif, "Times New Roman", serif; }
+/* Tracking history / overview hover affordances */
+.trk-hover:hover { background: rgba(55,53,47,0.06) !important; }
+.trk-cell:hover { filter: none !important; box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(35,131,226,0.45) !important; }
+.trk-row:hover td { background: #fbfbfa; }
+
+/* Readability on light pages: crisper text rendering, no tiny Tailwind text, darker placeholders */
+body.theme-light { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
+body.theme-light main .text-xs, body.theme-light main .text-\[12px\] { font-size: 13px; line-height: 18px; }
+body.theme-light main .text-\[10px\], body.theme-light main .text-\[11px\] { font-size: 12px; }
+body.theme-light main .text-\[13px\] { font-size: 13.5px; }
+body.theme-light ::placeholder { color: #8a8884; opacity: 1; }
+body.theme-light .text-\[\#9b9a97\], body.theme-light .text-\[\#87857f\] { color: #807e79 !important; }

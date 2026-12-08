@@ -90,7 +90,7 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
     <div>
       {/* Add Button */}
       <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-[#787774]">{items.length} {items.length === 1 ? 'entry' : 'entries'}</p>
+        <p className="text-sm text-[#5f5e5b]">{items.length} {items.length === 1 ? 'entry' : 'entries'}</p>
         <button
           onClick={() => { setShowAddForm(v => !v); setNewName('') }}
           className="flex items-center gap-2 px-4 py-2 text-[#37352f] rounded-lg text-sm font-medium transition-all"
@@ -147,15 +147,15 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
         <table className="w-full text-sm">
           <thead style={{ backgroundColor: '#ffffff', borderBottom: '1px solid rgba(55,53,47,0.072)' }}>
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-semibold" style={{ color: '#787774' }}>Name</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold" style={{ color: '#787774' }}>Status</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold" style={{ color: '#787774' }}>Actions</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold" style={{ color: '#5f5e5b' }}>Name</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold" style={{ color: '#5f5e5b' }}>Status</th>
+              <th className="px-4 py-3 text-right text-xs font-semibold" style={{ color: '#5f5e5b' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={3} className="px-4 py-8 text-center text-sm italic" style={{ color: '#787774' }}>
+                <td colSpan={3} className="px-4 py-8 text-center text-sm italic" style={{ color: '#5f5e5b' }}>
                   No entries yet. Add one above.
                 </td>
               </tr>
@@ -177,7 +177,7 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
                         autoFocus
                       />
                     ) : (
-                      <span className={`font-medium ${item.active ? 'text-[#37352f]' : 'text-[#787774] line-through'}`}>
+                      <span className={`font-medium ${item.active ? 'text-[#37352f]' : 'text-[#5f5e5b] line-through'}`}>
                         {item.name}
                       </span>
                     )}
@@ -187,7 +187,7 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
                       className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                       style={item.active
                         ? { backgroundColor: 'rgba(68,131,97,0.1)', color: '#448361' }
-                        : { color: '#787774' }
+                        : { color: '#5f5e5b' }
                       }
                     >
                       {item.active ? 'Active' : 'Inactive'}
@@ -210,9 +210,9 @@ function AdminTab({ type, items, setItems, onAdd, onUpdate, onToggle, onDelete }
                           <button
                             onClick={() => { setEditingId(null); setEditingName('') }}
                             className="text-xs font-medium transition-colors"
-                            style={{ color: '#787774' }}
+                            style={{ color: '#5f5e5b' }}
                             onMouseEnter={e => e.currentTarget.style.color = '#37352f'}
-                            onMouseLeave={e => e.currentTarget.style.color = '#787774'}
+                            onMouseLeave={e => e.currentTarget.style.color = '#5f5e5b'}
                           >
                             Cancel
                           </button>
@@ -298,9 +298,9 @@ function DataManagementTab() {
 
   const statCard = (label, value, sub) => (
     <div className="rounded-lg p-5 flex flex-col gap-1" style={{ backgroundColor: '#f7f7f5', border: '1px solid rgba(55,53,47,0.072)' }}>
-      <p className="text-xs font-semibold" style={{ color: '#787774' }}>{label}</p>
+      <p className="text-xs font-semibold" style={{ color: '#5f5e5b' }}>{label}</p>
       <p className="text-3xl font-bold text-[#37352f]">{value}</p>
-      {sub && <p className="text-xs" style={{ color: '#787774' }}>{sub}</p>}
+      {sub && <p className="text-xs" style={{ color: '#5f5e5b' }}>{sub}</p>}
     </div>
   )
 
@@ -313,7 +313,7 @@ function DataManagementTab() {
         </svg>
         <div>
           <p className="text-sm font-medium text-[#37352f]">Data Retention Policy</p>
-          <p className="text-sm mt-0.5" style={{ color: '#787774' }}>
+          <p className="text-sm mt-0.5" style={{ color: '#5f5e5b' }}>
             Running cleanup removes all sessions, slide responses, and change log entries older than <strong className="text-[#37352f]">90 days</strong> from the database and reclaims disk space immediately using SQLite VACUUM. Accounts and team members are never deleted.
           </p>
         </div>
@@ -339,7 +339,7 @@ function DataManagementTab() {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-[#37352f] mb-3">Older Than 90 Days <span className="font-normal text-[#787774]">(eligible for deletion — before {fmtDate(stats.cutoffDate)})</span></p>
+            <p className="text-sm font-semibold text-[#37352f] mb-3">Older Than 90 Days <span className="font-normal text-[#5f5e5b]">(eligible for deletion — before {fmtDate(stats.cutoffDate)})</span></p>
             <div className="grid grid-cols-2 gap-3">
               {statCard('Sessions', stats.olderThan90Days.sessions, stats.olderThan90Days.sessions > 0 ? 'Will be deleted' : 'Nothing to delete')}
               {statCard('Change Logs', stats.olderThan90Days.changeLogs, stats.olderThan90Days.changeLogs > 0 ? 'Will be deleted' : 'Nothing to delete')}
@@ -347,7 +347,7 @@ function DataManagementTab() {
           </div>
 
           {stats.oldestRecord && (
-            <p className="text-xs" style={{ color: '#787774' }}>
+            <p className="text-xs" style={{ color: '#5f5e5b' }}>
               Oldest record: <span className="text-[#37352f]">{stats.oldestRecord.split('T')[0]}</span>
             </p>
           )}
@@ -358,7 +358,7 @@ function DataManagementTab() {
       {lastResult && (
         <div className="rounded-lg p-4" style={{ backgroundColor: 'rgba(68,131,97,0.05)', border: '1px solid rgba(68,131,97,0.2)' }}>
           <p className="text-sm font-medium" style={{ color: '#448361' }}>✓ Last cleanup result</p>
-          <p className="text-sm mt-1" style={{ color: '#787774' }}>
+          <p className="text-sm mt-1" style={{ color: '#5f5e5b' }}>
             Deleted <strong className="text-[#37352f]">{lastResult.deleted.sessions}</strong> sessions,{' '}
             <strong className="text-[#37352f]">{lastResult.deleted.slideResponses}</strong> slide responses,{' '}
             <strong className="text-[#37352f]">{lastResult.deleted.changeLogs}</strong> change log entries.
@@ -443,10 +443,10 @@ export default function Admin() {
             className="px-5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2"
             style={activeTab === tab.id
               ? { backgroundColor: '#2383e2', color: '#fff' }
-              : { color: '#787774' }
+              : { color: '#5f5e5b' }
             }
             onMouseEnter={e => { if (activeTab !== tab.id) e.currentTarget.style.color = '#37352f' }}
-            onMouseLeave={e => { if (activeTab !== tab.id) e.currentTarget.style.color = '#787774' }}
+            onMouseLeave={e => { if (activeTab !== tab.id) e.currentTarget.style.color = '#5f5e5b' }}
           >
             {tab.label}
             {tab.count !== null && (
@@ -454,7 +454,7 @@ export default function Admin() {
                 className="inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-semibold"
                 style={activeTab === tab.id
                   ? { backgroundColor: 'rgba(55,53,47,0.16)', color: '#fff' }
-                  : { backgroundColor: 'rgba(55,53,47,0.072)', color: '#787774' }
+                  : { backgroundColor: 'rgba(55,53,47,0.072)', color: '#5f5e5b' }
                 }
               >
                 {tab.count}

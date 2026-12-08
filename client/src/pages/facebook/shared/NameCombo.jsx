@@ -128,7 +128,7 @@ export default function NameCombo({ value, onChange, options = [], onPick, onFor
               onMouseEnter={() => setActive(i)} onClick={() => pick(o.value)}
               style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 7, cursor: 'pointer', background: i === active ? 'rgba(55,53,47,0.063)' : 'transparent' }}>
               <span style={{ flex: 1, minWidth: 0, color: C.text, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.value}</span>
-              {o.hint && <span style={{ color: C.faint, fontSize: 12.5, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.hint}</span>}
+              {o.hint && <span style={{ color: C.faint, fontSize: 13, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.hint}</span>}
               {onForget && i === active && (
                 <button type="button" title="Remove from this list" aria-label={`Remove ${o.value} from the list`}
                   onClick={e => { e.stopPropagation(); onForget(o.value) }}

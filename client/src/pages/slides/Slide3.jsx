@@ -58,8 +58,8 @@ function ToggleButtons({ value, onChange, options, hasError }) {
           style={value === opt
             ? { backgroundColor: '#2383e2', color: '#fff', border: '1px solid #2383e2' }
             : hasError
-              ? { backgroundColor: '#f7f7f5', color: '#787774', border: '1px solid rgba(212,76,71,0.5)' }
-              : { backgroundColor: '#f7f7f5', color: '#787774', border: '1px solid rgba(55,53,47,0.09)' }
+              ? { backgroundColor: '#f7f7f5', color: '#5f5e5b', border: '1px solid rgba(212,76,71,0.5)' }
+              : { backgroundColor: '#f7f7f5', color: '#5f5e5b', border: '1px solid rgba(55,53,47,0.09)' }
           }
           onMouseEnter={e => { if (value !== opt) e.currentTarget.style.borderColor = '#2383e2' }}
           onMouseLeave={e => {
@@ -121,7 +121,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
   const resetStatus = (setter) => setTimeout(() => setter('idle'), 2000)
 
   const inputClass = 'w-full rounded-lg px-3 py-2 text-sm focus:outline-none transition-colors resize-none'
-  const labelClass = 'block text-sm font-semibold text-[#787774] mb-1.5'
+  const labelClass = 'block text-sm font-semibold text-[#5f5e5b] mb-1.5'
 
   // Load persistent data on mount
   useEffect(() => {
@@ -424,7 +424,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
           <h2 className="text-xl font-bold text-[#37352f]">Ad Assets & Landing Page Audit</h2>
           <AutoSaveIndicator saveStatus={assetSaveStatus} />
         </div>
-        <p className="text-[#787774] text-sm">Review all ad assets and landing pages for quality and compliance.</p>
+        <p className="text-[#5f5e5b] text-sm">Review all ad assets and landing pages for quality and compliance.</p>
       </div>
 
       {/* ========================= SECTION A: Asset Status Review ========================= */}
@@ -491,7 +491,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
 
                   {/* Approval Status */}
                   <div className="flex items-center gap-2 flex-1">
-                    <span className="text-xs text-[#787774] w-14 flex-shrink-0">
+                    <span className="text-xs text-[#5f5e5b] w-14 flex-shrink-0">
                       Status <span className="text-[#d44c47]">*</span>
                     </span>
                     <select
@@ -524,7 +524,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                 {row.approvalStatus === 'Disapproved' && (
                   <div className="mt-3 pt-3 space-y-3" style={{ borderTop: '1px solid rgba(212,76,71,0.2)' }}>
                     <div>
-                      <label className="block text-xs mb-1" style={{ color: errors[`asset_${idx}_issueDesc`] ? '#d44c47' : '#787774' }}>
+                      <label className="block text-xs mb-1" style={{ color: errors[`asset_${idx}_issueDesc`] ? '#d44c47' : '#5f5e5b' }}>
                         What is the issue with this asset? <span className="text-[#d44c47]">*</span>
                       </label>
                       <textarea
@@ -537,7 +537,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs mb-1" style={{ color: errors[`asset_${idx}_actionTaken`] ? '#d44c47' : '#787774' }}>
+                      <label className="block text-xs mb-1" style={{ color: errors[`asset_${idx}_actionTaken`] ? '#d44c47' : '#5f5e5b' }}>
                         What action have you taken to resolve it? <span className="text-[#d44c47]">*</span>
                       </label>
                       <textarea
@@ -564,7 +564,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                       </span>
                     </div>
                     <div>
-                      <label className="block text-xs mb-1" style={{ color: errors[`asset_${idx}_whyNoAsset`] ? '#d44c47' : '#787774' }}>
+                      <label className="block text-xs mb-1" style={{ color: errors[`asset_${idx}_whyNoAsset`] ? '#d44c47' : '#5f5e5b' }}>
                         Why is there no {row.type} asset? <span className="text-[#d44c47]">*</span>
                       </label>
                       <textarea
@@ -577,7 +577,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs mb-1" style={{ color: errors[`asset_${idx}_assetCreationAction`] ? '#d44c47' : '#787774' }}>
+                      <label className="block text-xs mb-1" style={{ color: errors[`asset_${idx}_assetCreationAction`] ? '#d44c47' : '#5f5e5b' }}>
                         Did you create a new asset, or do you need something to create one? If you need something, please describe it in detail. <span className="text-[#d44c47]">*</span>
                       </label>
                       <textarea
@@ -618,7 +618,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
         {/* B1 — Account-Level Sitelinks */}
         <div className="mb-6">
           <h4 className="text-sm font-semibold text-[#37352f] mb-1">B1 — Account-Level Sitelinks</h4>
-          <p className="text-xs text-[#787774] mb-4">Confirm that account-level sitelinks align with the overall business objectives, services offered, and correct landing pages.</p>
+          <p className="text-xs text-[#5f5e5b] mb-4">Confirm that account-level sitelinks align with the overall business objectives, services offered, and correct landing pages.</p>
           <div className="space-y-4">
             {accountSitelinks.map((row, idx) => {
               const respErr = errors[`b1_${idx}_response`]
@@ -640,7 +640,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                   {flagged && (
                     <div className="mt-3 pt-3 space-y-3" style={{ borderTop: '1px solid rgba(55,53,47,0.054)' }}>
                       <div>
-                        <label className="block text-xs mb-1" style={{ color: errors[`b1_${idx}_issues`] ? '#d44c47' : '#787774' }}>
+                        <label className="block text-xs mb-1" style={{ color: errors[`b1_${idx}_issues`] ? '#d44c47' : '#5f5e5b' }}>
                           Which sitelink(s) have the issue? <span className="text-[#d44c47]">*</span>
                         </label>
                         <textarea
@@ -653,7 +653,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs mb-1" style={{ color: errors[`b1_${idx}_action`] ? '#d44c47' : '#787774' }}>
+                        <label className="block text-xs mb-1" style={{ color: errors[`b1_${idx}_action`] ? '#d44c47' : '#5f5e5b' }}>
                           What action have you taken? <span className="text-[#d44c47]">*</span>
                         </label>
                         <textarea
@@ -676,7 +676,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
         {/* B2 — Campaign-Level Sitelinks */}
         <div>
           <h4 className="text-sm font-semibold text-[#37352f] mb-1">B2 — Campaign-Level Sitelinks</h4>
-          <p className="text-xs text-[#787774] mb-4">Confirm that each campaign's sitelinks are specific to that campaign only.</p>
+          <p className="text-xs text-[#5f5e5b] mb-4">Confirm that each campaign's sitelinks are specific to that campaign only.</p>
           <div className="space-y-4">
             {campaignSitelinks.map((row, idx) => {
               const respErr = errors[`b2_${idx}_response`]
@@ -698,7 +698,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                   {flagged && (
                     <div className="mt-3 pt-3 space-y-3" style={{ borderTop: '1px solid rgba(55,53,47,0.054)' }}>
                       <div>
-                        <label className="block text-xs mb-1" style={{ color: errors[`b2_${idx}_issues`] ? '#d44c47' : '#787774' }}>
+                        <label className="block text-xs mb-1" style={{ color: errors[`b2_${idx}_issues`] ? '#d44c47' : '#5f5e5b' }}>
                           Which sitelink(s) have the issue? <span className="text-[#d44c47]">*</span>
                         </label>
                         <textarea
@@ -711,7 +711,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs mb-1" style={{ color: errors[`b2_${idx}_action`] ? '#d44c47' : '#787774' }}>
+                        <label className="block text-xs mb-1" style={{ color: errors[`b2_${idx}_action`] ? '#d44c47' : '#5f5e5b' }}>
                           What action have you taken? <span className="text-[#d44c47]">*</span>
                         </label>
                         <textarea
@@ -776,7 +776,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                 {flagged && (
                   <div className="mt-3 pt-3 space-y-3" style={{ borderTop: '1px solid rgba(55,53,47,0.054)' }}>
                     <div>
-                      <label className="block text-xs mb-1" style={{ color: errors[`lp_${idx}_issueDesc`] ? '#d44c47' : '#787774' }}>
+                      <label className="block text-xs mb-1" style={{ color: errors[`lp_${idx}_issueDesc`] ? '#d44c47' : '#5f5e5b' }}>
                         Describe the issue <span className="text-[#d44c47]">*</span>
                       </label>
                       <textarea
@@ -789,7 +789,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs mb-1" style={{ color: errors[`lp_${idx}_escalatedTo`] ? '#d44c47' : '#787774' }}>
+                      <label className="block text-xs mb-1" style={{ color: errors[`lp_${idx}_escalatedTo`] ? '#d44c47' : '#5f5e5b' }}>
                         Action taken or escalated to <span className="text-[#d44c47]">*</span>
                       </label>
                       <input
@@ -802,7 +802,7 @@ export default function Slide3({ session, sessionId, onNext, onBack }) {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs mb-1" style={{ color: errors[`lp_${idx}_status`] ? '#d44c47' : '#787774' }}>
+                      <label className="block text-xs mb-1" style={{ color: errors[`lp_${idx}_status`] ? '#d44c47' : '#5f5e5b' }}>
                         Status <span className="text-[#d44c47]">*</span>
                       </label>
                       <select

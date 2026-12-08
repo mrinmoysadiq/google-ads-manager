@@ -192,7 +192,7 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded, onUpdate
             <tbody>
               {clients.map(c => (
                 <tr key={c.id} style={{ opacity: c.active ? 1 : 0.5 }}>
-                  <td style={{ ...td, color: C.text, fontWeight: 600 }}>{c.name}{c.website && <div style={{ color: C.faint, fontSize: 12, fontWeight: 400 }}>{c.website}</div>}</td>
+                  <td style={{ ...td, color: C.text, fontWeight: 600 }}>{c.name}{c.website && <div style={{ color: C.faint, fontSize: 13, fontWeight: 400 }}>{c.website}</div>}</td>
                   <td style={td}>{c.gads_account_name || <button onClick={() => onEdit(c)} style={linkMissing}>+ Link</button>}</td>
                   <td style={td}>{c.meta_account_name || <button onClick={() => onEdit(c)} style={linkMissing}>+ Link</button>}</td>
                   <td style={{ ...td, color: C.muted, fontSize: 13, maxWidth: 260 }}>
@@ -210,7 +210,7 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded, onUpdate
   )
 }
 
-const linkMissing = { background: 'none', border: `1px dashed ${C.borderStrong}`, borderRadius: 7, color: C.muted, fontSize: 12.5, padding: '3px 9px', cursor: 'pointer' }
+const linkMissing = { background: 'none', border: `1px dashed ${C.borderStrong}`, borderRadius: 7, color: C.muted, fontSize: 13, padding: '3px 9px', cursor: 'pointer' }
 const th = { textAlign: 'left', padding: '10px 18px', color: C.muted, fontSize: 13, fontWeight: 400, borderBottom: `1px solid ${C.border}` }
 const td = { padding: '11px 18px', borderBottom: `1px solid ${C.border}`, color: '#57564f', fontSize: 14, verticalAlign: 'top' }
 
@@ -261,7 +261,7 @@ function ClientModal({ client, accounts, clients, onClose, onSaved, onDeleted })
     try { await trkApi.deleteClient(client.id); onDeleted(client.id) }
     catch (e) { toast.error(apiError(e, "Couldn't remove")) }
   }
-  const optLabel = o => <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><span>{o.label}</span>{o.used && <span style={{ color: C.faint, fontSize: 12 }}>already linked</span>}</span>
+  const optLabel = o => <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><span>{o.label}</span>{o.used && <span style={{ color: C.faint, fontSize: 13 }}>already linked</span>}</span>
 
   return (
     <Modal title={isNew ? 'Add tracking client' : 'Edit tracking client'} onClose={onClose} width={560}
@@ -392,7 +392,7 @@ function StepModal({ step, onClose, onSaved, onDeleted }) {
               </button>
             ))}
           </div>
-          {f.kind === 'phone_match' && <div style={{ color: C.muted, fontSize: 12.5, marginTop: 6 }}>Landing page, Google Ads call asset and GHL number, each with a screenshot. They must match to mark it Working.</div>}
+          {f.kind === 'phone_match' && <div style={{ color: C.muted, fontSize: 13, marginTop: 6 }}>Landing page, Google Ads call asset and GHL number, each with a screenshot. They must match to mark it Working.</div>}
         </div>
         <div>
           <label style={labelStyle}>How to check it</label>

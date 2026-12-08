@@ -139,7 +139,7 @@ export default function Slide4({ session, sessionId, onNext, onBack, isLastSlide
   const setField = (key, value) => setFields(prev => ({ ...prev, [key]: value }))
 
   const inputClass = 'w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors bg-[#f7f7f5] border border-[#e9e9e7] text-[#37352f] focus:border-[#2383e2]'
-  const labelClass = 'block text-sm font-semibold text-[#787774] mb-1.5'
+  const labelClass = 'block text-sm font-semibold text-[#5f5e5b] mb-1.5'
 
   const YesNoToggle = ({ value, onChange }) => (
     <div className="flex gap-2">
@@ -149,7 +149,7 @@ export default function Slide4({ session, sessionId, onNext, onBack, isLastSlide
         className={`px-5 py-2 rounded-lg text-sm font-medium border transition-all ${
           value === 'yes'
             ? 'bg-[#2383e2] border-[#2383e2] text-white'
-            : 'bg-[#f7f7f5] border-[#e9e9e7] text-[#787774] hover:border-[#2383e2]'
+            : 'bg-[#f7f7f5] border-[#e9e9e7] text-[#5f5e5b] hover:border-[#2383e2]'
         }`}
       >
         Yes
@@ -160,7 +160,7 @@ export default function Slide4({ session, sessionId, onNext, onBack, isLastSlide
         className={`px-5 py-2 rounded-lg text-sm font-medium border transition-all ${
           value === 'no'
             ? 'bg-[#2383e2] border-[#2383e2] text-white'
-            : 'bg-[#f7f7f5] border-[#e9e9e7] text-[#787774] hover:border-[#2383e2]'
+            : 'bg-[#f7f7f5] border-[#e9e9e7] text-[#5f5e5b] hover:border-[#2383e2]'
         }`}
       >
         No
@@ -176,7 +176,7 @@ export default function Slide4({ session, sessionId, onNext, onBack, isLastSlide
           <h2 className="text-xl font-bold text-[#37352f]">Audience & Targeting Review</h2>
           <AutoSaveIndicator saveStatus={saveStatus} />
         </div>
-        <p className="text-[#787774] text-sm">Review audience performance and assess targeting adjustments.</p>
+        <p className="text-[#5f5e5b] text-sm">Review audience performance and assess targeting adjustments.</p>
       </div>
 
       {/* Last Action */}
@@ -225,7 +225,7 @@ export default function Slide4({ session, sessionId, onNext, onBack, isLastSlide
           {fields.bid_adjustments === 'yes' && (
             <div className="mt-3 space-y-3">
               <div>
-                <label className="block text-xs text-[#787774] mb-1">Audience Segments Adjusted</label>
+                <label className="block text-xs text-[#5f5e5b] mb-1">Audience Segments Adjusted</label>
                 <textarea
                   rows={2}
                   placeholder="Which audience segments had bid adjustments?"
@@ -235,7 +235,7 @@ export default function Slide4({ session, sessionId, onNext, onBack, isLastSlide
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#787774] mb-1">Bid Percentages / Changes</label>
+                <label className="block text-xs text-[#5f5e5b] mb-1">Bid Percentages / Changes</label>
                 <textarea
                   rows={2}
                   placeholder="e.g., +20% for in-market audiences, -15% for low intent..."
@@ -296,7 +296,7 @@ export default function Slide4({ session, sessionId, onNext, onBack, isLastSlide
             <AutoSaveIndicator saveStatus={targetingStatus} />
           </div>
           <div>
-            <label className="block text-xs text-[#787774] mb-1">Audiences Adjusted</label>
+            <label className="block text-xs text-[#5f5e5b] mb-1">Audiences Adjusted</label>
             <textarea
               rows={2}
               placeholder="List audience segments that were adjusted..."
@@ -306,7 +306,7 @@ export default function Slide4({ session, sessionId, onNext, onBack, isLastSlide
             />
           </div>
           <div>
-            <label className="block text-xs text-[#787774] mb-1">Bid Changes</label>
+            <label className="block text-xs text-[#5f5e5b] mb-1">Bid Changes</label>
             <textarea
               rows={2}
               placeholder="Describe bid changes made..."
@@ -316,7 +316,7 @@ export default function Slide4({ session, sessionId, onNext, onBack, isLastSlide
             />
           </div>
           <div>
-            <label className="block text-xs text-[#787774] mb-1">Other Targeting Changes</label>
+            <label className="block text-xs text-[#5f5e5b] mb-1">Other Targeting Changes</label>
             <textarea
               rows={2}
               placeholder="Any other targeting modifications (location, device, schedule)..."
@@ -326,7 +326,7 @@ export default function Slide4({ session, sessionId, onNext, onBack, isLastSlide
             />
           </div>
           <div>
-            <label className="block text-xs text-[#787774] mb-1">Reason for Changes</label>
+            <label className="block text-xs text-[#5f5e5b] mb-1">Reason for Changes</label>
             <textarea
               rows={2}
               placeholder="Explain why these targeting changes were made..."

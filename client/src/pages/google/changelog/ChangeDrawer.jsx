@@ -300,7 +300,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
                 return (
                   <button key={t.value} onClick={() => set('changes_made_to', on ? null : t.value)} aria-pressed={on}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '7px 13px', fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? C.accent : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.accentText : C.muted, fontWeight: on ? 600 : 500 }}>
-                    <span style={{ color: on ? t.color : C.faint, fontSize: 12 }}>{t.icon}</span>{t.value}
+                    <span style={{ color: on ? t.color : C.faint, fontSize: 13 }}>{t.icon}</span>{t.value}
                   </button>
                 )
               })}

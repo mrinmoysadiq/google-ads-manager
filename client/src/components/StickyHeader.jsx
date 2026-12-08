@@ -8,17 +8,17 @@ export default function StickyHeader({ session }) {
       <div className="max-w-4xl mx-auto">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
           <div className="flex items-center gap-1.5">
-            <span className="text-[#787774] font-medium">Account:</span>
+            <span className="text-[#5f5e5b] font-medium">Account:</span>
             <span className="text-[#37352f] font-semibold">{session.account_name}</span>
           </div>
           <div className="text-[#2383e2] hidden sm:block">·</div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[#787774] font-medium">Team Member:</span>
+            <span className="text-[#5f5e5b] font-medium">Team Member:</span>
             <span className="text-[#37352f] font-semibold">{session.team_member}</span>
           </div>
           <div className="text-[#2383e2] hidden sm:block">·</div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[#787774] font-medium">Date:</span>
+            <span className="text-[#5f5e5b] font-medium">Date:</span>
             <span className="text-[#37352f] font-semibold">{fmtDate(session.date)}</span>
           </div>
         </div>

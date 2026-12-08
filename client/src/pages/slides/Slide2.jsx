@@ -128,7 +128,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
   }, [debouncedAddFields, addOpen])
 
   const inputClass = 'w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors bg-[#f7f7f5] border border-[#e9e9e7] text-[#37352f] focus:border-[#2383e2]'
-  const labelClass = 'block text-sm font-semibold text-[#787774] mb-1.5'
+  const labelClass = 'block text-sm font-semibold text-[#5f5e5b] mb-1.5'
 
   const toggleMatchType = (type) => {
     setSelectedMatchTypes(prev =>
@@ -169,7 +169,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
               <AutoSaveIndicator saveStatus={pauseStatus} />
             </div>
             <div>
-              <label className="block text-xs text-[#787774] mb-1">Negative Keywords Added (one per line)</label>
+              <label className="block text-xs text-[#5f5e5b] mb-1">Negative Keywords Added (one per line)</label>
               <textarea
                 rows={4}
                 placeholder="Enter each negative keyword on a new line..."
@@ -179,7 +179,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
               />
             </div>
             <div>
-              <label className="block text-xs text-[#787774] mb-1">Reason for adding as negative</label>
+              <label className="block text-xs text-[#5f5e5b] mb-1">Reason for adding as negative</label>
               <textarea
                 rows={2}
                 placeholder="Why are these search terms irrelevant or harmful?"
@@ -203,7 +203,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
               <AutoSaveIndicator saveStatus={addStatus} />
             </div>
             <div>
-              <label className="block text-xs text-[#787774] mb-1">New Keywords Added (one per line)</label>
+              <label className="block text-xs text-[#5f5e5b] mb-1">New Keywords Added (one per line)</label>
               <textarea
                 rows={4}
                 placeholder="Enter each new keyword on a new line..."
@@ -213,7 +213,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
               />
             </div>
             <div>
-              <label className="block text-xs text-[#787774] mb-1">Match Type</label>
+              <label className="block text-xs text-[#5f5e5b] mb-1">Match Type</label>
               <div className="flex gap-2 flex-wrap">
                 {MATCH_TYPES.map(type => (
                   <button
@@ -223,7 +223,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
                     className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
                       selectedMatchTypes.includes(type)
                         ? 'bg-[#2383e2] text-white'
-                        : 'bg-[#f7f7f5] text-[#787774] border border-[#e9e9e7] hover:border-[#2383e2]'
+                        : 'bg-[#f7f7f5] text-[#5f5e5b] border border-[#e9e9e7] hover:border-[#2383e2]'
                     }`}
                   >
                     {type}
@@ -232,7 +232,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
               </div>
             </div>
             <div>
-              <label className="block text-xs text-[#787774] mb-1">Reason for adding</label>
+              <label className="block text-xs text-[#5f5e5b] mb-1">Reason for adding</label>
               <textarea
                 rows={2}
                 placeholder="Why are these high-intent search terms worth adding?"

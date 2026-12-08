@@ -63,19 +63,19 @@ export default function FbComplete() {
           <div className="bg-[#ffffff] border border-[rgba(55,53,47,0.104)] rounded-lg p-5 mb-6">
             <div className="space-y-2.5 mb-4">
               <div className="flex justify-between text-[15px]">
-                <span className="text-[#787774]">Media Buyer</span>
+                <span className="text-[#5f5e5b]">Media Buyer</span>
                 <span className="text-[#37352f] font-medium">{fbState.buyer}</span>
               </div>
               <div className="flex justify-between text-[15px]">
-                <span className="text-[#787774]">Date</span>
+                <span className="text-[#5f5e5b]">Date</span>
                 <span className="text-[#37352f] font-medium">{fmtDate(fbState.date)}</span>
               </div>
               <div className="flex justify-between text-[15px]">
-                <span className="text-[#787774]">Ad Account</span>
+                <span className="text-[#5f5e5b]">Ad Account</span>
                 <span className="text-[#37352f] font-medium">{fbState.account}</span>
               </div>
               <div className="flex justify-between text-[15px] items-center pt-2.5 border-t border-[rgba(55,53,47,0.078)]">
-                <span className="text-[#787774]">Issues flagged</span>
+                <span className="text-[#5f5e5b]">Issues flagged</span>
                 {issueCount > 0 ? (
                   <span className="text-[15px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: 'rgba(203,145,47,0.15)', color: '#cb912f' }}>
                     {issueCount} flagged
@@ -100,7 +100,7 @@ export default function FbComplete() {
                         : <span style={{ color: '#448361' }}>✓</span>
                       }
                     </span>
-                    <span style={{ color: it.hasIssue ? '#cb912f' : '#787774' }}>{q}</span>
+                    <span style={{ color: it.hasIssue ? '#cb912f' : '#5f5e5b' }}>{q}</span>
                   </div>
                 )
               })}
@@ -138,9 +138,9 @@ export default function FbComplete() {
               </Link>
               <button onClick={handleNewSession}
                 className="py-2.5 rounded-lg text-[15px] font-medium transition-all"
-                style={{ backgroundColor: 'rgba(55,53,47,0.054)', color: '#787774', border: '1px solid rgba(55,53,47,0.072)' }}
+                style={{ backgroundColor: 'rgba(55,53,47,0.054)', color: '#5f5e5b', border: '1px solid rgba(55,53,47,0.072)' }}
                 onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(55,53,47,0.16)'; e.currentTarget.style.color = '#37352f' }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(55,53,47,0.072)'; e.currentTarget.style.color = '#787774' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(55,53,47,0.072)'; e.currentTarget.style.color = '#5f5e5b' }}
               >
                 New Session
               </button>

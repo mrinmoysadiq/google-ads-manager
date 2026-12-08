@@ -147,7 +147,7 @@ export default function SessionComplete() {
             </>
           )}
           {pdfStatus === 'pending' && (
-            <span className="text-sm text-[#787774]">Preparing PDF report...</span>
+            <span className="text-sm text-[#5f5e5b]">Preparing PDF report...</span>
           )}
         </div>
 
@@ -160,22 +160,22 @@ export default function SessionComplete() {
           {session && (
             <div className="space-y-3 mb-6">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[#787774]">Account</span>
+                <span className="text-[#5f5e5b]">Account</span>
                 <span className="font-semibold text-[#37352f]">{session.account_name}</span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[#787774]">Team Member</span>
+                <span className="text-[#5f5e5b]">Team Member</span>
                 <span className="font-semibold text-[#37352f]">{session.team_member}</span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[#787774]">Date</span>
+                <span className="text-[#5f5e5b]">Date</span>
                 <span className="font-semibold text-[#37352f]">{formatDate(session.date)}</span>
               </div>
             </div>
           )}
 
           <div className="pt-5" style={{ borderTop: '1px solid rgba(55,53,47,0.072)' }}>
-            <p className="text-xs font-semibold text-[#787774] mb-3">
+            <p className="text-xs font-semibold text-[#5f5e5b] mb-3">
               Sections Completed
             </p>
             <div className="space-y-2">
@@ -186,7 +186,7 @@ export default function SessionComplete() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
-                  <span className="text-sm text-[#787774]">{section}</span>
+                  <span className="text-sm text-[#5f5e5b]">{section}</span>
                   <span className="ml-auto text-xs font-medium" style={{ color: '#448361' }}>Complete</span>
                 </div>
               ))}

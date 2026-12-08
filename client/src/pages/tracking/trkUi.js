@@ -23,12 +23,12 @@ export const C = {
   openText: '#b07a1f',
   openSoft: '#fbf3db',
   openLine: 'rgba(203,145,47,0.35)',
-  pending: '#9b9a97',
+  pending: '#87857f',
   hair: 'rgba(55,53,47,0.09)',
 }
 
 // Small grey label above a heading or a figure.
-export const eyebrow = { color: '#9b9a97', fontSize: 12.5, fontWeight: 500 }
+export const eyebrow = { color: '#87857f', fontSize: 13, fontWeight: 500 }
 // Page heading: Notion's serif page title.
 export const h1Style = { margin: '4px 0 0', color: C.text, fontFamily: C.serif, fontSize: 32, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.2 }
 // Card surface shared by every tracking page.

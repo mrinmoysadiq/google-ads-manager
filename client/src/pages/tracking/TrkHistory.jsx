@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { trkApi } from './trkApi'
-import { C, btn, card, eyebrow, h1Style, apiError, todayStr, ymd, pad, parseYmd, isWorkday, dueAt, timeOf } from './trkUi'
+import { C, btn, card, eyebrow, h1Style, apiError, todayStr, ymd, pad, parseYmd, isWorkday, dueAt, timeOf, fmtTime, shortDate } from './trkUi'
 import { Page, Icon, Empty, Loading } from './TrkParts'
+import TrkClientDay from './TrkClientDay'
 
 const monthOf = s => s.slice(0, 7)
 const shiftMonth = (m, n) => { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}` }
@@ -15,15 +16,14 @@ export default function TrkHistory() {
   const month = params.get('month') || monthOf(today)
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
+  const [open, setOpen] = useState(null) // { clientId, clientName, date } — the client-day panel
 
   const [y, m] = month.split('-').map(Number)
   const from = `${month}-01`
   const to = ymd(new Date(y, m, 0))
 
-  useEffect(() => {
-    setData(null)
-    trkApi.history(from, to).then(setData).catch(e => setError(apiError(e, "Couldn't load history")))
-  }, [from, to])
+  const reload = () => trkApi.history(from, to).then(setData).catch(e => setError(apiError(e, "Couldn't load history")))
+  useEffect(() => { setData(null); reload() }, [from, to]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const model = useMemo(() => {
     if (!data) return null
@@ -67,18 +67,22 @@ export default function TrkHistory() {
 
   const monthName = new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
   const canNext = shiftMonth(month, 1) <= monthOf(today)
+  const dueLabel = data ? fmtTime(data.settings.due_time) : ''
 
   return (
     <Page>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 22 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
         <div>
           <div style={eyebrow}>History</div>
           <h1 style={h1Style}>{monthName}</h1>
+          <p style={{ margin: '8px 0 0', color: C.muted, fontSize: 15, lineHeight: 1.5 }}>
+            One row per client, one square per day. <strong style={{ color: C.text, fontWeight: 600 }}>Click a square</strong> to see what was checked for that client that day.
+          </p>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
-          <button onClick={() => setParams({ month: shiftMonth(month, -1) })} aria-label="Previous month" style={{ ...btn.ghost, padding: '8px 11px' }}><Icon name="arrow" size={13} style={{ transform: 'scaleX(-1)' }} /></button>
-          <button onClick={() => canNext && setParams(shiftMonth(month, 1) === monthOf(today) ? {} : { month: shiftMonth(month, 1) })} disabled={!canNext} aria-label="Next month" style={{ ...btn.ghost, padding: '8px 11px', opacity: canNext ? 1 : 0.4 }}><Icon name="arrow" size={13} /></button>
-          {month !== monthOf(today) && <button onClick={() => setParams({})} style={{ ...btn.ghost, padding: '8px 12px' }}>This month</button>}
+          <button onClick={() => setParams({ month: shiftMonth(month, -1) })} aria-label="Previous month" title="Previous month" style={{ ...btn.ghost, padding: '7px 10px' }}><Icon name="arrow" size={14} style={{ transform: 'scaleX(-1)' }} /></button>
+          <button onClick={() => canNext && setParams(shiftMonth(month, 1) === monthOf(today) ? {} : { month: shiftMonth(month, 1) })} disabled={!canNext} aria-label="Next month" title="Next month" style={{ ...btn.ghost, padding: '7px 10px', opacity: canNext ? 1 : 0.4 }}><Icon name="arrow" size={14} /></button>
+          {month !== monthOf(today) && <button onClick={() => setParams({})} style={btn.ghost}>This month</button>}
         </div>
       </div>
 
@@ -86,85 +90,120 @@ export default function TrkHistory() {
         <Empty title="No tracking clients yet" />
       ) : (
         <>
-          <div style={{ ...card, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', marginBottom: 20, overflow: 'hidden' }}>
-            <Stat label="Days fully checked" value={`${model.summary.full} / ${model.summary.workdays}`} color={model.summary.full === model.summary.workdays ? C.working : C.text} />
-            <Stat label="On time" value={`${model.summary.onTime} / ${model.summary.workdays}`} color={model.summary.onTime === model.summary.workdays ? C.working : C.open} />
-            <Stat label="Missed client-days" value={model.summary.missedCells} color={model.summary.missedCells ? C.brokenText : C.text} />
-            <Stat label="Broken client-days" value={model.summary.brokenCells} color={model.summary.brokenCells ? C.brokenText : C.text} />
+          <div style={{ ...card, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', marginBottom: 22, overflow: 'hidden' }}>
+            <Stat label="Days fully checked" value={`${model.summary.full} of ${model.summary.workdays}`} sub="every client done that day"
+              color={model.summary.full === model.summary.workdays ? C.working : C.text} />
+            <Stat label="Finished on time" value={`${model.summary.onTime} of ${model.summary.workdays}`} sub={`all done before ${dueLabel}`}
+              color={model.summary.onTime === model.summary.workdays ? C.working : C.openText} />
+            <Stat label="Not checked" value={model.summary.missedCells} sub="client-days nobody checked"
+              color={model.summary.missedCells ? C.brokenText : C.text} />
+            <Stat label="Broken found" value={model.summary.brokenCells} sub="client-days with a broken step"
+              color={model.summary.brokenCells ? C.brokenText : C.text} />
           </div>
 
           <Legend />
 
           <div style={{ ...card, overflowX: 'auto' }}>
-            <table style={{ borderCollapse: 'collapse', width: 'max-content', minWidth: 320 }}>
+            <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 260 + model.dates.length * 48 }}>
               <thead>
                 <tr>
-                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, minWidth: 180, paddingLeft: 18, fontSize: 12.5, fontWeight: 400, color: '#9b9a97' }}>Client</th>
+                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, minWidth: 220, paddingLeft: 18, paddingRight: 16 }}>Client</th>
                   {model.dayStats.map(d => {
                     const dt = parseYmd(d.date)
                     const isToday = d.date === today
+                    const full = d.total && d.complete === d.total
                     return (
-                      <th key={d.date} style={{ ...th, minWidth: 38 }}>
-                        <button onClick={() => navigate(`/tracking/overview?date=${d.date}`)} title={`${d.complete}/${d.total} clients · ${d.last ? `last check ${timeOf(d.last)}` : 'no checks'}${d.late ? ' · finished late' : ''}`}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: isToday ? C.brand : C.muted, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, width: '100%' }}>
-                          <span style={{ fontSize: 10, letterSpacing: '0.08em', color: C.faint }}>{dt.toLocaleDateString('en-US', { weekday: 'narrow' })}</span>
-                          <span style={{ fontSize: 13, fontWeight: isToday ? 600 : 500, color: isToday ? C.brand : C.text, fontVariantNumeric: 'tabular-nums' }}>{dt.getDate()}</span>
-                          <span style={{ fontSize: 10, height: 12, display: 'inline-flex', alignItems: 'center', color: d.total && d.complete === d.total ? (d.late ? C.open : C.working) : C.faint }}>
-                            {d.total ? (d.complete === d.total ? (d.late ? 'late' : <Icon name="check" size={10} stroke={2.4} />) : `${d.complete}/${d.total}`) : ''}
+                      <th key={d.date} style={{ ...th, width: 48, padding: '10px 2px' }}>
+                        <button className="trk-hover" onClick={() => navigate(`/tracking/overview?date=${d.date}`)}
+                          title={`See all clients on ${shortDate(d.date)} — ${d.complete} of ${d.total} done${d.last ? `, last check ${timeOf(d.last)}` : ''}${d.late ? ', finished late' : ''}`}
+                          style={{ background: isToday ? C.brandSoft : 'none', border: 'none', borderRadius: 6, cursor: 'pointer', padding: '4px 0', width: 44, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                          <span style={{ fontSize: 13, color: isToday ? C.brand : C.muted }}>{dt.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                          <span style={{ fontSize: 15, fontWeight: 600, color: isToday ? C.brand : C.text, fontVariantNumeric: 'tabular-nums' }}>{dt.getDate()}</span>
+                          <span style={{ fontSize: 13, fontWeight: 500, color: full ? (d.late ? C.openText : C.working) : C.muted, fontVariantNumeric: 'tabular-nums' }}>
+                            {d.total ? (full ? (d.late ? 'late' : '✓') : `${d.complete}/${d.total}`) : ''}
                           </span>
                         </button>
                       </th>
                     )
                   })}
+                  <th style={{ ...th, textAlign: 'left', paddingLeft: 16, paddingRight: 18, minWidth: 150, width: '100%' }}>This month</th>
                 </tr>
               </thead>
               <tbody>
-                {model.grid.map(({ client, cells }) => (
-                  <tr key={client.id}>
-                    <td style={{ ...td, position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, color: C.text, fontWeight: 500, whiteSpace: 'nowrap', paddingLeft: 18 }}>{client.name}</td>
-                    {cells.map((cell, i) => (
-                      <td key={i} style={{ ...td, padding: 3, textAlign: 'center' }}>
-                        <HistCell cell={cell} expected={client.expected}
-                          onOpen={() => navigate(`/tracking/overview?date=${model.dates[i]}&client=${client.id}`)} />
+                {model.grid.map(({ client, cells }) => {
+                  const missed = cells.filter(c => c.state === 'missed').length
+                  const broken = cells.filter(c => c.state === 'broken').length
+                  return (
+                    <tr key={client.id}>
+                      <td style={{ ...td, position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, color: C.text, fontWeight: 500, whiteSpace: 'nowrap', paddingLeft: 18 }}>{client.name}</td>
+                      {cells.map((cell, i) => (
+                        <td key={i} style={{ ...td, padding: '6px 2px', textAlign: 'center' }}>
+                          <HistCell cell={cell} expected={client.expected} active={open && open.clientId === client.id && open.date === model.dates[i]}
+                            onOpen={() => setOpen({ clientId: client.id, clientName: client.name, date: model.dates[i] })} />
+                        </td>
+                      ))}
+                      <td style={{ ...td, paddingLeft: 16, paddingRight: 18, whiteSpace: 'nowrap', fontSize: 13.5 }}>
+                        {!missed && !broken ? <span style={{ color: C.working }}>All good</span> : (
+                          <span style={{ color: C.muted }}>
+                            {missed > 0 && <span style={{ color: C.brokenText }}>{missed} not checked</span>}
+                            {missed > 0 && broken > 0 && ' · '}
+                            {broken > 0 && <span style={{ color: C.brokenText }}>{broken} broken</span>}
+                          </span>
+                        )}
                       </td>
-                    ))}
-                  </tr>
-                ))}
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
         </>
       )}
+
+      {open && <TrkClientDay key={`${open.clientId}`} clientId={open.clientId} clientName={open.clientName} date={open.date}
+        onClose={() => setOpen(null)} onChanged={reload} />}
     </Page>
   )
 }
 
-const th = { padding: '14px 4px 12px', borderBottom: `1px solid ${C.border}`, color: C.faint, fontSize: 11.5, fontWeight: 600, verticalAlign: 'bottom' }
-const td = { padding: '8px 12px', borderBottom: `1px solid ${C.hair}`, fontSize: 14 }
+const th = { padding: '12px 4px', borderBottom: `1px solid ${C.border}`, color: C.muted, fontSize: 13, fontWeight: 500, verticalAlign: 'bottom' }
+const td = { padding: '8px 12px', borderBottom: `1px solid ${C.border}`, fontSize: 14.5 }
 
 const CELL = {
-  done: { bg: '#dbeddb', border: '1px solid rgba(68,131,97,0.25)', label: 'All working' },
-  broken: { bg: '#ffe2dd', border: '1px solid rgba(212,76,71,0.3)', label: 'Broken found' },
-  partial: { bg: '#fdecc8', border: '1px solid rgba(203,145,47,0.3)', label: 'Partly checked' },
-  missed: { bg: 'rgba(55,53,47,0.027)', border: `1px solid ${C.brokenLine}`, label: 'Missed' },
-  pending: { bg: 'transparent', border: `1px dashed ${C.borderStrong}`, label: 'Due later today' },
-  none: { bg: 'transparent', label: '' },
+  done: { bg: '#dbeddb', fg: '#2b593f', border: 'transparent', label: 'All working', help: 'every step checked, nothing broken' },
+  broken: { bg: '#ffe2dd', fg: '#b3302b', border: 'transparent', label: 'Broken found', help: 'at least one step broken' },
+  partial: { bg: '#fdecc8', fg: '#7a5418', border: 'transparent', label: 'Partly checked', help: 'some steps not done' },
+  missed: { bg: '#ffffff', fg: '#c4554d', border: 'rgba(212,76,71,0.45)', label: 'Not checked', help: 'nobody checked it' },
+  pending: { bg: '#ffffff', fg: C.faint, border: C.borderStrong, dashed: true, label: 'Due later today', help: '' },
+  none: { label: '' },
 }
 
-function HistCell({ cell, expected, onOpen }) {
+function cellGlyph(cell, expected) {
+  if (cell.state === 'done') return <Icon name="check" size={15} stroke={2.6} />
+  if (cell.state === 'broken') return <Icon name="x" size={14} stroke={2.6} />
+  if (cell.state === 'partial') return <span style={{ fontSize: 12.5, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{cell.row.done}/{expected}</span>
+  if (cell.state === 'missed') return <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1 }}>–</span>
+  if (cell.state === 'pending') return <Icon name="clock" size={13} />
+  return null
+}
+
+function HistCell({ cell, expected, onOpen, active }) {
   const meta = CELL[cell.state]
-  if (cell.state === 'none') return <span style={{ display: 'inline-block', width: 26, height: 26 }} />
+  if (cell.state === 'none') return <span style={{ display: 'inline-block', width: 36, height: 30 }} />
   const title = [
     meta.label,
-    cell.row ? `${cell.row.done}/${expected} steps` : null,
+    cell.row ? `${cell.row.done} of ${expected} steps` : null,
     cell.row?.broken ? `${cell.row.broken} broken` : null,
     cell.row ? `${timeOf(cell.row.first_at)}–${timeOf(cell.row.last_at)}` : null,
-    cell.late ? 'after the deadline' : null,
+    cell.late ? 'finished after the deadline' : null,
+    'click for details',
   ].filter(Boolean).join(' · ')
   return (
-    <button onClick={onOpen} title={title} aria-label={title}
-      style={{ width: 24, height: 24, borderRadius: 6, border: meta.border || 'none', background: meta.bg, cursor: 'pointer', padding: 0, position: 'relative', verticalAlign: 'middle', boxShadow: 'inset 0 1px 0 rgba(55,53,47,0.072)' }}>
-      {cell.late && <span style={{ position: 'absolute', top: -3, right: -3, width: 7, height: 7, borderRadius: '50%', background: C.open, border: '2px solid #ffffff' }} />}
+    <button className="trk-cell" onClick={onOpen} title={title} aria-label={title}
+      style={{ width: 36, height: 30, borderRadius: 6, border: `1px ${meta.dashed ? 'dashed' : 'solid'} ${meta.border}`, background: meta.bg, color: meta.fg, cursor: 'pointer', padding: 0, position: 'relative', verticalAlign: 'middle', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        boxShadow: active ? `0 0 0 2px #fff, 0 0 0 4px ${C.brand}` : 'none' }}>
+      {cellGlyph(cell, expected)}
+      {cell.late && <span style={{ position: 'absolute', top: -4, right: -4, width: 9, height: 9, borderRadius: '50%', background: C.open, border: '2px solid #ffffff' }} />}
     </button>
   )
 }
@@ -172,24 +211,29 @@ function HistCell({ cell, expected, onOpen }) {
 function Legend() {
   const items = ['done', 'broken', 'partial', 'missed', 'pending']
   return (
-    <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 14, color: C.muted, fontSize: 12, alignItems: 'center' }}>
+    <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginBottom: 14, color: C.text, fontSize: 14, alignItems: 'center' }}>
       {items.map(k => (
-        <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ width: 12, height: 12, borderRadius: 3, background: CELL[k].bg, border: CELL[k].border || 'none', display: 'inline-block' }} />{CELL[k].label}
+        <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ width: 26, height: 22, borderRadius: 5, background: CELL[k].bg, color: CELL[k].fg, border: `1px ${CELL[k].dashed ? 'dashed' : 'solid'} ${CELL[k].border}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', transform: 'scale(0.9)' }}>
+            {cellGlyph({ state: k, row: { done: 3 } }, 7)}
+          </span>
+          {CELL[k].label}
         </span>
       ))}
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-        <span style={{ width: 8, height: 8, borderRadius: '50%', background: C.open, display: 'inline-block' }} />Late
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ width: 9, height: 9, borderRadius: '50%', background: C.open, display: 'inline-block' }} />Finished late
       </span>
+      <span style={{ color: C.muted, marginLeft: 'auto' }}>Click a date to see all clients that day</span>
     </div>
   )
 }
 
-function Stat({ label, value, color = C.text }) {
+function Stat({ label, value, sub, color = C.text }) {
   return (
-    <div style={{ padding: '18px 22px', borderRight: `1px solid ${C.hair}`, marginRight: -1 }}>
-      <div style={{ ...eyebrow, fontSize: 10.5 }}>{label}</div>
-      <div style={{ color, fontSize: 28, fontWeight: 600, marginTop: 8, letterSpacing: '-0.03em', lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>{value}</div>
+    <div style={{ padding: '16px 20px', borderRight: `1px solid ${C.border}`, marginRight: -1 }}>
+      <div style={{ color: C.muted, fontSize: 14, fontWeight: 500 }}>{label}</div>
+      <div style={{ color, fontSize: 26, fontWeight: 600, marginTop: 6, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>{value}</div>
+      {sub && <div style={{ color: C.muted, fontSize: 13, marginTop: 4 }}>{sub}</div>}
     </div>
   )
 }

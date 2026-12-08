@@ -8,7 +8,7 @@ const typeLabel = t => CUSTOM_TYPES.find(x => x.value === t)?.label || t
 function Toggle({ on, onClick, disabled, children, title }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={on} title={title}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 9px', borderRadius: 7, fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap',
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 9px', borderRadius: 7, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap',
         cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.45 : 1,
         border: `1px solid ${on ? 'rgba(35,131,226,0.45)' : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.accentText : C.faint }}>
       <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
@@ -96,7 +96,7 @@ export default function ColumnsManager({ module, sheet, title = 'Columns', onClo
       footer={<button onClick={onClose} style={btn.primary}>Done</button>}>
       {!cols ? <p style={{ color: C.muted, fontSize: 14 }}>Loading…</p> : (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 6px 8px 36px', color: C.faint, fontSize: 12.5, fontWeight: 500 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 6px 8px 36px', color: C.faint, fontSize: 13, fontWeight: 500 }}>
             <span style={{ flex: 1 }}>Column</span>
             <span style={{ width: 138, textAlign: 'center' }}>Show in</span>
             <span style={{ width: 28 }} />
@@ -119,7 +119,7 @@ export default function ColumnsManager({ module, sheet, title = 'Columns', onClo
                   <LabelInput col={col} onSave={label => update(col.id, { label }).catch(() => {})} />
                   {!col.is_builtin && (
                     <button type="button" onClick={() => col.type === 'select' && setOpenOpts(o => o === col.id ? null : col.id)}
-                      style={{ border: 'none', background: 'rgba(55,53,47,0.045)', color: C.muted, borderRadius: 6, padding: '3px 8px', fontSize: 12, cursor: col.type === 'select' ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+                      style={{ border: 'none', background: 'rgba(55,53,47,0.045)', color: C.muted, borderRadius: 6, padding: '3px 8px', fontSize: 13, cursor: col.type === 'select' ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
                       {typeLabel(col.type)}{col.type === 'select' ? ` · ${(col.options || []).length} ▾` : ''}
                     </button>
                   )}
@@ -127,7 +127,7 @@ export default function ColumnsManager({ module, sheet, title = 'Columns', onClo
                     <Toggle on={!col.hidden} disabled={col.locked} title={col.locked ? 'Always shown' : 'Show this column in the sheet'}
                       onClick={() => update(col.id, { hidden: !col.hidden }).catch(() => {})}>Sheet</Toggle>
                     {col.sheet_only
-                      ? <span title="Filled in automatically — not part of the form" style={{ width: 64, color: C.faint, fontSize: 12, textAlign: 'center', alignSelf: 'center' }}>Auto</span>
+                      ? <span title="Filled in automatically — not part of the form" style={{ width: 64, color: C.faint, fontSize: 13, textAlign: 'center', alignSelf: 'center' }}>Auto</span>
                       : <Toggle on={!col.hidden_form} disabled={col.locked} title={col.locked ? 'Always shown' : 'Show this field in the form'}
                           onClick={() => update(col.id, { hidden_form: !col.hidden_form }).catch(() => {})}>Form</Toggle>}
                   </span>
@@ -169,4 +169,4 @@ export default function ColumnsManager({ module, sheet, title = 'Columns', onClo
   )
 }
 
-const arrow = { border: 'none', background: 'none', color: 'inherit', padding: 0, fontSize: 10, lineHeight: '9px', cursor: 'pointer', height: 9 }
+const arrow = { border: 'none', background: 'none', color: 'inherit', padding: 0, fontSize: 11.5, lineHeight: '9px', cursor: 'pointer', height: 9 }

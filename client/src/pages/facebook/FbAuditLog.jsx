@@ -42,7 +42,7 @@ const selectStyles = {
   menu: (base) => ({ ...base, backgroundColor: '#ffffff', border: 'none', boxShadow: 'rgba(15,15,15,0.05) 0 0 0 1px, rgba(15,15,15,0.1) 0 3px 6px, rgba(15,15,15,0.2) 0 9px 24px', zIndex: 100 }),
   option: (base, state) => ({ ...base, backgroundColor: state.isSelected ? 'rgba(35,131,226,0.1)' : state.isFocused ? 'rgba(55,53,47,0.06)' : 'transparent', color: '#37352f', fontSize: '13px' }),
   singleValue: (base) => ({ ...base, color: '#37352f' }),
-  placeholder: (base) => ({ ...base, color: '#787774' }),
+  placeholder: (base) => ({ ...base, color: '#5f5e5b' }),
   input: (base) => ({ ...base, color: '#37352f' }),
   indicatorSeparator: () => ({ display: 'none' }),
 }
@@ -145,7 +145,7 @@ export default function FbAuditLog() {
 
   const dateInputStyle = {
     backgroundColor: '#f7f7f5', border: '1px solid rgba(55,53,47,0.108)',
-    color: '#37352f', borderRadius: '8px', padding: '6px 10px', fontSize: '12px', outline: 'none',
+    color: '#37352f', borderRadius: '8px', padding: '6px 10px', fontSize: '13px', outline: 'none',
   }
 
   return (
@@ -162,9 +162,9 @@ export default function FbAuditLog() {
             <button
               onClick={() => setViewMode(v => v === 'calendar' ? 'table' : 'calendar')}
               className="flex items-center gap-2 px-3 py-2 rounded-lg text-[15px] transition-all"
-              style={{ backgroundColor: 'rgba(55,53,47,0.045)', color: '#787774', border: '1px solid rgba(55,53,47,0.072)' }}
+              style={{ backgroundColor: 'rgba(55,53,47,0.045)', color: '#5f5e5b', border: '1px solid rgba(55,53,47,0.072)' }}
               onMouseEnter={e => { e.currentTarget.style.borderColor = '#2383e2'; e.currentTarget.style.color = '#37352f' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(55,53,47,0.072)'; e.currentTarget.style.color = '#787774' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(55,53,47,0.072)'; e.currentTarget.style.color = '#5f5e5b' }}
             >
               {viewMode === 'calendar'
                 ? <><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>Table View</>
@@ -173,9 +173,9 @@ export default function FbAuditLog() {
             </button>
             <Link to="/facebook/admin?section=trash"
               className="flex items-center gap-2 px-3 py-2 rounded-lg text-[15px] transition-all"
-              style={{ backgroundColor: 'rgba(55,53,47,0.045)', color: '#787774', border: '1px solid rgba(55,53,47,0.072)' }}
+              style={{ backgroundColor: 'rgba(55,53,47,0.045)', color: '#5f5e5b', border: '1px solid rgba(55,53,47,0.072)' }}
               onMouseEnter={e => { e.currentTarget.style.color = '#37352f'; e.currentTarget.style.borderColor = 'rgba(212,76,71,0.4)' }}
-              onMouseLeave={e => { e.currentTarget.style.color = '#787774'; e.currentTarget.style.borderColor = 'rgba(55,53,47,0.072)' }}
+              onMouseLeave={e => { e.currentTarget.style.color = '#5f5e5b'; e.currentTarget.style.borderColor = 'rgba(55,53,47,0.072)' }}
             >🗑 Trash</Link>
             <Link to="/facebook/start"
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-[15px] font-medium text-[#37352f]"
@@ -190,18 +190,18 @@ export default function FbAuditLog() {
         <div className="rounded-lg p-4 mb-5" style={{ backgroundColor: '#ffffff', border: '1px solid rgba(55,53,47,0.072)' }}>
           <div className="flex flex-wrap items-end gap-3">
             <div className="w-56">
-              <label className="block text-[13px] text-[#787774] mb-1">Ad Account</label>
+              <label className="block text-[13px] text-[#5f5e5b] mb-1">Ad Account</label>
               <Select options={[{ value: '', label: 'All Accounts' }, ...groupAccountOptions(adAccounts, folders)]}
                 value={selectedAccount} onChange={handleAccountFilter}
                 placeholder="All…" styles={selectStyles} isClearable />
             </div>
             <div className="w-44">
-              <label className="block text-[13px] text-[#787774] mb-1">Media Buyer</label>
+              <label className="block text-[13px] text-[#5f5e5b] mb-1">Media Buyer</label>
               <Select options={mediaBuyers} value={selectedBuyer} onChange={handleBuyerFilter}
                 placeholder="All…" styles={selectStyles} isClearable />
             </div>
             <div>
-              <label className="block text-[13px] text-[#787774] mb-1">Date From</label>
+              <label className="block text-[13px] text-[#5f5e5b] mb-1">Date From</label>
               <DateInput value={dateFrom} onChange={e => setDateFrom(e.target.value)}
                 style={dateInputStyle}
                 onFocus={e => e.target.style.borderColor = '#2383e2'}
@@ -209,7 +209,7 @@ export default function FbAuditLog() {
               />
             </div>
             <div>
-              <label className="block text-[13px] text-[#787774] mb-1">Date To</label>
+              <label className="block text-[13px] text-[#5f5e5b] mb-1">Date To</label>
               <DateInput value={dateTo} onChange={e => setDateTo(e.target.value)}
                 style={dateInputStyle}
                 onFocus={e => e.target.style.borderColor = '#2383e2'}
@@ -230,7 +230,7 @@ export default function FbAuditLog() {
                   className="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all"
                   style={{
                     backgroundColor: preset === p.label ? 'rgba(35,131,226,0.2)' : 'rgba(55,53,47,0.036)',
-                    color: preset === p.label ? '#2383e2' : '#787774',
+                    color: preset === p.label ? '#2383e2' : '#5f5e5b',
                     border: `1px solid ${preset === p.label ? 'rgba(35,131,226,0.4)' : 'rgba(55,53,47,0.072)'}`,
                   }}
                 >{p.label}</button>
@@ -247,7 +247,7 @@ export default function FbAuditLog() {
             </svg>
           </div>
         ) : accountsToShow.length === 0 ? (
-          <div className="text-center py-16" style={{ color: '#787774' }}>
+          <div className="text-center py-16" style={{ color: '#5f5e5b' }}>
             <p className="text-[15px]">No ad accounts found. <Link to="/facebook/admin" className="underline" style={{ color: '#2383e2' }}>Add accounts in Admin</Link></p>
           </div>
         ) : viewMode === 'calendar' ? (
@@ -290,13 +290,13 @@ function CalendarView({ accounts, days, sessionMap, todayStr, onViewSession }) {
           <table className="w-full text-[15px] border-collapse">
             <thead style={{ backgroundColor: '#ffffff', borderBottom: '1px solid rgba(55,53,47,0.072)' }}>
               <tr>
-                <th className="px-4 py-3 text-left text-[13px] font-semibold sticky left-0 z-10" style={{ color: '#787774', backgroundColor: '#ffffff', minWidth: '160px' }}>
+                <th className="px-4 py-3 text-left text-[13px] font-semibold sticky left-0 z-10" style={{ color: '#5f5e5b', backgroundColor: '#ffffff', minWidth: '160px' }}>
                   Ad Account
                 </th>
                 {days.map(d => (
-                  <th key={d} className="px-2 py-3 text-center text-[13px] font-medium whitespace-nowrap" style={{ color: d === todayStr ? '#2383e2' : '#787774', minWidth: '80px' }}>
+                  <th key={d} className="px-2 py-3 text-center text-[13px] font-medium whitespace-nowrap" style={{ color: d === todayStr ? '#2383e2' : '#5f5e5b', minWidth: '80px' }}>
                     <div>{fmtDate(d).slice(0, -3)}</div>
-                    {d === todayStr && <div className="text-[13px]" style={{ color: '#2383e2', fontSize: '10px' }}>Today</div>}
+                    {d === todayStr && <div className="text-[13px]" style={{ color: '#2383e2', fontSize: '11.5px' }}>Today</div>}
                   </th>
                 ))}
               </tr>
@@ -310,7 +310,7 @@ function CalendarView({ accounts, days, sessionMap, todayStr, onViewSession }) {
                       {acct.assigned_buyers?.length > 0 && (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
                           {acct.assigned_buyers.map(name => (
-                            <span key={name} style={{ background: 'rgba(35,131,226,0.1)', color: '#2383e2', borderRadius: 8, padding: '1px 7px', fontSize: 12, fontWeight: 500 }}>{name}</span>
+                            <span key={name} style={{ background: 'rgba(35,131,226,0.1)', color: '#2383e2', borderRadius: 8, padding: '1px 7px', fontSize: 13, fontWeight: 500 }}>{name}</span>
                           ))}
                         </div>
                       )}
@@ -384,7 +384,7 @@ function LegendItem({ color, icon, label }) {
   return (
     <div className="flex items-center gap-1.5">
       <div className="w-5 h-5 rounded flex items-center justify-center text-[13px]" style={{ backgroundColor: color }}>{icon}</div>
-      <span className="text-[13px]" style={{ color: '#787774' }}>{label}</span>
+      <span className="text-[13px]" style={{ color: '#5f5e5b' }}>{label}</span>
     </div>
   )
 }
@@ -395,7 +395,7 @@ function TableView({ sessions, onViewSession }) {
   if (sessions.length === 0) {
     return (
       <div className="rounded-lg text-center py-16" style={{ backgroundColor: '#ffffff', border: '1px solid rgba(55,53,47,0.072)' }}>
-        <p className="text-[15px]" style={{ color: '#787774' }}>No audit sessions found for the selected filters.</p>
+        <p className="text-[15px]" style={{ color: '#5f5e5b' }}>No audit sessions found for the selected filters.</p>
       </div>
     )
   }
@@ -406,7 +406,7 @@ function TableView({ sessions, onViewSession }) {
           <thead style={{ backgroundColor: '#ffffff', borderBottom: '1px solid rgba(55,53,47,0.072)' }}>
             <tr>
               {['Date', 'Ad Account', 'Media Buyer', 'Status', 'Issues', 'Actions'].map(col => (
-                <th key={col} className="px-4 py-3 text-left text-[13px] font-semibold" style={{ color: '#787774' }}>{col}</th>
+                <th key={col} className="px-4 py-3 text-left text-[13px] font-semibold" style={{ color: '#5f5e5b' }}>{col}</th>
               ))}
             </tr>
           </thead>
@@ -415,7 +415,7 @@ function TableView({ sessions, onViewSession }) {
               <tr key={s.id} style={{ backgroundColor: i % 2 === 0 ? '#ffffff' : '#f7f7f5', borderBottom: '1px solid rgba(55,53,47,0.036)' }}>
                 <td className="px-4 py-3 whitespace-nowrap text-[15px]" style={{ color: '#37352f' }}>{fmtDate(s.date)}</td>
                 <td className="px-4 py-3 font-medium text-[15px]" style={{ color: '#37352f' }}>{s.ad_account}</td>
-                <td className="px-4 py-3 text-[15px]" style={{ color: '#787774' }}>{s.media_buyer || '—'}</td>
+                <td className="px-4 py-3 text-[15px]" style={{ color: '#5f5e5b' }}>{s.media_buyer || '—'}</td>
                 <td className="px-4 py-3">
                   {s.issue_count > 0
                     ? <span className="inline-flex items-center px-2 py-0.5 rounded text-[13px] font-medium" style={{ backgroundColor: 'rgba(203,145,47,0.15)', color: '#cb912f' }}>⚠ {s.issue_count} issue{s.issue_count > 1 ? 's' : ''}</span>
@@ -424,10 +424,10 @@ function TableView({ sessions, onViewSession }) {
                 </td>
                 <td className="px-4 py-3 text-[15px] max-w-xs">
                   {s.issue_count > 0 ? (
-                    <span className="text-[13px]" style={{ color: '#787774' }}>
+                    <span className="text-[13px]" style={{ color: '#5f5e5b' }}>
                       {s.answers.filter(a => a.hasIssue).map(a => a.question.split(' ').slice(0, 4).join(' ') + '…').join('; ')}
                     </span>
-                  ) : <span style={{ color: '#9b9a97' }}>—</span>}
+                  ) : <span style={{ color: '#87857f' }}>—</span>}
                 </td>
                 <td className="px-4 py-3">
                   <button onClick={() => onViewSession(s)} className="text-[13px] font-medium hover:underline" style={{ color: '#2383e2' }}>View</button>
@@ -465,11 +465,11 @@ function SessionModal({ session, onClose, onDelete }) {
         <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid rgba(55,53,47,0.072)' }}>
           <div>
             <h3 className="text-lg font-bold text-[#37352f]">Audit Details</h3>
-            <p className="text-[15px] text-[#787774]">{session.ad_account} · {fmtDate(session.date)}</p>
+            <p className="text-[15px] text-[#5f5e5b]">{session.ad_account} · {fmtDate(session.date)}</p>
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full" style={{ color: '#787774' }}
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full" style={{ color: '#5f5e5b' }}
             onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(55,53,47,0.072)'; e.currentTarget.style.color = '#37352f' }}
-            onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#787774' }}>
+            onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = '#5f5e5b' }}>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
@@ -479,7 +479,7 @@ function SessionModal({ session, onClose, onDelete }) {
           <div className="grid grid-cols-3 gap-3">
             {[['Media Buyer', session.media_buyer || '—'], ['Date', fmtDate(session.date)], ['Status', session.issue_count > 0 ? `${session.issue_count} issue(s)` : 'All clear']].map(([label, val]) => (
               <div key={label} className="rounded-lg p-3" style={{ backgroundColor: '#f7f7f5' }}>
-                <div className="text-[13px] mb-1" style={{ color: '#787774' }}>{label}</div>
+                <div className="text-[13px] mb-1" style={{ color: '#5f5e5b' }}>{label}</div>
                 <div className="text-[15px] font-medium" style={{ color: '#37352f' }}>{val}</div>
               </div>
             ))}
@@ -487,7 +487,7 @@ function SessionModal({ session, onClose, onDelete }) {
 
           {/* Checklist answers */}
           <div>
-            <p className="text-[13px] font-semibold mb-2" style={{ color: '#787774' }}>Checklist</p>
+            <p className="text-[13px] font-semibold mb-2" style={{ color: '#5f5e5b' }}>Checklist</p>
             <div className="space-y-2">
               {session.answers.map((a, i) => (
                 <div key={i} className="rounded-lg p-4" style={{ backgroundColor: '#f7f7f5', border: `1px solid ${a.hasIssue ? 'rgba(203,145,47,0.25)' : 'rgba(68,131,97,0.15)'}` }}>
@@ -498,7 +498,7 @@ function SessionModal({ session, onClose, onDelete }) {
                       {a.answer?.toUpperCase()}
                     </span>
                   </div>
-                  {a.note && <p className="text-[13px] whitespace-pre-wrap mt-1" style={{ color: '#787774' }}>{a.note}</p>}
+                  {a.note && <p className="text-[13px] whitespace-pre-wrap mt-1" style={{ color: '#5f5e5b' }}>{a.note}</p>}
                   {a.image && <img src={a.image} alt="Screenshot" className="mt-2 max-h-48 rounded-lg border border-[#e9e9e7] object-contain" />}
                 </div>
               ))}
@@ -508,23 +508,23 @@ function SessionModal({ session, onClose, onDelete }) {
           {/* Performance data */}
           {perf && (
             <div>
-              <p className="text-[13px] font-semibold mb-2" style={{ color: '#787774' }}>📊 Performance</p>
+              <p className="text-[13px] font-semibold mb-2" style={{ color: '#5f5e5b' }}>📊 Performance</p>
               {perf.type === 'multi' && perf.campaigns ? (
                 <div className="space-y-3">
                   {perf.campaigns.map((c, i) => (
                     <div key={i} className="rounded-lg p-3" style={{ backgroundColor: '#f7f7f5', border: '1px solid rgba(55,53,47,0.054)' }}>
                       <div className="flex items-center gap-2 mb-2">
                         <p className="text-[15px] font-semibold" style={{ color: '#37352f' }}>{c.name}</p>
-                        {c.target_cpl != null && <span className="text-[13px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(55,53,47,0.045)', color: '#787774' }}>Target: {c.target_cpl}</span>}
+                        {c.target_cpl != null && <span className="text-[13px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(55,53,47,0.045)', color: '#5f5e5b' }}>Target: {c.target_cpl}</span>}
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         {[['7 Days', c.days7], ['3 Days', c.days3]].map(([label, d]) => d && (
                           <div key={label} className="rounded p-2" style={{ background: '#ffffff' }}>
-                            <p className="text-[13px] mb-1" style={{ color: '#787774' }}>Last {label}</p>
+                            <p className="text-[13px] mb-1" style={{ color: '#5f5e5b' }}>Last {label}</p>
                             {d.from && <p className="text-[13px] mb-1" style={{ color: '#d3d1cb' }}>{d.from} → {d.to}</p>}
                             <div className="flex gap-3">
-                              <div><div className="text-[13px]" style={{ color: '#787774' }}>Leads</div><div className="text-[15px] font-semibold" style={{ color: '#37352f' }}>{d.leads || '—'}</div></div>
-                              <div><div className="text-[13px]" style={{ color: '#787774' }}>CPL</div><div className="text-[15px] font-semibold" style={{ color: d.cpl ? '#448361' : '#9b9a97' }}>{d.cpl ? `$${d.cpl}` : '—'}</div></div>
+                              <div><div className="text-[13px]" style={{ color: '#5f5e5b' }}>Leads</div><div className="text-[15px] font-semibold" style={{ color: '#37352f' }}>{d.leads || '—'}</div></div>
+                              <div><div className="text-[13px]" style={{ color: '#5f5e5b' }}>CPL</div><div className="text-[15px] font-semibold" style={{ color: d.cpl ? '#448361' : '#87857f' }}>{d.cpl ? `$${d.cpl}` : '—'}</div></div>
                             </div>
                           </div>
                         ))}
@@ -537,10 +537,10 @@ function SessionModal({ session, onClose, onDelete }) {
                   {[['Last 7 Days', perf.days7], ['Last 3 Days', perf.days3]].map(([label, d]) => d && (
                     <div key={label} className="rounded-lg p-3" style={{ backgroundColor: '#f7f7f5' }}>
                       <p className="text-[13px] font-semibold mb-2" style={{ color: '#37352f' }}>{label}</p>
-                      {d.from && <p className="text-[13px] mb-2" style={{ color: '#9b9a97' }}>{d.from} → {d.to}</p>}
+                      {d.from && <p className="text-[13px] mb-2" style={{ color: '#87857f' }}>{d.from} → {d.to}</p>}
                       <div className="flex gap-4">
-                        <div><div className="text-[13px]" style={{ color: '#787774' }}>Leads</div><div className="text-[15px] font-semibold" style={{ color: '#37352f' }}>{d.leads || '—'}</div></div>
-                        <div><div className="text-[13px]" style={{ color: '#787774' }}>CPL</div><div className="text-[15px] font-semibold" style={{ color: '#37352f' }}>{d.cpl ? `$${d.cpl}` : '—'}</div></div>
+                        <div><div className="text-[13px]" style={{ color: '#5f5e5b' }}>Leads</div><div className="text-[15px] font-semibold" style={{ color: '#37352f' }}>{d.leads || '—'}</div></div>
+                        <div><div className="text-[13px]" style={{ color: '#5f5e5b' }}>CPL</div><div className="text-[15px] font-semibold" style={{ color: '#37352f' }}>{d.cpl ? `$${d.cpl}` : '—'}</div></div>
                       </div>
                     </div>
                   ))}
@@ -552,14 +552,14 @@ function SessionModal({ session, onClose, onDelete }) {
           {/* Flagged ads */}
           {flagged && flagged.length > 0 && (
             <div>
-              <p className="text-[13px] font-semibold mb-2" style={{ color: '#787774' }}>⚠ Flagged Ads ({flagged.length})</p>
+              <p className="text-[13px] font-semibold mb-2" style={{ color: '#5f5e5b' }}>⚠ Flagged Ads ({flagged.length})</p>
               <div className="space-y-2">
                 {flagged.map((ad, i) => (
                   <div key={i} className="rounded-lg p-3" style={{ backgroundColor: '#f7f7f5', border: '1px solid rgba(212,76,71,0.2)' }}>
                     <p className="text-[15px] font-medium" style={{ color: '#37352f' }}>{ad.ad_name || '—'}</p>
-                    {ad.campaign_name && <p className="text-[13px] mt-0.5" style={{ color: '#787774' }}>Campaign: {ad.campaign_name}</p>}
+                    {ad.campaign_name && <p className="text-[13px] mt-0.5" style={{ color: '#5f5e5b' }}>Campaign: {ad.campaign_name}</p>}
                     {ad.action_taken && <p className="text-[13px] mt-1" style={{ color: '#cb912f' }}>Action: {ad.action_taken}</p>}
-                    {ad.notes && <p className="text-[13px] mt-1" style={{ color: '#9b9a97' }}>{ad.notes}</p>}
+                    {ad.notes && <p className="text-[13px] mt-1" style={{ color: '#87857f' }}>{ad.notes}</p>}
                   </div>
                 ))}
               </div>

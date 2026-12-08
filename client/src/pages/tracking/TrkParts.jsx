@@ -73,7 +73,7 @@ export function Icon({ name, size = 14, color = 'currentColor', stroke = 1.8, st
 // Platform label: a Notion tag pill.
 export function PlatformTag({ platform, small }) {
   const p = platformMeta(platform)
-  return <span style={tagStyle(p.color, small ? { fontSize: 12, height: 18, lineHeight: '18px' } : {})}>{p.short}</span>
+  return <span style={tagStyle(p.color, small ? { fontSize: 13, height: 18, lineHeight: '18px' } : {})}>{p.short}</span>
 }
 
 export function Dot({ color, size = 9, ring }) {
@@ -111,7 +111,7 @@ export function Lightbox({ shots, index, onClose }) {
   if (!s) return null
   const src = s.data || shotSrc(s.url)
   return (
-    <div onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
+    <div data-lightbox onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.88)', zIndex: 2000, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px 60px' }}>
       <button onClick={onClose} aria-label="Close" style={{ position: 'absolute', top: 14, right: 16, ...btn.icon, width: 36, height: 36, color: '#fff' }}>
         <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -119,7 +119,7 @@ export function Lightbox({ shots, index, onClose }) {
       {src
         ? <img src={src} alt="" onMouseDown={e => e.stopPropagation()} style={{ maxWidth: '100%', maxHeight: 'calc(100vh - 110px)', borderRadius: 8, boxShadow: 'none', background: '#f7f7f5' }} />
         : <div style={{ color: C.muted }}>This screenshot has expired</div>}
-      <div style={{ marginTop: 12, color: '#37352f', fontSize: 13, display: 'flex', gap: 14, alignItems: 'center' }}>
+      <div style={{ marginTop: 12, color: '#e9e9e7', fontSize: 14, display: 'flex', gap: 14, alignItems: 'center' }}>
         {shots.length > 1 && <span>{i + 1} / {shots.length}</span>}
         {s.uploaded_by && <span>{s.uploaded_by}</span>}
         {s.created_at && <span>{shortDate(s.created_at.slice(0, 10))} · {timeOf(s.created_at)}</span>}
@@ -135,7 +135,7 @@ export function Lightbox({ shots, index, onClose }) {
     </div>
   )
 }
-const navArrow = { position: 'absolute', top: '50%', transform: 'translateY(-50%)', width: 40, height: 56, borderRadius: 10, border: 'none', background: 'rgba(55,53,47,0.072)', color: '#fff', fontSize: 30, cursor: 'pointer' }
+const navArrow = { position: 'absolute', top: '50%', transform: 'translateY(-50%)', width: 40, height: 56, borderRadius: 10, border: 'none', background: 'rgba(255,255,255,0.12)', color: '#fff', fontSize: 30, cursor: 'pointer' }
 
 // Thumbnails of saved (url) or pending (data) screenshots. Click opens the lightbox.
 export function Thumbs({ shots, size = 64, onRemove }) {
@@ -150,10 +150,10 @@ export function Thumbs({ shots, size = 64, onRemove }) {
           return (
             <div key={s.id || i} style={{ position: 'relative' }}>
               <button type="button" onClick={() => setOpen(i)} title={src ? 'Open screenshot' : 'Screenshot expired'}
-                style={{ width: size * 1.45, height: size, padding: 0, borderRadius: 8, overflow: 'hidden', border: `1px solid ${ring}`, background: '#f7f7f5', cursor: 'zoom-in', display: 'block', boxShadow: '0 1px 2px rgba(15,15,15,0.088), 0 6px 16px -8px rgba(0,0,0,0.6)' }}>
+                style={{ width: size * 1.45, height: size, padding: 0, borderRadius: 8, overflow: 'hidden', border: `1px solid ${ring}`, background: '#f7f7f5', cursor: 'zoom-in', display: 'block', boxShadow: 'none' }}>
                 {src
                   ? <img src={src} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                  : <span style={{ color: C.faint, fontSize: 11 }}>expired</span>}
+                  : <span style={{ color: C.faint, fontSize: 12 }}>expired</span>}
               </button>
               {onRemove && (
                 <button type="button" aria-label="Remove screenshot" onClick={() => onRemove(s)}
@@ -234,7 +234,7 @@ export function ShotDrop({ pending, onAdd, onRemove, listening, compact, label }
 }
 
 export function Kbd({ children }) {
-  return <kbd style={{ fontFamily: 'inherit', fontSize: 11, padding: '1px 6px', borderRadius: 5, border: `1px solid ${C.borderStrong}`, borderBottomWidth: 2, background: 'rgba(55,53,47,0.036)', color: C.muted, letterSpacing: '0.02em' }}>{children}</kbd>
+  return <kbd style={{ fontFamily: 'inherit', fontSize: 12, padding: '1px 6px', borderRadius: 5, border: `1px solid ${C.borderStrong}`, borderBottomWidth: 2, background: 'rgba(55,53,47,0.036)', color: C.muted, letterSpacing: '0.02em' }}>{children}</kbd>
 }
 
 // ─── "tell the manager now" box for a broken step ────────────────────────────
@@ -287,7 +287,7 @@ export function InformBox({ issue, informName, onChange, compact }) {
   )
 }
 
-export const linkBtn = { background: 'none', border: 'none', padding: 0, color: C.muted, fontSize: 12.5, cursor: 'pointer', fontWeight: 500, letterSpacing: '0.01em', textDecoration: 'underline', textDecorationColor: 'rgba(55,53,47,0.16)', textUnderlineOffset: 3 }
+export const linkBtn = { background: 'none', border: 'none', padding: 0, color: C.muted, fontSize: 13, cursor: 'pointer', fontWeight: 500, letterSpacing: '0.01em', textDecoration: 'underline', textDecorationColor: 'rgba(55,53,47,0.16)', textUnderlineOffset: 3 }
 
 // Saved numbers with their screenshots, ✓ / ✕ against the landing page number.
 export function NumbersTable({ numbers, shots = [] }) {

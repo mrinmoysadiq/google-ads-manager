@@ -24,7 +24,7 @@ const selectStyles = {
     color: '#37352f', cursor: 'pointer',
   }),
   singleValue: (base) => ({ ...base, color: '#37352f' }),
-  placeholder: (base) => ({ ...base, color: '#787774' }),
+  placeholder: (base) => ({ ...base, color: '#5f5e5b' }),
   input: (base) => ({ ...base, color: '#37352f' }),
   indicatorSeparator: () => ({ display: 'none' }),
 }
@@ -112,7 +112,7 @@ export default function FbSessionStart() {
             ) : (
               <div className="space-y-5">
                 <div>
-                  <label className="block text-[13px] font-medium text-[#787774] mb-2">Media Buyer</label>
+                  <label className="block text-[13px] font-medium text-[#5f5e5b] mb-2">Media Buyer</label>
                   <Select
                     styles={selectStyles}
                     options={buyerOptions}
@@ -124,7 +124,7 @@ export default function FbSessionStart() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium text-[#787774] mb-2">Date</label>
+                  <label className="block text-[13px] font-medium text-[#5f5e5b] mb-2">Date</label>
                   <DateInput
                     className={inputClass}
                     value={date}
@@ -132,7 +132,7 @@ export default function FbSessionStart() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium text-[#787774] mb-2">Ad Account</label>
+                  <label className="block text-[13px] font-medium text-[#5f5e5b] mb-2">Ad Account</label>
                   <AccountSelect
                     value={account?.value || null}
                     onChange={name => setAccount(name ? { value: name, label: name } : null)}

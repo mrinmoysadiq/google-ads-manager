@@ -86,19 +86,19 @@ function IssueCard({ issue, informName, onChange, onFix }) {
             <span style={{ color: '#37352f', fontSize: 14.5 }}>{issue.step_label}</span>
             <PlatformTag platform={issue.step_platform} small />
           </div>
-          <div style={{ color: C.muted, fontSize: 12.5, marginTop: 6 }}>
+          <div style={{ color: C.muted, fontSize: 13, marginTop: 6 }}>
             Broken since {shortDate(issue.opened_date)}, {timeOf(issue.opened_at)}{issue.opened_by ? ` · found by ${issue.opened_by}` : ''}
           </div>
         </div>
         {open ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: days >= 2 ? C.brokenText : C.openText }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: days >= 2 ? C.brokenText : C.openText }}>
               <Icon name="clock" size={13} />Open {sinceLabel(issue)}
             </span>
             <button onClick={onFix} style={{ ...statusBtn.working, padding: '7px 13px', fontSize: 13 }}><Icon name="check" size={13} stroke={2.4} />Mark fixed</button>
           </div>
         ) : (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: C.workingText }}><Icon name="check" size={13} stroke={2.2} />
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: C.workingText }}><Icon name="check" size={13} stroke={2.2} />
             Fixed {days === 0 ? 'same day' : `after ${days} day${days > 1 ? 's' : ''}`}
           </span>
         )}

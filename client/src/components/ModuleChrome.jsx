@@ -5,8 +5,8 @@ import { Link, useLocation } from 'react-router-dom'
 
 const T = {
   text: '#37352f',
-  muted: '#787774',
-  faint: '#9b9a97',
+  muted: '#5f5e5b',
+  faint: '#87857f',
   border: 'rgba(55,53,47,0.09)',
   hover: 'rgba(55,53,47,0.06)',
   serif: 'Lyon-Text, Georgia, ui-serif, "Times New Roman", serif',
@@ -35,7 +35,7 @@ export function ModuleNav({ home, mark, title, tabs }) {
               }}>
                 {t.label}
                 {t.badge ? (
-                  <span style={{ minWidth: 16, height: 16, padding: '0 4px', borderRadius: 8, background: '#ffe2dd', color: '#5d1715', fontSize: 11, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.badge}</span>
+                  <span style={{ minWidth: 16, height: 16, padding: '0 4px', borderRadius: 8, background: '#ffe2dd', color: '#5d1715', fontSize: 12, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.badge}</span>
                 ) : null}
               </span>
               {active && <span style={{ position: 'absolute', left: 8, right: 8, bottom: -1, height: 2, background: T.text }} />}
@@ -95,7 +95,7 @@ export function HubCard({ to, color, icon, label, desc, stat }) {
       <span style={{ minWidth: 0, flex: 1 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: T.text, fontWeight: 500, fontSize: 15 }}>
           {label}
-          {stat && <span style={{ color: T.muted, fontSize: 12.5, fontWeight: 400, padding: '0 6px', height: 20, lineHeight: '20px', borderRadius: 3, background: 'rgba(55,53,47,0.06)' }}>{stat}</span>}
+          {stat && <span style={{ color: T.muted, fontSize: 13, fontWeight: 400, padding: '0 6px', height: 20, lineHeight: '20px', borderRadius: 3, background: 'rgba(55,53,47,0.06)' }}>{stat}</span>}
         </span>
         {desc && <span style={{ display: 'block', marginTop: 2, color: T.muted, fontSize: 13.5, lineHeight: 1.45 }}>{desc}</span>}
       </span>

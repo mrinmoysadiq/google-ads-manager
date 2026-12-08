@@ -36,7 +36,7 @@ function BoardCard({ item, showAccount, onOpen, onComplete, onDragStart }) {
         {item.assignee && <span style={{ marginLeft: 'auto' }}>{item.assignee}</span>}
       </div>
       {(item.created_by || (done && item.completed_by)) && (
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 8, paddingLeft: 32, fontSize: 12.5, color: C.faint }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 8, paddingLeft: 32, fontSize: 13, color: C.faint }}>
           {item.created_by && <span>Added by <span style={{ color: C.muted }}>{item.created_by}</span></span>}
           {done && item.completed_by && <span>Done by <span style={{ color: C.muted }}>{item.completed_by}</span></span>}
         </div>

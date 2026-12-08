@@ -14,7 +14,7 @@ function Row({ active, depth = 0, onClick, children, actions, title }) {
   return (
     <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ position: 'relative' }}>
       <button onClick={onClick} title={title}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: `8px 10px 8px ${10 + depth * 16}px`, paddingRight: actions && hover ? 64 : 10, border: 'none', borderRadius: 8, cursor: 'pointer', textAlign: 'left', fontSize: 14.5, background: active ? C.accentSoft : hover ? 'rgba(55,53,47,0.036)' : 'transparent', color: active ? C.text : '#787774', fontWeight: active ? 600 : 400 }}>
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: `8px 10px 8px ${10 + depth * 16}px`, paddingRight: actions && hover ? 64 : 10, border: 'none', borderRadius: 8, cursor: 'pointer', textAlign: 'left', fontSize: 14.5, background: active ? C.accentSoft : hover ? 'rgba(55,53,47,0.036)' : 'transparent', color: active ? C.text : '#5f5e5b', fontWeight: active ? 600 : 400 }}>
         {children}
       </button>
       {actions && hover && <div style={{ position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 2 }}>{actions}</div>}
@@ -92,7 +92,7 @@ export default function ClientSidebar({ folders, accounts, counts, selection, on
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 10px 6px' }}>
-          <span style={{ fontSize: 12.5, fontWeight: 600, color: C.muted }}>Folders</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: C.muted }}>Folders</span>
           <button onClick={onAddFolder} style={{ border: 'none', background: 'none', color: C.accentText, cursor: 'pointer', fontSize: 13, padding: 0 }}>+ New folder</button>
         </div>
         {tree.groups.length === 0 && !q && (
@@ -111,7 +111,7 @@ export default function ClientSidebar({ folders, accounts, counts, selection, on
                   <MiniBtn label="Edit folder" onClick={() => onEditFolder(folder)}>⋯</MiniBtn>
                 </>}>
                 <span role="button" aria-label={open ? 'Collapse' : 'Expand'} onClick={e => { e.stopPropagation(); toggle(folder.id) }}
-                  style={{ width: 14, display: 'inline-flex', justifyContent: 'center', color: C.faint, transform: open ? 'rotate(90deg)' : 'none', transition: 'transform .12s', fontSize: 9 }}>▶</span>
+                  style={{ width: 14, display: 'inline-flex', justifyContent: 'center', color: C.faint, transform: open ? 'rotate(90deg)' : 'none', transition: 'transform .12s', fontSize: 10.5 }}>▶</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill={color} style={{ flexShrink: 0, opacity: 0.9 }}><path d="M3 6.5A2.5 2.5 0 015.5 4h3.6c.6 0 1.2.2 1.6.7L12 6h6.5A2.5 2.5 0 0121 8.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5v-11z" /></svg>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{folder.name}</span>
                 <Count n={total} active={is('folder', folder.id)} />
@@ -132,7 +132,7 @@ export default function ClientSidebar({ folders, accounts, counts, selection, on
           <>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '22px 10px 6px' }}>
               <button onClick={() => onSelect({ type: 'unfiled' })}
-                style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, color: is('unfiled') ? C.accentText : C.muted }}>
+                style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontSize: 13, fontWeight: 600, color: is('unfiled') ? C.accentText : C.muted }}>
                 {folders.length ? 'Not in a folder' : 'Accounts'}
               </button>
                           </div>
