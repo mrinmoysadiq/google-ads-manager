@@ -4,22 +4,50 @@ import { C as BASE } from '../facebook/shared/fbUi'
 
 export { btn, inputStyle, labelStyle, selectStyles } from '../facebook/shared/fbUi'
 
+// Quiet, desaturated palette: jade for "working", coral for "broken", brass for "open / late".
 export const C = {
   ...BASE,
-  brand: '#65db38',
-  working: '#22c55e',
-  workingSoft: 'rgba(34,197,94,0.12)',
-  broken: '#ef4444',
-  brokenSoft: 'rgba(239,68,68,0.12)',
-  open: '#f59e0b',
-  openSoft: 'rgba(245,158,11,0.12)',
-  pending: '#6a665f',
+  brand: '#8fd0a4',
+  brandSoft: 'rgba(143,208,164,0.08)',
+  brandLine: 'rgba(143,208,164,0.30)',
+  brandFaint: 'rgba(143,208,164,0.035)',
+  working: '#6cc496',
+  workingText: '#a3dcbb',
+  workingSoft: 'rgba(108,196,150,0.08)',
+  workingLine: 'rgba(108,196,150,0.28)',
+  broken: '#e07a6f',
+  brokenText: '#eea59c',
+  brokenSoft: 'rgba(224,122,111,0.08)',
+  brokenLine: 'rgba(224,122,111,0.30)',
+  open: '#d4a85f',
+  openText: '#e3c48f',
+  openSoft: 'rgba(212,168,95,0.08)',
+  openLine: 'rgba(212,168,95,0.30)',
+  pending: '#57534d',
+  hair: 'rgba(255,255,255,0.06)',
+}
+
+// Small uppercase label above a heading or a figure.
+export const eyebrow = { color: '#7d7973', fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase' }
+// Page heading.
+export const h1Style = { margin: '4px 0 0', color: C.text, fontSize: 28, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.15 }
+// Card surface shared by every tracking page.
+export const card = { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, boxShadow: C.shadow }
+
+// Status buttons: a refined filled "Working" and a quiet "Broken".
+export const statusBtn = {
+  working: { display: 'inline-flex', alignItems: 'center', gap: 7, padding: '9px 16px', borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+    background: 'linear-gradient(180deg, #82d0a5 0%, #62b98b 100%)', color: '#0c2418', border: '1px solid rgba(255,255,255,0.12)',
+    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 2px rgba(0,0,0,0.4), 0 8px 20px -10px rgba(108,196,150,0.55)' },
+  broken: { display: 'inline-flex', alignItems: 'center', gap: 7, padding: '9px 16px', borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+    background: 'linear-gradient(180deg, rgba(224,122,111,0.12), rgba(224,122,111,0.06))', color: '#eea59c', border: '1px solid rgba(224,122,111,0.30)',
+    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04), 0 1px 2px rgba(0,0,0,0.35)' },
 }
 
 export const PLATFORMS = {
-  site: { label: 'Website', short: 'Site', color: '#a78bfa' },
-  google: { label: 'Google Ads', short: 'Google', color: '#4285F4' },
-  meta: { label: 'Meta', short: 'Meta', color: '#1877f2' },
+  site: { label: 'Website', short: 'Site', color: '#b3a6d9' },
+  google: { label: 'Google Ads', short: 'Google', color: '#7fa7e6' },
+  meta: { label: 'Meta', short: 'Meta', color: '#6f9be8' },
 }
 export const platformMeta = p => PLATFORMS[p] || PLATFORMS.site
 
@@ -83,7 +111,7 @@ export function clientDayState(client, checksByKey) {
 
 export const STATE_META = {
   todo: { label: 'Not started', color: C.pending },
-  partial: { label: 'In progress', color: '#a5aaee' },
+  partial: { label: 'In progress', color: C.brand },
   done: { label: 'All working', color: C.working },
   broken: { label: 'Broken', color: C.broken },
   empty: { label: 'No steps', color: C.pending },

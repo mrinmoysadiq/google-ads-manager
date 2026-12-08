@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import Modal from '../facebook/shared/Modal'
 import { trkApi } from './trkApi'
-import { C, btn, inputStyle, labelStyle, apiError, shortDate, timeOf, sinceLabel, daysOpen } from './trkUi'
-import { Page, PlatformTag, Empty, Loading, Thumbs, ShotDrop, InformBox } from './TrkParts'
+import { C, btn, card, eyebrow, h1Style, statusBtn, inputStyle, labelStyle, apiError, shortDate, timeOf, sinceLabel, daysOpen } from './trkUi'
+import { Page, PlatformTag, Icon, Empty, Loading, Thumbs, ShotDrop, InformBox } from './TrkParts'
 
 // Broken tracking that isn't fixed yet, and the fix history.
 export default function TrkIssues() {
@@ -33,21 +33,23 @@ export default function TrkIssues() {
 
   return (
     <Page openIssues={openCount} width={1000}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 22 }}>
         <div>
-          <h1 style={{ margin: 0, color: C.text, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>{tab === 'open' ? 'Still broken' : 'Fixed'}</h1>
+          <div style={eyebrow}>Issues</div>
+          <h1 style={h1Style}>{tab === 'open' ? 'Still broken' : 'Fixed'}</h1>
         </div>
-        <div role="tablist" style={{ display: 'inline-flex', padding: 3, borderRadius: 10, background: C.card, border: `1px solid ${C.border}` }}>
+        <div role="tablist" style={{ display: 'inline-flex', padding: 3, borderRadius: 10, background: 'rgba(255,255,255,0.025)', border: `1px solid ${C.border}` }}>
           {[['open', `Open${openCount !== undefined ? ` · ${openCount}` : ''}`], ['fixed', 'Fixed']].map(([v, l]) => (
             <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
-              style={{ padding: '7px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 600, background: tab === v ? C.raised : 'transparent', color: tab === v ? C.text : C.muted }}>{l}</button>
+              style={{ padding: '7px 16px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13.5, fontWeight: 500, background: tab === v ? C.raised : 'transparent', color: tab === v ? C.text : C.muted, boxShadow: tab === v ? 'inset 0 1px 0 rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.4)' : 'none' }}>{l}</button>
           ))}
         </div>
       </div>
 
       {uninformed > 0 && (
-        <div style={{ border: '1px solid rgba(239,68,68,0.4)', background: 'rgba(239,68,68,0.08)', color: '#fca5a5', borderRadius: 10, padding: '10px 14px', fontSize: 14, marginBottom: 14, fontWeight: 600 }}>
-          {uninformed} not reported to {informName}
+        <div style={{ ...card, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 18px', fontSize: 13.5, marginBottom: 16, color: C.text, boxShadow: `inset 2px 0 0 ${C.broken}, ${C.shadow}` }}>
+          <Icon name="alert" size={15} color={C.broken} />
+          <span><strong style={{ fontWeight: 600 }}>{uninformed} not reported</strong> <span style={{ color: C.muted }}>to {informName} yet</span></span>
         </div>
       )}
 
@@ -56,7 +58,7 @@ export default function TrkIssues() {
           ? <Empty title="No open issues" action={<Link to="/tracking" style={{ ...btn.ghost, textDecoration: 'none' }}>Go to today’s check</Link>}/>
           : <Empty title="Nothing fixed yet" />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {issues.map(i => <IssueCard key={i.id} issue={i} informName={informName} onChange={replace} onFix={() => setFixing(i)} />)}
         </div>
       )}
@@ -75,41 +77,41 @@ function IssueCard({ issue, informName, onChange, onFix }) {
   const fixShots = issue.shots.filter(s => s.kind === 'fix')
   const days = daysOpen(issue)
   return (
-    <article style={{ background: C.card, border: `1px solid ${open ? 'rgba(239,68,68,0.3)' : C.border}`, borderRadius: 12, padding: '16px 18px' }}>
+    <article style={{ ...card, padding: '20px 22px', boxShadow: `inset 2px 0 0 ${open ? C.broken : C.working}, ${C.shadow}` }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <h3 style={{ margin: 0, color: C.text, fontSize: 16, fontWeight: 700 }}>{issue.client_name}</h3>
-            <span style={{ color: C.muted }}>·</span>
-            <span style={{ color: C.text, fontSize: 14.5 }}>{issue.step_label}</span>
+            <h3 style={{ margin: 0, color: C.text, fontSize: 16.5, fontWeight: 600, letterSpacing: '-0.01em' }}>{issue.client_name}</h3>
+            <span style={{ color: C.faint }}>·</span>
+            <span style={{ color: '#cfcac2', fontSize: 14.5 }}>{issue.step_label}</span>
             <PlatformTag platform={issue.step_platform} small />
           </div>
-          <div style={{ color: C.muted, fontSize: 13, marginTop: 4 }}>
+          <div style={{ color: C.muted, fontSize: 12.5, marginTop: 6 }}>
             Broken since {shortDate(issue.opened_date)}, {timeOf(issue.opened_at)}{issue.opened_by ? ` · found by ${issue.opened_by}` : ''}
           </div>
         </div>
         {open ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, color: days >= 2 ? '#f87171' : C.open, background: days >= 2 ? C.brokenSoft : C.openSoft }}>
-              Open {sinceLabel(issue)}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: days >= 2 ? C.brokenText : C.openText }}>
+              <Icon name="clock" size={13} />Open {sinceLabel(issue)}
             </span>
-            <button onClick={onFix} style={{ ...btn.primary, background: C.working, color: '#06290f', padding: '7px 12px', fontSize: 13 }}>Mark fixed</button>
+            <button onClick={onFix} style={{ ...statusBtn.working, padding: '7px 13px', fontSize: 13 }}><Icon name="check" size={13} stroke={2.4} />Mark fixed</button>
           </div>
         ) : (
-          <span style={{ padding: '4px 10px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, color: C.working, background: C.workingSoft }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: C.workingText }}><Icon name="check" size={13} stroke={2.2} />
             Fixed {days === 0 ? 'same day' : `after ${days} day${days > 1 ? 's' : ''}`}
           </span>
         )}
       </div>
 
-      {issue.note && <p style={{ margin: '12px 0 0', color: C.text, fontSize: 14, whiteSpace: 'pre-wrap' }}>{issue.note}</p>}
+      {issue.note && <p style={{ margin: '14px 0 0', color: '#d6d1c9', fontSize: 14, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{issue.note}</p>}
       {brokenShots.length > 0 && <div style={{ marginTop: 12 }}><Thumbs shots={brokenShots} size={60} /></div>}
 
       <div style={{ marginTop: 12 }}><InformBox issue={issue} informName={informName} onChange={onChange} compact={!open} /></div>
 
       {!open && (
-        <div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.border}` }}>
-          <div style={{ color: C.working, fontSize: 13.5, fontWeight: 600 }}>
+        <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${C.hair}` }}>
+          <div style={{ color: C.workingText, fontSize: 13.5, fontWeight: 500 }}>
             Fixed {shortDate(issue.fixed_at.slice(0, 10))}, {timeOf(issue.fixed_at)}{issue.fixed_by ? ` by ${issue.fixed_by}` : ''}
           </div>
           {issue.fix_note && <div style={{ color: C.muted, fontSize: 13.5, marginTop: 4 }}>{issue.fix_note}</div>}
@@ -138,11 +140,11 @@ function FixModal({ issue, onClose, onFixed }) {
     <Modal title="Mark as fixed" subtitle={`${issue.client_name} · ${issue.step_label}`} onClose={onClose} width={520}
       footer={<>
         <button onClick={onClose} style={btn.ghost}>Cancel</button>
-        <button onClick={save} disabled={saving} style={{ ...btn.primary, background: C.working, color: '#06290f', opacity: pending.length ? 1 : 0.6 }}>{saving ? 'Saving…' : 'Close issue'}</button>
+        <button onClick={save} disabled={saving} style={{ ...statusBtn.working, opacity: pending.length ? 1 : 0.5 }}>{saving ? 'Saving…' : 'Close issue'}</button>
       </>}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div>
-          <label style={labelStyle}>Proof it works again <span style={{ color: '#f87171' }}>*</span></label>
+          <label style={labelStyle}>Proof it works again <span style={{ color: C.brokenText }}>*</span></label>
           <ShotDrop listening pending={pending} onAdd={imgs => setPending(p => [...p, ...imgs])} onRemove={s => setPending(p => p.filter(x => x.id !== s.id))} />
         </div>
         <div>

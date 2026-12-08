@@ -4,7 +4,7 @@ import { ModuleNav, MarkTile } from '../../components/ModuleChrome'
 import toast from 'react-hot-toast'
 import { isAdmin } from '../../utils/auth'
 import { trkApi } from './trkApi'
-import { C, btn, platformMeta, shotSrc, timeOf, shortDate, compressImage, imageFilesFrom, PHONE_SLOTS, phoneKey } from './trkUi'
+import { C, btn, card, platformMeta, shotSrc, timeOf, shortDate, compressImage, imageFilesFrom, PHONE_SLOTS, phoneKey } from './trkUi'
 
 // ─── module tab bar ──────────────────────────────────────────────────────────
 
@@ -51,10 +51,31 @@ export function Page({ children, openIssues, width = 1400 }) {
 
 // ─── small bits ──────────────────────────────────────────────────────────────
 
+// Thin line icons — used instead of emoji / heavy glyphs.
+const ICONS = {
+  check: <path d="M5 12.5l4.2 4.2L19 7" />,
+  x: <path d="M7 7l10 10M17 7L7 17" />,
+  bolt: <path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z" />,
+  camera: <><path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z" /><circle cx="12" cy="13" r="3.5" /></>,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  external: <path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 01-1 1H6a1 1 0 01-1-1V7a1 1 0 011-1h4" />,
+  alert: <><path d="M12 8v5" /><path d="M12 16.5v.01" /><circle cx="12" cy="12" r="9" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7.5V12l3 2" /></>,
+}
+export function Icon({ name, size = 14, color = 'currentColor', stroke = 1.8, style }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ flexShrink: 0, ...style }}>
+      {ICONS[name]}
+    </svg>
+  )
+}
+
+// Quiet platform label: a small coloured dot and muted text on a hairline.
 export function PlatformTag({ platform, small }) {
   const p = platformMeta(platform)
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: small ? '1px 7px' : '2px 8px', borderRadius: 999, fontSize: small ? 11 : 12, fontWeight: 600, color: p.color, background: `${p.color}1f`, border: `1px solid ${p.color}40`, whiteSpace: 'nowrap' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: small ? '2px 8px' : '3px 9px', borderRadius: 6, fontSize: small ? 10.5 : 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#a7a29a', background: 'rgba(255,255,255,0.025)', border: `1px solid ${C.hair}`, whiteSpace: 'nowrap' }}>
+      <span style={{ width: 5, height: 5, borderRadius: '50%', background: p.color, flexShrink: 0 }} />
       {p.short}
     </span>
   )
@@ -66,8 +87,8 @@ export function Dot({ color, size = 9, ring }) {
 
 export function Empty({ title, children, action }) {
   return (
-    <div style={{ textAlign: 'center', padding: '56px 20px', border: `1px dashed ${C.borderStrong}`, borderRadius: 14, background: C.card }}>
-      <div style={{ color: C.text, fontSize: 16, fontWeight: 600 }}>{title}</div>
+    <div style={{ ...card, textAlign: 'center', padding: '64px 24px' }}>
+      <div style={{ color: C.text, fontSize: 17, fontWeight: 600, letterSpacing: '-0.01em' }}>{title}</div>
       {children && <div style={{ color: C.muted, fontSize: 14, marginTop: 6, maxWidth: 460, marginInline: 'auto', lineHeight: 1.5 }}>{children}</div>}
       {action && <div style={{ marginTop: 16 }}>{action}</div>}
     </div>
@@ -75,7 +96,7 @@ export function Empty({ title, children, action }) {
 }
 
 export function Loading() {
-  return <div style={{ color: C.muted, fontSize: 14, padding: '40px 0', textAlign: 'center' }}>Loading…</div>
+  return <div style={{ color: C.faint, fontSize: 13, letterSpacing: '0.04em', padding: '56px 0', textAlign: 'center' }}>Loading…</div>
 }
 
 // ─── screenshots ─────────────────────────────────────────────────────────────
@@ -130,11 +151,11 @@ export function Thumbs({ shots, size = 64, onRemove }) {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {shots.map((s, i) => {
           const src = s.data || shotSrc(s.url)
-          const ring = s.kind === 'fix' ? C.working : s.status === 'broken' ? C.broken : C.borderStrong
+          const ring = s.kind === 'fix' ? C.workingLine : s.status === 'broken' ? C.brokenLine : C.borderStrong
           return (
             <div key={s.id || i} style={{ position: 'relative' }}>
               <button type="button" onClick={() => setOpen(i)} title={src ? 'Open screenshot' : 'Screenshot expired'}
-                style={{ width: size * 1.45, height: size, padding: 0, borderRadius: 8, overflow: 'hidden', border: `1px solid ${ring}`, background: '#151515', cursor: 'zoom-in', display: 'block' }}>
+                style={{ width: size * 1.45, height: size, padding: 0, borderRadius: 8, overflow: 'hidden', border: `1px solid ${ring}`, background: '#141416', cursor: 'zoom-in', display: 'block', boxShadow: '0 1px 2px rgba(0,0,0,0.4), 0 6px 16px -8px rgba(0,0,0,0.6)' }}>
                 {src
                   ? <img src={src} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                   : <span style={{ color: C.faint, fontSize: 11 }}>expired</span>}
@@ -193,17 +214,15 @@ export function ShotDrop({ pending, onAdd, onRemove, listening, compact, label }
         role="button" tabIndex={0}
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click() } }}
         style={{
-          border: `1.5px dashed ${over ? C.brand : listening ? 'rgba(101,219,56,0.45)' : C.borderStrong}`,
-          background: over ? 'rgba(101,219,56,0.08)' : listening ? 'rgba(101,219,56,0.04)' : 'rgba(255,255,255,0.02)',
-          borderRadius: 10, padding: compact ? '8px 12px' : '11px 14px', cursor: 'pointer', textAlign: 'center',
+          border: `1px dashed ${over ? C.brand : listening ? C.brandLine : 'rgba(255,255,255,0.14)'}`,
+          background: over ? C.brandSoft : listening ? C.brandFaint : 'rgba(255,255,255,0.015)',
+          borderRadius: 10, padding: compact ? '9px 12px' : '14px 16px', cursor: 'pointer', textAlign: 'center',
           color: C.muted, fontSize: 13.5, transition: 'border-color .15s, background .15s',
         }}>
         {busy ? 'Adding…' : (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M4 8h3l2-3h6l2 3h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z" /><circle cx="12" cy="13" r="3.5" />
-            </svg>
-            <span style={{ color: C.text, fontWeight: 600 }}>{label || 'Screenshot'}</span>
+            <Icon name="camera" size={15} color={listening ? C.brand : C.muted} />
+            <span style={{ color: C.text, fontWeight: 500 }}>{label || 'Screenshot'}</span>
             {listening && <Kbd>{mod}</Kbd>}
           </span>
         )}
@@ -220,7 +239,7 @@ export function ShotDrop({ pending, onAdd, onRemove, listening, compact, label }
 }
 
 export function Kbd({ children }) {
-  return <kbd style={{ fontFamily: 'inherit', fontSize: 11.5, padding: '1px 6px', borderRadius: 5, border: `1px solid ${C.borderStrong}`, background: 'rgba(255,255,255,0.06)', color: C.text }}>{children}</kbd>
+  return <kbd style={{ fontFamily: 'inherit', fontSize: 11, padding: '1px 6px', borderRadius: 5, border: `1px solid ${C.borderStrong}`, borderBottomWidth: 2, background: 'rgba(255,255,255,0.04)', color: C.muted, letterSpacing: '0.02em' }}>{children}</kbd>
 }
 
 // ─── "tell the manager now" box for a broken step ────────────────────────────
@@ -251,26 +270,29 @@ export function InformBox({ issue, informName, onChange, compact }) {
   if (issue.informed_at) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: C.muted, fontSize: 13 }}>
-        <span style={{ color: C.working }}>✓</span>
+        <Icon name="check" size={13} color={C.working} stroke={2.2} />
         Informed · {shortDate(issue.informed_at.slice(0, 10))} {timeOf(issue.informed_at)}
         {!compact && <button type="button" onClick={() => mark(false)} disabled={saving} style={{ ...linkBtn, marginLeft: 4 }}>Undo</button>}
       </div>
     )
   }
   return (
-    <div style={{ borderRadius: 10, border: '1px solid rgba(239,68,68,0.45)', background: 'rgba(239,68,68,0.10)', padding: compact ? '10px 12px' : '12px 14px' }}>
-      <div style={{ color: '#fca5a5', fontWeight: 700, fontSize: 14 }}>Inform {informName} on ClickUp</div>
-      <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-        <button type="button" onClick={copy} style={{ ...btn.ghost, padding: '7px 12px', fontSize: 13 }}>Copy message</button>
-        <button type="button" onClick={() => mark(true)} disabled={saving} style={{ ...btn.danger, padding: '7px 12px', fontSize: 13 }}>
-          {saving ? 'Saving…' : 'Informed'}
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', borderRadius: 10, border: `1px solid ${C.brokenLine}`, background: C.brokenSoft, boxShadow: `inset 2px 0 0 ${C.broken}`, padding: compact ? '10px 12px 10px 14px' : '12px 14px 12px 16px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+        <Icon name="alert" size={15} color={C.broken} />
+        <span style={{ color: C.text, fontWeight: 600, fontSize: 13.5 }}>Inform {informName} on ClickUp</span>
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" onClick={copy} style={{ ...btn.ghost, padding: '6px 12px', fontSize: 13 }}>Copy message</button>
+        <button type="button" onClick={() => mark(true)} disabled={saving} style={{ ...btn.ghost, padding: '6px 12px', fontSize: 13, color: C.brokenText, borderColor: C.brokenLine }}>
+          {saving ? 'Saving…' : "I've informed"}
         </button>
       </div>
     </div>
   )
 }
 
-export const linkBtn = { background: 'none', border: 'none', padding: 0, color: C.accentText, fontSize: 13, cursor: 'pointer', fontWeight: 500 }
+export const linkBtn = { background: 'none', border: 'none', padding: 0, color: C.muted, fontSize: 12.5, cursor: 'pointer', fontWeight: 500, letterSpacing: '0.01em', textDecoration: 'underline', textDecorationColor: 'rgba(255,255,255,0.18)', textUnderlineOffset: 3 }
 
 // Saved numbers with their screenshots, ✓ / ✕ against the landing page number.
 export function NumbersTable({ numbers, shots = [] }) {
@@ -282,9 +304,9 @@ export function NumbersTable({ numbers, shots = [] }) {
         const own = shots.filter(x => x.slot === s.key)
         return (
           <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <span style={{ width: 18, color: ok ? C.working : '#f87171', fontWeight: 700 }}>{ok ? '✓' : '✕'}</span>
+            <Icon name={ok ? 'check' : 'x'} size={14} color={ok ? C.working : C.broken} stroke={2.2} style={{ width: 18 }} />
             <span style={{ width: 170, color: C.muted, fontSize: 13 }}>{s.label}</span>
-            <span style={{ minWidth: 130, color: ok ? C.text : '#f87171', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{numbers[s.key] || '—'}</span>
+            <span style={{ minWidth: 130, color: ok ? C.text : C.brokenText, fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{numbers[s.key] || '—'}</span>
             {own.length > 0 && <Thumbs shots={own} size={36} />}
           </div>
         )

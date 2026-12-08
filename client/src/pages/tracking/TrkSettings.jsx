@@ -4,7 +4,7 @@ import Select from 'react-select'
 import toast from 'react-hot-toast'
 import Modal from '../facebook/shared/Modal'
 import { trkApi } from './trkApi'
-import { C, btn, inputStyle, labelStyle, selectStyles, apiError, PLATFORMS } from './trkUi'
+import { C, btn, card, eyebrow, h1Style, inputStyle, labelStyle, selectStyles, apiError, PLATFORMS } from './trkUi'
 import { Page, PlatformTag, Loading } from './TrkParts'
 import DateInput from '../../components/DateInput'
 import { todayStr, addDays } from './trkUi'
@@ -39,7 +39,10 @@ export default function TrkSettings() {
 
   return (
     <Page width={1100}>
-      <h1 style={{ margin: '0 0 22px', color: C.text, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>Settings</h1>
+      <div style={{ marginBottom: 24 }}>
+        <div style={eyebrow}>Tracking</div>
+        <h1 style={h1Style}>Settings</h1>
+      </div>
 
       <ClientsSection clients={clients} accounts={accounts} onEdit={setEditClient}
         onUpdated={rows => setClients(list => list.map(x => rows.find(r => r.id === x.id) || x))}
@@ -71,10 +74,10 @@ export default function TrkSettings() {
 
 function Section({ title, subtitle, action, children }) {
   return (
-    <section style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, marginBottom: 20 }}>
+    <section style={{ ...card, marginBottom: 22 }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, padding: '16px 18px', borderBottom: `1px solid ${C.border}`, flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ margin: 0, color: C.text, fontSize: 16, fontWeight: 700 }}>{title}</h2>
+          <h2 style={{ margin: 0, color: C.text, fontSize: 16, fontWeight: 600, letterSpacing: '-0.01em' }}>{title}</h2>
           {subtitle && <p style={{ margin: '4px 0 0', color: C.muted, fontSize: 13.5, maxWidth: 640, lineHeight: 1.5 }}>{subtitle}</p>}
         </div>
         {action}
@@ -141,7 +144,7 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded, onUpdate
     <Section title={`Clients · ${active}`}
       action={<button onClick={() => onEdit({})} style={btn.primary}>+ Add client</button>}>
       {suggestions.length > 0 && (
-        <div style={{ padding: '14px 18px', borderBottom: `1px solid ${C.border}`, background: 'rgba(101,219,56,0.05)' }}>
+        <div style={{ padding: '14px 18px', borderBottom: `1px solid ${C.border}`, background: C.brandFaint }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <div style={{ color: C.text, fontSize: 14, fontWeight: 600 }}>{suggestions.length} matched on Google Ads and Meta</div>
             <button onClick={addMatched} disabled={adding || !sel.size} style={{ ...btn.primary, padding: '7px 12px', fontSize: 13, opacity: sel.size ? 1 : 0.5 }}>
@@ -152,7 +155,7 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded, onUpdate
             {suggestions.map(s => {
               const on = sel.has(s.key)
               return (
-                <label key={s.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, border: `1px solid ${on ? 'rgba(101,219,56,0.45)' : C.borderStrong}`, color: on ? C.text : C.muted, fontSize: 13, cursor: 'pointer' }}>
+                <label key={s.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 999, border: `1px solid ${on ? C.brandLine : C.borderStrong}`, color: on ? C.text : C.muted, fontSize: 13, cursor: 'pointer' }}>
                   <input type="checkbox" checked={on} onChange={() => { const n = new Set(sel); on ? n.delete(s.key) : n.add(s.key); setPicked(n) }} style={{ accentColor: C.brand }} />
                   {s.name}
                 </label>
@@ -171,8 +174,8 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded, onUpdate
             {missingLinks.map(({ client: c, patch }) => (
               <span key={c.id} style={{ padding: '5px 10px', borderRadius: 999, border: `1px solid ${C.borderStrong}`, color: C.muted, fontSize: 13 }}>
                 <span style={{ color: C.text }}>{c.name}</span>
-                {patch.meta_account_id ? <> · <span style={{ color: '#5b9cf5' }}>Meta</span> {nameOf(accounts.meta, patch.meta_account_id)}</> : null}
-                {patch.gads_account_id ? <> · <span style={{ color: '#4285F4' }}>Google</span> {nameOf(accounts.google, patch.gads_account_id)}</> : null}
+                {patch.meta_account_id ? <> · <span style={{ color: PLATFORMS.meta.color }}>Meta</span> {nameOf(accounts.meta, patch.meta_account_id)}</> : null}
+                {patch.gads_account_id ? <> · <span style={{ color: PLATFORMS.google.color }}>Google</span> {nameOf(accounts.google, patch.gads_account_id)}</> : null}
               </span>
             ))}
           </div>
@@ -214,8 +217,8 @@ const td = { padding: '11px 18px', borderBottom: `1px solid ${C.border}`, color:
 function Toggle({ on, onClick, label }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} title={label} onClick={onClick}
-      style={{ width: 38, height: 22, borderRadius: 11, border: 'none', padding: 2, cursor: 'pointer', background: on ? C.brand : 'rgba(255,255,255,0.12)', display: 'inline-flex', justifyContent: on ? 'flex-end' : 'flex-start', transition: 'background .15s' }}>
-      <span style={{ width: 18, height: 18, borderRadius: '50%', background: on ? '#0d2a05' : '#9a968f' }} />
+      style={{ width: 36, height: 20, borderRadius: 10, border: `1px solid ${on ? C.workingLine : C.borderStrong}`, padding: 2, cursor: 'pointer', background: on ? 'rgba(108,196,150,0.30)' : 'rgba(255,255,255,0.05)', display: 'inline-flex', justifyContent: on ? 'flex-end' : 'flex-start', transition: 'background .2s, border-color .2s', boxSizing: 'border-box' }}>
+      <span style={{ width: 14, height: 14, borderRadius: '50%', background: on ? '#e9f6ee' : '#8a867f', boxShadow: '0 1px 2px rgba(0,0,0,0.4)' }} />
     </button>
   )
 }
@@ -424,7 +427,7 @@ function RulesSection({ settings, onSaved }) {
             {DAYS.map(([d, l]) => {
               const on = f.workdays.includes(d)
               return <button key={d} type="button" onClick={() => toggleDay(d)} aria-pressed={on}
-                style={{ padding: '7px 10px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', border: `1px solid ${on ? 'rgba(101,219,56,0.5)' : C.borderStrong}`, background: on ? 'rgba(101,219,56,0.12)' : 'transparent', color: on ? C.text : C.muted }}>{l}</button>
+                style={{ padding: '7px 10px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', border: `1px solid ${on ? C.brandLine : C.borderStrong}`, background: on ? C.brandSoft : 'transparent', color: on ? C.text : C.muted }}>{l}</button>
             })}
           </div>
         </div>

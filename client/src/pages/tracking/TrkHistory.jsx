@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { trkApi } from './trkApi'
-import { C, btn, apiError, todayStr, ymd, pad, parseYmd, isWorkday, dueAt, timeOf } from './trkUi'
-import { Page, Empty, Loading } from './TrkParts'
+import { C, btn, card, eyebrow, h1Style, apiError, todayStr, ymd, pad, parseYmd, isWorkday, dueAt, timeOf } from './trkUi'
+import { Page, Icon, Empty, Loading } from './TrkParts'
 
 const monthOf = s => s.slice(0, 7)
 const shiftMonth = (m, n) => { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}` }
@@ -70,13 +70,14 @@ export default function TrkHistory() {
 
   return (
     <Page>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 22 }}>
         <div>
-          <h1 style={{ margin: 0, color: C.text, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>{monthName}</h1>
+          <div style={eyebrow}>History</div>
+          <h1 style={h1Style}>{monthName}</h1>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
-          <button onClick={() => setParams({ month: shiftMonth(month, -1) })} aria-label="Previous month" style={{ ...btn.ghost, padding: '8px 12px' }}>‹</button>
-          <button onClick={() => canNext && setParams(shiftMonth(month, 1) === monthOf(today) ? {} : { month: shiftMonth(month, 1) })} disabled={!canNext} aria-label="Next month" style={{ ...btn.ghost, padding: '8px 12px', opacity: canNext ? 1 : 0.4 }}>›</button>
+          <button onClick={() => setParams({ month: shiftMonth(month, -1) })} aria-label="Previous month" style={{ ...btn.ghost, padding: '8px 11px' }}><Icon name="arrow" size={13} style={{ transform: 'scaleX(-1)' }} /></button>
+          <button onClick={() => canNext && setParams(shiftMonth(month, 1) === monthOf(today) ? {} : { month: shiftMonth(month, 1) })} disabled={!canNext} aria-label="Next month" style={{ ...btn.ghost, padding: '8px 11px', opacity: canNext ? 1 : 0.4 }}><Icon name="arrow" size={13} /></button>
           {month !== monthOf(today) && <button onClick={() => setParams({})} style={{ ...btn.ghost, padding: '8px 12px' }}>This month</button>}
         </div>
       </div>
@@ -85,20 +86,20 @@ export default function TrkHistory() {
         <Empty title="No tracking clients yet" />
       ) : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
+          <div style={{ ...card, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', marginBottom: 20, overflow: 'hidden' }}>
             <Stat label="Days fully checked" value={`${model.summary.full} / ${model.summary.workdays}`} color={model.summary.full === model.summary.workdays ? C.working : C.text} />
             <Stat label="On time" value={`${model.summary.onTime} / ${model.summary.workdays}`} color={model.summary.onTime === model.summary.workdays ? C.working : C.open} />
-            <Stat label="Missed client-days" value={model.summary.missedCells} color={model.summary.missedCells ? '#f87171' : C.text} />
-            <Stat label="Broken client-days" value={model.summary.brokenCells} color={model.summary.brokenCells ? '#f87171' : C.text} />
+            <Stat label="Missed client-days" value={model.summary.missedCells} color={model.summary.missedCells ? C.brokenText : C.text} />
+            <Stat label="Broken client-days" value={model.summary.brokenCells} color={model.summary.brokenCells ? C.brokenText : C.text} />
           </div>
 
           <Legend />
 
-          <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, overflowX: 'auto' }}>
+          <div style={{ ...card, overflowX: 'auto' }}>
             <table style={{ borderCollapse: 'collapse', width: 'max-content', minWidth: 320 }}>
               <thead>
                 <tr>
-                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: C.card, zIndex: 1, minWidth: 170 }}>Client</th>
+                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#1d1d21', zIndex: 1, minWidth: 180, paddingLeft: 18, fontSize: 10.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#7d7973' }}>Client</th>
                   {model.dayStats.map(d => {
                     const dt = parseYmd(d.date)
                     const isToday = d.date === today
@@ -106,10 +107,10 @@ export default function TrkHistory() {
                       <th key={d.date} style={{ ...th, minWidth: 38 }}>
                         <button onClick={() => navigate(`/tracking/overview?date=${d.date}`)} title={`${d.complete}/${d.total} clients · ${d.last ? `last check ${timeOf(d.last)}` : 'no checks'}${d.late ? ' · finished late' : ''}`}
                           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: isToday ? C.brand : C.muted, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, width: '100%' }}>
-                          <span style={{ fontSize: 10.5 }}>{dt.toLocaleDateString('en-US', { weekday: 'narrow' })}</span>
-                          <span style={{ fontSize: 13, fontWeight: 700, color: isToday ? C.brand : C.text }}>{dt.getDate()}</span>
-                          <span style={{ fontSize: 10, color: d.total && d.complete === d.total ? (d.late ? C.open : C.working) : C.faint }}>
-                            {d.total ? (d.complete === d.total ? (d.late ? 'late' : '✓') : `${d.complete}/${d.total}`) : ''}
+                          <span style={{ fontSize: 10, letterSpacing: '0.08em', color: C.faint }}>{dt.toLocaleDateString('en-US', { weekday: 'narrow' })}</span>
+                          <span style={{ fontSize: 13, fontWeight: isToday ? 600 : 500, color: isToday ? C.brand : C.text, fontVariantNumeric: 'tabular-nums' }}>{dt.getDate()}</span>
+                          <span style={{ fontSize: 10, height: 12, display: 'inline-flex', alignItems: 'center', color: d.total && d.complete === d.total ? (d.late ? C.open : C.working) : C.faint }}>
+                            {d.total ? (d.complete === d.total ? (d.late ? 'late' : <Icon name="check" size={10} stroke={2.4} />) : `${d.complete}/${d.total}`) : ''}
                           </span>
                         </button>
                       </th>
@@ -120,7 +121,7 @@ export default function TrkHistory() {
               <tbody>
                 {model.grid.map(({ client, cells }) => (
                   <tr key={client.id}>
-                    <td style={{ ...td, position: 'sticky', left: 0, background: C.card, zIndex: 1, color: C.text, fontWeight: 600, whiteSpace: 'nowrap' }}>{client.name}</td>
+                    <td style={{ ...td, position: 'sticky', left: 0, background: '#1d1d21', zIndex: 1, color: C.text, fontWeight: 500, whiteSpace: 'nowrap', paddingLeft: 18 }}>{client.name}</td>
                     {cells.map((cell, i) => (
                       <td key={i} style={{ ...td, padding: 3, textAlign: 'center' }}>
                         <HistCell cell={cell} expected={client.expected}
@@ -138,14 +139,14 @@ export default function TrkHistory() {
   )
 }
 
-const th = { padding: '10px 4px', borderBottom: `1px solid ${C.border}`, color: C.faint, fontSize: 11.5, fontWeight: 600, verticalAlign: 'bottom' }
-const td = { padding: '8px 12px', borderBottom: `1px solid ${C.border}`, fontSize: 14 }
+const th = { padding: '14px 4px 12px', borderBottom: `1px solid ${C.border}`, color: C.faint, fontSize: 11.5, fontWeight: 600, verticalAlign: 'bottom' }
+const td = { padding: '8px 12px', borderBottom: `1px solid ${C.hair}`, fontSize: 14 }
 
 const CELL = {
-  done: { bg: 'rgba(34,197,94,0.75)', label: 'All working' },
-  broken: { bg: 'rgba(239,68,68,0.85)', label: 'Broken found' },
-  partial: { bg: 'repeating-linear-gradient(135deg, rgba(245,158,11,0.75) 0 4px, rgba(245,158,11,0.3) 4px 8px)', label: 'Partly checked' },
-  missed: { bg: 'rgba(255,255,255,0.07)', border: '1px solid rgba(239,68,68,0.45)', label: 'Missed' },
+  done: { bg: 'linear-gradient(180deg, rgba(108,196,150,0.55), rgba(108,196,150,0.38))', border: '1px solid rgba(108,196,150,0.35)', label: 'All working' },
+  broken: { bg: 'linear-gradient(180deg, rgba(224,122,111,0.60), rgba(224,122,111,0.42))', border: '1px solid rgba(224,122,111,0.40)', label: 'Broken found' },
+  partial: { bg: 'linear-gradient(135deg, rgba(212,168,95,0.45) 50%, rgba(212,168,95,0.12) 50%)', border: '1px solid rgba(212,168,95,0.30)', label: 'Partly checked' },
+  missed: { bg: 'rgba(255,255,255,0.03)', border: `1px solid ${C.brokenLine}`, label: 'Missed' },
   pending: { bg: 'transparent', border: `1px dashed ${C.borderStrong}`, label: 'Due later today' },
   none: { bg: 'transparent', label: '' },
 }
@@ -162,8 +163,8 @@ function HistCell({ cell, expected, onOpen }) {
   ].filter(Boolean).join(' · ')
   return (
     <button onClick={onOpen} title={title} aria-label={title}
-      style={{ width: 26, height: 26, borderRadius: 6, border: meta.border || 'none', background: meta.bg, cursor: 'pointer', padding: 0, position: 'relative', verticalAlign: 'middle' }}>
-      {cell.late && <span style={{ position: 'absolute', top: -3, right: -3, width: 8, height: 8, borderRadius: '50%', background: C.open, border: `2px solid ${C.card}` }} />}
+      style={{ width: 24, height: 24, borderRadius: 6, border: meta.border || 'none', background: meta.bg, cursor: 'pointer', padding: 0, position: 'relative', verticalAlign: 'middle', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)' }}>
+      {cell.late && <span style={{ position: 'absolute', top: -3, right: -3, width: 7, height: 7, borderRadius: '50%', background: C.open, border: '2px solid #1d1d21' }} />}
     </button>
   )
 }
@@ -171,10 +172,10 @@ function HistCell({ cell, expected, onOpen }) {
 function Legend() {
   const items = ['done', 'broken', 'partial', 'missed', 'pending']
   return (
-    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 12, color: C.muted, fontSize: 12.5, alignItems: 'center' }}>
+    <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 14, color: C.muted, fontSize: 12, alignItems: 'center' }}>
       {items.map(k => (
         <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ width: 14, height: 14, borderRadius: 4, background: CELL[k].bg, border: CELL[k].border || 'none', display: 'inline-block' }} />{CELL[k].label}
+          <span style={{ width: 12, height: 12, borderRadius: 3, background: CELL[k].bg, border: CELL[k].border || 'none', display: 'inline-block' }} />{CELL[k].label}
         </span>
       ))}
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -186,9 +187,9 @@ function Legend() {
 
 function Stat({ label, value, color = C.text }) {
   return (
-    <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: '14px 16px' }}>
-      <div style={{ color: C.faint, fontSize: 11.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</div>
-      <div style={{ color, fontSize: 22, fontWeight: 700, marginTop: 6 }}>{value}</div>
+    <div style={{ padding: '18px 22px', borderRight: `1px solid ${C.hair}`, marginRight: -1 }}>
+      <div style={{ ...eyebrow, fontSize: 10.5 }}>{label}</div>
+      <div style={{ color, fontSize: 28, fontWeight: 600, marginTop: 8, letterSpacing: '-0.03em', lineHeight: 1.15, fontVariantNumeric: 'tabular-nums' }}>{value}</div>
     </div>
   )
 }
