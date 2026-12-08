@@ -424,6 +424,9 @@ PATCH  /settings
   clearing it keeps the old value). The change log's own `date` plays that role there (defaults to today, editable). A built-in added to `BUILTINS` later is slotted in
   right after the built-in before it in existing layouts.
 - A new built-in field needs an entry in `BUILTINS`, a def in `LogSheets.jsx` and an `L.shows(key)` guard in its drawer.
+- Action items have read-only **Added by** (`created_by`) and **Done by** (`completed_by`, with the completion date) columns,
+  set by the server from the signed-in user. They're `SHEET_ONLY` in `sheet-columns.js` (no form toggle; defs use `editable: false`).
+  Board cards show both names too. Completing an item never fills the change's Why.
 
 ## 6c. Tracking check (`/tracking`)
 

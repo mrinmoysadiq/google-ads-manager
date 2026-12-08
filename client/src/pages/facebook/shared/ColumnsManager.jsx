@@ -126,8 +126,10 @@ export default function ColumnsManager({ module, sheet, title = 'Columns', onClo
                   <span style={{ display: 'inline-flex', gap: 6, width: 138, justifyContent: 'center' }}>
                     <Toggle on={!col.hidden} disabled={col.locked} title={col.locked ? 'Always shown' : 'Show this column in the sheet'}
                       onClick={() => update(col.id, { hidden: !col.hidden }).catch(() => {})}>Sheet</Toggle>
-                    <Toggle on={!col.hidden_form} disabled={col.locked} title={col.locked ? 'Always shown' : 'Show this field in the form'}
-                      onClick={() => update(col.id, { hidden_form: !col.hidden_form }).catch(() => {})}>Form</Toggle>
+                    {col.sheet_only
+                      ? <span title="Filled in automatically — not part of the form" style={{ width: 64, color: C.faint, fontSize: 12, textAlign: 'center', alignSelf: 'center' }}>Auto</span>
+                      : <Toggle on={!col.hidden_form} disabled={col.locked} title={col.locked ? 'Always shown' : 'Show this field in the form'}
+                          onClick={() => update(col.id, { hidden_form: !col.hidden_form }).catch(() => {})}>Form</Toggle>}
                   </span>
                   <span style={{ width: 28, display: 'inline-flex', justifyContent: 'center' }}>
                     {!col.is_builtin && (

@@ -144,7 +144,7 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
   const defs = useMemo(() => [
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'title', label: 'Action item', width: 340, type: 'longtext', placeholder: 'What does the client want?',
-      render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500, textDecoration: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.3)' }}>{r.title}</span> },
+      render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500, textDecorationLine: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.3)' }}>{r.title}</span> },
     { key: 'added_date', label: 'Added', width: 120, type: 'date', render: r => <DateCell value={r.added_date} /> },
     { key: 'due_date', label: 'Due', width: 160, type: 'date',
       render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text, fontWeight: d?.late ? 600 : 400 }}>{d?.label}</span> } },
@@ -156,6 +156,12 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
     { key: 'priority', label: 'Priority', width: 120, type: 'select', defaultHidden: true, options: PRIORITIES.map(p => ({ value: p.value, label: p.label })),
       render: r => { const p = PRIORITIES.find(x => x.value === r.priority); return p ? <Pill color={p.color}>{p.label}</Pill> : null } },
     { key: 'requested_by', label: 'Requested by', width: 160, type: 'text', defaultHidden: true },
+    // Read-only: who added the item and who marked it done (set by the server from the signed-in user).
+    { key: 'created_by', label: 'Added by', width: 140, editable: false, render: r => <Person name={r.created_by} /> },
+    { key: 'completed_by', label: 'Done by', width: 190, editable: false,
+      render: r => r.status === 'done' && r.completed_by
+        ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Person name={r.completed_by} />{r.completed_at && <span style={{ color: C.faint, fontSize: 12.5 }}>{shortStamp(new Date(r.completed_at.replace(' ', 'T') + 'Z'))}</span>}</span>
+        : null },
   ], [showAccount, accounts, buyers, me])
   const columns = useMemo(() => layoutColumns(defs, layout.cols, [{ key: '__done', label: '', width: 48, type: 'check', sticky: true }]), [defs, layout.cols])
 

@@ -285,7 +285,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
           {L.shows('why_changed') && <section>
             <label style={labelStyle}>{L.label('why_changed', 'Why?')}</label>
             <textarea rows={3} value={form.why_changed} onChange={e => set('why_changed', e.target.value)}
-              placeholder="e.g. CPL 30% under target for 7 days — scaling" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
+              placeholder="Optional — add your reason" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
           </section>}
 
           <CustomFields fields={L.custom} values={form.custom_fields} onChange={setCustom} />

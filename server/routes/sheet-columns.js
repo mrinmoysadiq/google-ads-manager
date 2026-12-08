@@ -15,7 +15,10 @@ const TYPES = ['text', 'longtext', 'number', 'date', 'select', 'check'];
 const ACTION_BUILTINS = [
   ['ad_account', 'Client'], ['title', 'Action item'], ['added_date', 'Added'], ['due_date', 'Due'], ['details', 'Notes'], ['requested_date', 'Requested'],
   ['status', 'Status', 1, 0], ['assignee', 'Assigned to', 1], ['priority', 'Priority', 1], ['requested_by', 'Requested by', 1],
+  ['created_by', 'Added by', 0, 1], ['completed_by', 'Done by', 0, 1],
 ];
+// Read-only columns filled in by the server: shown in the sheet only, never in a form.
+const SHEET_ONLY = ['created_by', 'completed_by'];
 const BUILTINS = {
   'meta:changes': [
     ['ad_account', 'Client'], ['what_changed', 'Update'], ['why_changed', 'Why'], ['date', 'Date'], ['media_buyer', 'By'],
@@ -58,6 +61,7 @@ const defaultLabel = r => r.is_builtin ? (BUILTINS[`${r.module}:${r.sheet}`].fin
 const shape = r => ({
   ...r, hidden: !!r.hidden, hidden_form: !!r.hidden_form, is_builtin: !!r.is_builtin, default_label: defaultLabel(r),
   locked: !!r.is_builtin && LOCKED[r.sheet].includes(r.key),
+  sheet_only: !!r.is_builtin && SHEET_ONLY.includes(r.key),
   options: r.options ? JSON.parse(r.options) : [],
 });
 
