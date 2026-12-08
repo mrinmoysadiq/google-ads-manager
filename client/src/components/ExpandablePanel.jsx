@@ -14,8 +14,8 @@ export default function ExpandablePanel({ title, isOpen, onToggle, children }) {
     <div
       className="rounded-lg overflow-hidden transition-all duration-200"
       style={{
-        border: `1px solid ${isOpen ? 'rgba(87,94,207,0.3)' : 'rgba(255,255,255,0.08)'}`,
-        backgroundColor: '#242424',
+        border: `1px solid ${isOpen ? 'rgba(35,131,226,0.3)' : 'rgba(55,53,47,0.072)'}`,
+        backgroundColor: '#ffffff',
       }}
     >
       {/* Header */}
@@ -23,16 +23,16 @@ export default function ExpandablePanel({ title, isOpen, onToggle, children }) {
         type="button"
         onClick={onToggle}
         className="w-full flex items-center gap-3 px-4 py-3 text-left transition-colors"
-        style={{ ':hover': { backgroundColor: 'rgba(255,255,255,0.03)' } }}
-        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.03)'}
+        style={{ ':hover': { backgroundColor: 'rgba(55,53,47,0.027)' } }}
+        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(55,53,47,0.027)'}
         onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
       >
         {/* Checkbox-style toggle */}
         <div
           className="w-5 h-5 rounded flex items-center justify-center border-2 flex-shrink-0 transition-all"
           style={{
-            backgroundColor: isOpen ? '#575ECF' : 'transparent',
-            borderColor: isOpen ? '#575ECF' : 'rgba(255,255,255,0.2)',
+            backgroundColor: isOpen ? '#2383e2' : 'transparent',
+            borderColor: isOpen ? '#2383e2' : 'rgba(55,53,47,0.16)',
           }}
         >
           {isOpen && (
@@ -41,7 +41,7 @@ export default function ExpandablePanel({ title, isOpen, onToggle, children }) {
             </svg>
           )}
         </div>
-        <span className="font-medium text-sm" style={{ color: '#c5c1b9' }}>
+        <span className="font-medium text-sm" style={{ color: '#37352f' }}>
           {title}
         </span>
         <div className="ml-auto">
@@ -50,7 +50,7 @@ export default function ExpandablePanel({ title, isOpen, onToggle, children }) {
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
-            style={{ color: '#8a8680' }}
+            style={{ color: '#787774' }}
           >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
@@ -65,7 +65,7 @@ export default function ExpandablePanel({ title, isOpen, onToggle, children }) {
           transition: 'max-height 0.3s ease-in-out',
         }}
       >
-        <div ref={contentRef} className="px-4 pb-4 pt-1" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+        <div ref={contentRef} className="px-4 pb-4 pt-1" style={{ borderTop: '1px solid rgba(55,53,47,0.072)' }}>
           {children}
         </div>
       </div>

@@ -88,14 +88,13 @@ export const customPatch = (row, key, value) => ({ custom_fields: { ...customOf(
 
 // ── sheet columns ───────────────────────────────────────────────────────────
 const DEFAULT_W = { text: 180, longtext: 260, number: 120, date: 130, select: 170, check: 100 }
-const HUES = ['#818cf8', '#60a5fa', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#2dd4bf', '#fb923c']
+const HUES = ['#337ea9', '#337ea9', '#448361', '#cb912f', '#c14c8a', '#9065b0', '#448361', '#d9730d']
 const hue = (s = '') => HUES[[...s].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7) % HUES.length]
 
 export function OptionTag({ value }) {
   const c = hue(value)
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', maxWidth: '100%', padding: '1px 10px', borderRadius: 999, background: `${c}1a`, boxShadow: `inset 0 0 0 1px ${c}33`,
-      color: c, fontSize: 12.5, fontWeight: 600, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</span>
+    <span style={tagStyle(c, { maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' })}>{value}</span>
   )
 }
 
@@ -103,7 +102,7 @@ function customSheetCol(col) {
   const base = { key: col.key, label: col.label, width: col.width || DEFAULT_W[col.type] || 180, custom: true }
   switch (col.type) {
     case 'number': return { ...base, type: 'text', numeric: true, render: r => <span style={{ fontVariantNumeric: 'tabular-nums' }}>{r[col.key]}</span> }
-    case 'date': return { ...base, type: 'date', render: r => <span style={{ color: '#b3aea6' }}>{fmtDate(r[col.key])}</span> }
+    case 'date': return { ...base, type: 'date', render: r => <span style={{ color: '#787774' }}>{fmtDate(r[col.key])}</span> }
     case 'select': return { ...base, type: 'select', options: (col.options || []).map(v => ({ value: v, label: v })), render: r => <OptionTag value={r[col.key]} /> }
     case 'check': return { ...base, type: 'check' }
     case 'longtext': return { ...base, type: 'longtext' }

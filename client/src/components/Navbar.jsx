@@ -4,6 +4,7 @@ import api from '../utils/api'
 import { getUser, logout, decodeToken } from '../utils/auth'
 import Avatar from './Avatar'
 import infinixLogo from '../assets/infinix-logo.svg'
+import { isLightPath } from '../utils/theme'
 
 function InfinixLogo() {
   return (
@@ -60,6 +61,10 @@ export default function Navbar() {
   const isOutreach = path.startsWith('/outreach') && !isLinkedIn
   const isFacebook = path.startsWith('/facebook')
   const isTracking = path.startsWith('/tracking')
+  const light = isLightPath(path)
+  const N = light
+    ? { idle: '#787774', hover: '#37352f', hoverBg: 'rgba(55,53,47,0.06)', line: 'rgba(55,53,47,0.09)', lineHover: 'rgba(55,53,47,0.2)', chip: '#ffffff' }
+    : { idle: '#8a8680', hover: '#c5c1b9', hoverBg: 'rgba(255,255,255,0.05)', line: 'rgba(255,255,255,0.08)', lineHover: 'rgba(255,255,255,0.15)', chip: 'rgba(255,255,255,0.05)' }
 
   const navLink = (to, label, activeColor = '#575ECF') => (
     <Link
@@ -67,16 +72,16 @@ export default function Navbar() {
       className={`px-4 py-2 rounded-md text-sm font-medium transition-colors`}
       style={path === to
         ? { color: activeColor, backgroundColor: `${activeColor}18` }
-        : { color: '#8a8680' }}
-      onMouseEnter={e => { if (path !== to) { e.currentTarget.style.color = '#c5c1b9'; e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.05)' } }}
-      onMouseLeave={e => { if (path !== to) { e.currentTarget.style.color = '#8a8680'; e.currentTarget.style.backgroundColor = 'transparent' } }}
+        : { color: N.idle }}
+      onMouseEnter={e => { if (path !== to) { e.currentTarget.style.color = N.hover; e.currentTarget.style.backgroundColor = N.hoverBg } }}
+      onMouseLeave={e => { if (path !== to) { e.currentTarget.style.color = N.idle; e.currentTarget.style.backgroundColor = 'transparent' } }}
     >
       {label}
     </Link>
   )
 
   return (
-    <nav className="border-b sticky top-0 z-50" style={{ borderColor: 'rgba(255,255,255,0.07)', background: 'rgba(19,19,21,0.78)', backdropFilter: 'blur(16px) saturate(150%)', WebkitBackdropFilter: 'blur(16px) saturate(150%)' }}>
+    <nav className={`app-nav border-b sticky top-0 z-50${light ? ' light' : ''}`} style={{ borderColor: light ? 'rgba(55,53,47,0.09)' : 'rgba(255,255,255,0.07)', background: light ? 'rgba(255,255,255,0.86)' : 'rgba(19,19,21,0.78)', backdropFilter: 'blur(16px) saturate(150%)', WebkitBackdropFilter: 'blur(16px) saturate(150%)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
@@ -94,9 +99,9 @@ export default function Navbar() {
               <Link
                 to="/"
                 className="ml-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#8a8680] hover:text-[#c5c1b9] transition-colors"
-                style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
-                onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'}
-                onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'}
+                style={{ backgroundColor: N.chip, border: `1px solid ${N.line}` }}
+                onMouseEnter={e => e.currentTarget.style.borderColor = N.lineHover}
+                onMouseLeave={e => e.currentTarget.style.borderColor = N.line}
               >
                 <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
                 Modules
@@ -122,10 +127,12 @@ export default function Navbar() {
               {open && (
                 <div
                   className="absolute right-0 mt-2 w-56 rounded-xl overflow-hidden z-50"
-                  style={{ backgroundColor: '#1f1f24', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 24px 60px -12px rgba(0,0,0,0.8)' }}
+                  style={light
+                    ? { backgroundColor: '#ffffff', boxShadow: 'rgba(15,15,15,0.05) 0 0 0 1px, rgba(15,15,15,0.1) 0 3px 6px, rgba(15,15,15,0.2) 0 9px 24px' }
+                    : { backgroundColor: '#1f1f24', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 24px 60px -12px rgba(0,0,0,0.8)' }}
                 >
                   {/* User header */}
-                  <div className="px-4 py-3 flex items-center gap-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+                  <div className="px-4 py-3 flex items-center gap-3 border-b" style={{ borderColor: N.line }}>
                     <Avatar name={user?.name || '?'} avatarUrl={user?.avatar_url} size={36} />
                     <div className="min-w-0">
                       <div className="text-xs font-semibold text-[#c5c1b9] truncate">{user?.name || '—'}</div>
@@ -161,7 +168,7 @@ export default function Navbar() {
                       </button>
                     )}
 
-                    <div className="my-1 border-t" style={{ borderColor: 'rgba(255,255,255,0.07)' }} />
+                    <div className="my-1 border-t" style={{ borderColor: N.line }} />
 
                     <button
                       onClick={() => { setOpen(false); logout() }}

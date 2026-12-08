@@ -20,13 +20,13 @@ import DateInput from '../../../components/DateInput'
         Space toggles a tick box · ⌘C / ⌘V copy and paste a cell.
 */
 
-const LINE = 'rgba(255,255,255,0.055)'
+const LINE = 'rgba(55,53,47,0.05)'
 const GUTTER = 44
-const BG = '#181818'
-const HEAD_BG = '#1c1c1c'
-const HOVER = '#1f1f22'
-const EDIT_BG = '#25252b'
-const DRAFT_BG = '#1b1b24'
+const BG = '#ffffff'
+const HEAD_BG = '#ffffff'
+const HOVER = '#ffffff'
+const EDIT_BG = '#f7f7f5'
+const DRAFT_BG = '#ffffff'
 const WRAP = new Set(['longtext', 'text', 'combo'])
 
 const textOf = (col, row) => {
@@ -44,7 +44,7 @@ function Check({ on, onToggle }) {
   return (
     <button type="button" onClick={e => { e.stopPropagation(); onToggle() }} aria-pressed={!!on} aria-label={on ? 'Done' : 'Mark done'}
       style={{ width: 20, height: 20, borderRadius: 6, padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', transition: 'all .12s',
-        border: `1.5px solid ${on ? '#22c55e' : 'rgba(255,255,255,0.28)'}`, background: on ? '#22c55e' : 'transparent', color: '#0b0b0b' }}>
+        border: `1.5px solid ${on ? '#448361' : 'rgba(55,53,47,0.16)'}`, background: on ? '#448361' : 'transparent', color: '#ffffff' }}>
       {on && <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
     </button>
   )
@@ -235,15 +235,15 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
 
   const headCell = (extra = {}) => ({
     position: 'sticky', top: 0, zIndex: 2, background: HEAD_BG, borderBottom: `1px solid ${LINE}`, padding: '0 14px', height: 40,
-    textAlign: 'left', color: '#77736d', fontSize: 11.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase',
+    textAlign: 'left', color: '#787774', fontSize: 13, fontWeight: 400,
     whiteSpace: 'nowrap', userSelect: 'none', boxSizing: 'border-box', ...extra,
   })
-  const edgeShadow = i => i === lastSticky ? { boxShadow: '1px 0 0 rgba(255,255,255,0.07), 8px 0 12px -10px rgba(0,0,0,0.8)' } : {}
+  const edgeShadow = i => i === lastSticky ? { boxShadow: '1px 0 0 rgba(55,53,47,0.09)' } : {}
 
   return (
     <div ref={wrapRef} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}
-      style={{ border: `1px solid rgba(255,255,255,0.07)`, borderRadius: 14, overflow: 'auto', maxHeight, background: BG, outline: 'none',
-        boxShadow: '0 1px 0 rgba(255,255,255,0.04) inset, 0 20px 50px -20px rgba(0,0,0,0.6)' }}>
+      style={{ border: `1px solid rgba(55,53,47,0.063)`, borderRadius: 8, overflow: 'auto', maxHeight, background: BG, outline: 'none',
+        boxShadow: 'none' }}>
       <table style={{ borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'fixed', width: totalWidth, minWidth: '100%' }}>
         <colgroup>
           <col style={{ width: GUTTER }} />
@@ -258,7 +258,7 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
               return (
                 <th key={c.key} onClick={() => setSort(p => p?.key !== c.key ? { key: c.key, dir: 'asc' } : p.dir === 'asc' ? { key: c.key, dir: 'desc' } : null)}
                   title={s ? 'Click to change the sort' : 'Click to sort'}
-                  style={headCell({ cursor: 'pointer', ...(c.sticky ? { left: stickyLeft[i], zIndex: 3, ...edgeShadow(i) } : {}), color: s ? C.accentText : '#77736d', textAlign: c.type === 'check' ? 'center' : 'left' })}>
+                  style={headCell({ cursor: 'pointer', ...(c.sticky ? { left: stickyLeft[i], zIndex: 3, ...edgeShadow(i) } : {}), color: s ? C.accentText : '#9b9a97', textAlign: c.type === 'check' ? 'center' : 'left' })}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     {c.label}
                     {s && <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} style={{ transform: s === 'asc' ? 'rotate(180deg)' : 'none' }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>}
@@ -293,18 +293,18 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
                       <div style={{ position: 'sticky', left: 0, display: 'inline-flex', alignItems: 'baseline', gap: 10, padding: '16px 16px 8px 18px' }}>
                         <span style={{ color: C.text, fontSize: 13, fontWeight: 650, letterSpacing: '-0.005em' }}>{group.label}</span>
                         {group.sub && <span style={{ color: C.faint, fontSize: 12.5 }}>{group.sub}</span>}
-                        <span style={{ color: '#77736d', fontSize: 12, background: 'rgba(255,255,255,0.05)', borderRadius: 999, padding: '1px 8px' }}>{group.count}</span>
+                        <span style={{ color: '#9b9a97', fontSize: 12, background: 'rgba(55,53,47,0.045)', borderRadius: 999, padding: '1px 8px' }}>{group.count}</span>
                       </div>
                     </td>
                   </tr>
                 )}
                 <tr onMouseEnter={() => setHoverRow(row.id)} onMouseLeave={() => setHoverRow(h => h === row.id ? null : h)}>
-                  <td style={{ position: 'sticky', left: 0, zIndex: 1, background: rowBg, borderBottom: `1px solid ${draft ? 'rgba(87,94,207,0.25)' : LINE}`, textAlign: 'center', verticalAlign: 'top', padding: '12px 0', color: C.faint, fontSize: 11.5,
+                  <td style={{ position: 'sticky', left: 0, zIndex: 1, background: rowBg, borderBottom: `1px solid ${draft ? 'rgba(35,131,226,0.25)' : LINE}`, textAlign: 'center', verticalAlign: 'top', padding: '12px 0', color: C.faint, fontSize: 11.5,
                     ...(draft ? { boxShadow: `inset 2px 0 0 ${C.accent}` } : {}) }}>
                     {draft ? <span style={{ color: C.accentText, fontSize: 17, lineHeight: '20px' }}>+</span>
                       : hovered && onExpand
                         ? <button onClick={() => onExpand(row)} title="Open (⇧Enter)" aria-label="Open row"
-                            style={{ border: `1px solid ${C.borderStrong}`, background: '#26262b', color: C.text, borderRadius: 6, width: 26, height: 22, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                            style={{ border: `1px solid ${C.borderStrong}`, background: '#f7f7f5', color: C.text, borderRadius: 6, width: 26, height: 22, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                             <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}><path strokeLinecap="round" strokeLinejoin="round" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
                           </button>
                         : <span style={{ lineHeight: '22px', fontVariantNumeric: 'tabular-nums' }}>{ri + (view[0]?.__draft ? 0 : 1)}</span>}
@@ -319,7 +319,7 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
                     if (isEdit) content = <Editor col={col} row={row} initial={edit.initial} onCommit={(val, dir) => commit(row, col, val, dir)} onCancel={() => { wrapRef.current?.focus({ preventScroll: true }); setEdit(null) }} />
                     else if (col.type === 'check') content = draft ? null : <Check on={v} onToggle={() => { setSel({ id: row.id, key: col.key }); onChange(row, col.key, !v) }} />
                     else if (col.render && !empty) content = col.render(row)
-                    else if (empty) content = <span style={{ color: draft ? '#5d5a66' : 'transparent' }}>{draft ? (col.placeholder || '') : '·'}</span>
+                    else if (empty) content = <span style={{ color: draft ? '#9b9a97' : 'transparent' }}>{draft ? (col.placeholder || '') : '·'}</span>
                     else if (WRAP.has(col.type) && !isSel) content = <span style={clamp(col.type === 'longtext' ? 2 : 3)}>{full}</span>
                     else content = full
                     return (
@@ -330,11 +330,11 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
                         style={{
                           ...(col.sticky ? { position: 'sticky', left: stickyLeft[ci], zIndex: 1, ...edgeShadow(ci) } : {}),
                           background: isEdit ? EDIT_BG : rowBg,
-                          borderBottom: `1px solid ${draft ? 'rgba(87,94,207,0.25)' : LINE}`,
+                          borderBottom: `1px solid ${draft ? 'rgba(35,131,226,0.25)' : LINE}`,
                           padding: '12px 14px', verticalAlign: 'top', fontSize: 14, lineHeight: 1.5, color: C.text,
                           whiteSpace: WRAP.has(col.type) ? 'pre-wrap' : 'nowrap', wordBreak: 'break-word', overflow: 'hidden', textOverflow: 'ellipsis',
                           cursor: canEdit(col, row) ? 'cell' : 'default', transition: 'background .08s',
-                          ...(isSel ? { boxShadow: `inset 0 0 0 1.5px ${C.accent}, inset 0 0 0 4px rgba(87,94,207,0.15)` } : {}),
+                          ...(isSel ? { boxShadow: `inset 0 0 0 1.5px ${C.accent}, inset 0 0 0 4px rgba(35,131,226,0.15)` } : {}),
                           ...(col.type === 'check' ? { textAlign: 'center', paddingTop: 13 } : {}),
                           ...extra,
                         }}>

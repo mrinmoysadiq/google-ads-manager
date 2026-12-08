@@ -120,3 +120,43 @@ button:not(:disabled):active { transform: translateY(0.5px); filter: brightness(
 
 /* SheetGrid column resize handle */
 .sg-resize:hover, .sg-resize:active { background: linear-gradient(90deg, transparent 2px, rgba(87,94,207,0.85) 2px, rgba(87,94,207,0.85) 4px, transparent 4px); }
+
+/* ── Notion-style light theme (Meta, Google, Tracking — body.theme-light, set in App.jsx) ── */
+body.theme-light { background-color: #ffffff; color: #37352f; }
+body.theme-light ::-webkit-scrollbar-thumb { background: rgba(55,53,47,0.18); }
+body.theme-light ::-webkit-scrollbar-thumb:hover { background: rgba(55,53,47,0.32); }
+body.theme-light input[type="date"], body.theme-light input[type="text"], body.theme-light input[type="number"], body.theme-light textarea { color-scheme: light; }
+body.theme-light ::selection { background: rgba(35,131,226,0.28); color: inherit; }
+body.theme-light h1, body.theme-light h2, body.theme-light h3 { letter-spacing: -0.01em; }
+body.theme-light :focus-visible { outline: 2px solid rgba(35,131,226,0.55); }
+body.theme-light input:focus, body.theme-light textarea:focus, body.theme-light select:focus {
+  border-color: rgba(35,131,226,0.6) !important;
+  box-shadow: 0 0 0 2px rgba(35,131,226,0.2) !important;
+}
+body.theme-light button:not(:disabled):hover { filter: brightness(0.97); }
+body.theme-light button:not(:disabled):active { transform: none; filter: brightness(0.93); }
+body.theme-light .pm-lift:hover { transform: none; border-color: rgba(55,53,47,0.16) !important; background: #fbfbfa !important; box-shadow: none !important; }
+body.theme-light .pm-enter { animation: none; }
+body.theme-light .dt-input:focus-within { border-color: rgba(35,131,226,0.6) !important; box-shadow: 0 0 0 2px rgba(35,131,226,0.2) !important; }
+body.theme-light .sg-resize:hover, body.theme-light .sg-resize:active { background: linear-gradient(90deg, transparent 2px, rgba(35,131,226,0.8) 2px, rgba(35,131,226,0.8) 4px, transparent 4px); }
+
+/* react-select instances that only use the classNamePrefix */
+body.theme-light .react-select__control { background-color: #fff !important; border-color: rgba(55,53,47,0.16) !important; }
+body.theme-light .react-select__control--is-focused { border-color: rgba(35,131,226,0.6) !important; box-shadow: 0 0 0 2px rgba(35,131,226,0.2) !important; }
+body.theme-light .react-select__menu { background-color: #fff !important; border: none !important; box-shadow: rgba(15,15,15,0.05) 0 0 0 1px, rgba(15,15,15,0.1) 0 3px 6px, rgba(15,15,15,0.2) 0 9px 24px !important; }
+body.theme-light .react-select__option { background-color: transparent !important; color: #37352f !important; }
+body.theme-light .react-select__option--is-focused { background-color: rgba(55,53,47,0.06) !important; }
+body.theme-light .react-select__option--is-selected { background-color: rgba(35,131,226,0.1) !important; color: #37352f !important; }
+body.theme-light .react-select__single-value, body.theme-light .react-select__input { color: #37352f !important; }
+body.theme-light .react-select__placeholder { color: #9b9a97 !important; }
+
+/* App navbar on light pages */
+.app-nav.light .text-\[\#c5c1b9\] { color: #37352f !important; }
+.app-nav.light .text-\[\#8a8680\] { color: #787774 !important; }
+.app-nav.light .hover\:text-\[\#c5c1b9\]:hover { color: #37352f !important; }
+.app-nav.light .hover\:bg-white\/5:hover { background-color: rgba(55,53,47,0.06) !important; }
+.dt-input input { color-scheme: dark; }
+body.theme-light .dt-input input { color-scheme: light; }
+.mc-tab:hover { background: rgba(55,53,47,0.06); }
+/* Notion page titles */
+body.theme-light h1 { font-family: Lyon-Text, Georgia, ui-serif, "Times New Roman", serif; }

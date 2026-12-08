@@ -2,52 +2,49 @@ import api from '../../utils/api'
 import { shortStamp } from '../../utils/dates'
 import { C as BASE } from '../facebook/shared/fbUi'
 
-export { btn, inputStyle, labelStyle, selectStyles } from '../facebook/shared/fbUi'
+export { btn, inputStyle, labelStyle, selectStyles, tagStyle, TAGS } from '../facebook/shared/fbUi'
 
-// Quiet, desaturated palette: jade for "working", coral for "broken", brass for "open / late".
+// Notion palette: blue for "in progress", green for "working", red for "broken", yellow for "open / late".
 export const C = {
   ...BASE,
-  brand: '#8fd0a4',
-  brandSoft: 'rgba(143,208,164,0.08)',
-  brandLine: 'rgba(143,208,164,0.30)',
-  brandFaint: 'rgba(143,208,164,0.035)',
-  working: '#6cc496',
-  workingText: '#a3dcbb',
-  workingSoft: 'rgba(108,196,150,0.08)',
-  workingLine: 'rgba(108,196,150,0.28)',
-  broken: '#e07a6f',
-  brokenText: '#eea59c',
-  brokenSoft: 'rgba(224,122,111,0.08)',
-  brokenLine: 'rgba(224,122,111,0.30)',
-  open: '#d4a85f',
-  openText: '#e3c48f',
-  openSoft: 'rgba(212,168,95,0.08)',
-  openLine: 'rgba(212,168,95,0.30)',
-  pending: '#57534d',
-  hair: 'rgba(255,255,255,0.06)',
+  brand: '#2383e2',
+  brandSoft: 'rgba(35,131,226,0.07)',
+  brandLine: 'rgba(35,131,226,0.35)',
+  brandFaint: 'rgba(35,131,226,0.04)',
+  working: '#448361',
+  workingText: '#448361',
+  workingSoft: '#edf3ec',
+  workingLine: 'rgba(68,131,97,0.3)',
+  broken: '#d44c47',
+  brokenText: '#d44c47',
+  brokenSoft: '#fdebec',
+  brokenLine: 'rgba(212,76,71,0.3)',
+  open: '#cb912f',
+  openText: '#b07a1f',
+  openSoft: '#fbf3db',
+  openLine: 'rgba(203,145,47,0.35)',
+  pending: '#9b9a97',
+  hair: 'rgba(55,53,47,0.09)',
 }
 
-// Small uppercase label above a heading or a figure.
-export const eyebrow = { color: '#7d7973', fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase' }
-// Page heading.
-export const h1Style = { margin: '4px 0 0', color: C.text, fontSize: 28, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.15 }
+// Small grey label above a heading or a figure.
+export const eyebrow = { color: '#9b9a97', fontSize: 12.5, fontWeight: 500 }
+// Page heading: Notion's serif page title.
+export const h1Style = { margin: '4px 0 0', color: C.text, fontFamily: C.serif, fontSize: 32, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.2 }
 // Card surface shared by every tracking page.
-export const card = { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, boxShadow: C.shadow }
+export const card = { background: '#ffffff', border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: 'none' }
 
-// Status buttons: a refined filled "Working" and a quiet "Broken".
+// Status buttons: flat green "Working" and an outlined red "Broken".
+const sb = { display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: 'none' }
 export const statusBtn = {
-  working: { display: 'inline-flex', alignItems: 'center', gap: 7, padding: '9px 16px', borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
-    background: 'linear-gradient(180deg, #82d0a5 0%, #62b98b 100%)', color: '#0c2418', border: '1px solid rgba(255,255,255,0.12)',
-    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 2px rgba(0,0,0,0.4), 0 8px 20px -10px rgba(108,196,150,0.55)' },
-  broken: { display: 'inline-flex', alignItems: 'center', gap: 7, padding: '9px 16px', borderRadius: 9, fontSize: 14, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
-    background: 'linear-gradient(180deg, rgba(224,122,111,0.12), rgba(224,122,111,0.06))', color: '#eea59c', border: '1px solid rgba(224,122,111,0.30)',
-    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04), 0 1px 2px rgba(0,0,0,0.35)' },
+  working: { ...sb, background: '#448361', color: '#fff', border: '1px solid #448361' },
+  broken: { ...sb, background: '#fff', color: '#d44c47', border: '1px solid rgba(212,76,71,0.35)' },
 }
 
 export const PLATFORMS = {
-  site: { label: 'Website', short: 'Site', color: '#b3a6d9' },
-  google: { label: 'Google Ads', short: 'Google', color: '#7fa7e6' },
-  meta: { label: 'Meta', short: 'Meta', color: '#6f9be8' },
+  site: { label: 'Website', short: 'Site', color: '#9065b0' },
+  google: { label: 'Google Ads', short: 'Google', color: '#cb912f' },
+  meta: { label: 'Meta', short: 'Meta', color: '#337ea9' },
 }
 export const platformMeta = p => PLATFORMS[p] || PLATFORMS.site
 

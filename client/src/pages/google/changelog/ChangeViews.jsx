@@ -42,7 +42,7 @@ export function ChangeBoard({ entries, buyers, groupBy, showAccount, onOpen }) {
   return (
     <div style={{ display: 'flex', gap: 16, overflowX: 'auto', paddingBottom: 10, alignItems: 'flex-start' }}>
       {cols.map(col => (
-        <section key={col.key} style={{ flex: '0 0 300px', background: 'rgba(255,255,255,0.02)', border: `1px solid ${C.border}`, borderRadius: 14, padding: 12 }}>
+        <section key={col.key} style={{ flex: '0 0 300px', background: 'rgba(55,53,47,0.018)', border: `1px solid ${C.border}`, borderRadius: 8, padding: 12 }}>
           <header style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 4px 12px' }}>
             <span style={{ width: 9, height: 9, borderRadius: '50%', background: col.color }} />
             <span style={{ color: C.text, fontSize: 15, fontWeight: 600 }}>{col.label}</span>
@@ -52,7 +52,7 @@ export function ChangeBoard({ entries, buyers, groupBy, showAccount, onOpen }) {
             {col.items.map(e => (
               <article key={e.id} onClick={() => onOpen(e)}
                 style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: 14, cursor: 'pointer' }}
-                onMouseEnter={ev => { ev.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)' }}
+                onMouseEnter={ev => { ev.currentTarget.style.borderColor = 'rgba(55,53,47,0.16)' }}
                 onMouseLeave={ev => { ev.currentTarget.style.borderColor = C.border }}>
                 {showAccount && e.ad_account && <div style={{ color: C.text, fontSize: 14, fontWeight: 600, marginBottom: 6 }}>{e.ad_account}</div>}
                 <div style={{ color: C.text, fontSize: 14.5, lineHeight: 1.5, whiteSpace: 'pre-wrap', ...clamp(4) }}>{e.what_changed}</div>

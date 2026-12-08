@@ -211,14 +211,14 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded, onUpdate
 }
 
 const linkMissing = { background: 'none', border: `1px dashed ${C.borderStrong}`, borderRadius: 7, color: C.muted, fontSize: 12.5, padding: '3px 9px', cursor: 'pointer' }
-const th = { textAlign: 'left', padding: '10px 18px', color: C.faint, fontSize: 11.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, borderBottom: `1px solid ${C.border}` }
-const td = { padding: '11px 18px', borderBottom: `1px solid ${C.border}`, color: '#c9c4bb', fontSize: 14, verticalAlign: 'top' }
+const th = { textAlign: 'left', padding: '10px 18px', color: C.muted, fontSize: 13, fontWeight: 400, borderBottom: `1px solid ${C.border}` }
+const td = { padding: '11px 18px', borderBottom: `1px solid ${C.border}`, color: '#57564f', fontSize: 14, verticalAlign: 'top' }
 
 function Toggle({ on, onClick, label }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} title={label} onClick={onClick}
-      style={{ width: 36, height: 20, borderRadius: 10, border: `1px solid ${on ? C.workingLine : C.borderStrong}`, padding: 2, cursor: 'pointer', background: on ? 'rgba(108,196,150,0.30)' : 'rgba(255,255,255,0.05)', display: 'inline-flex', justifyContent: on ? 'flex-end' : 'flex-start', transition: 'background .2s, border-color .2s', boxSizing: 'border-box' }}>
-      <span style={{ width: 14, height: 14, borderRadius: '50%', background: on ? '#e9f6ee' : '#8a867f', boxShadow: '0 1px 2px rgba(0,0,0,0.4)' }} />
+      style={{ width: 30, height: 18, borderRadius: 9, border: 'none', padding: 2, cursor: 'pointer', background: on ? '#2383e2' : 'rgba(135,131,120,0.3)', display: 'inline-flex', justifyContent: on ? 'flex-end' : 'flex-start', transition: 'background .2s, border-color .2s', boxSizing: 'border-box' }}>
+      <span style={{ width: 14, height: 14, borderRadius: '50%', background: '#fff', boxShadow: '0 1px 2px rgba(15,15,15,0.2)' }} />
     </button>
   )
 }
@@ -387,7 +387,7 @@ function StepModal({ step, onClose, onSaved, onDeleted }) {
             {[['standard', 'Screenshot'], ['phone_match', 'Phone numbers match']].map(([v, label]) => (
               <button key={v} type="button" onClick={() => setF({ ...f, kind: v })}
                 style={{ flex: 1, padding: '9px 10px', borderRadius: 8, cursor: 'pointer', fontSize: 14, fontWeight: 600,
-                  border: `1px solid ${f.kind === v ? C.accentText : C.borderStrong}`, background: f.kind === v ? 'rgba(87,94,207,0.15)' : 'transparent', color: f.kind === v ? C.text : C.muted }}>
+                  border: `1px solid ${f.kind === v ? C.accentText : C.borderStrong}`, background: f.kind === v ? 'rgba(35,131,226,0.15)' : 'transparent', color: f.kind === v ? C.text : C.muted }}>
                 {label}
               </button>
             ))}
@@ -501,7 +501,7 @@ function CleanupSection({ clients }) {
         <div style={{ display: 'inline-flex', padding: 3, borderRadius: 10, border: `1px solid ${C.borderStrong}`, gap: 2 }}>
           {RANGES.map(([k, l]) => (
             <button key={k} type="button" onClick={() => setRange(k)} aria-pressed={range === k}
-              style={{ padding: '6px 12px', borderRadius: 7, border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer', background: range === k ? 'rgba(255,255,255,0.08)' : 'transparent', color: range === k ? C.text : C.muted }}>{l}</button>
+              style={{ padding: '6px 12px', borderRadius: 7, border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer', background: range === k ? 'rgba(55,53,47,0.072)' : 'transparent', color: range === k ? C.text : C.muted }}>{l}</button>
           ))}
         </div>
         {range === 'custom' && (

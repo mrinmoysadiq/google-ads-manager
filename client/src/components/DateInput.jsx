@@ -46,7 +46,7 @@ const DateInput = forwardRef(function DateInput(
       <input {...rest} ref={inputRef} type="date" value={value || ''} onChange={onChange} required={required} disabled={disabled}
         onClick={e => { e.preventDefault(); open(); rest.onClick?.(e) }}
         onKeyDown={e => { if (e.key === ' ' || (e.key === 'Enter' && !rest.onKeyDown)) { e.preventDefault(); open() } rest.onKeyDown?.(e) }}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'inherit', border: 'none', padding: 0, margin: 0, colorScheme: 'dark', zIndex: 1 }} />
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'inherit', border: 'none', padding: 0, margin: 0, zIndex: 1 }} />
     </span>
   )
 })

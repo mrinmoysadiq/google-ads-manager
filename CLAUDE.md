@@ -579,7 +579,18 @@ Vite proxies `/api` requests to the server in dev mode (configured in `client/vi
 
 ## 11. Design System
 
-Dark theme throughout. Key colors:
+Two themes, chosen by route (`isLightPath` in `client/src/utils/theme.js`; App.jsx toggles `body.theme-light`):
+
+**Light, Notion-style — Meta (`/facebook`), Google (`/google`, `/checklist`, `/complete`) and Tracking (`/tracking`):**
+- Tokens live in `pages/facebook/shared/fbUi.js` (`C`, `btn`, `inputStyle`, `selectStyles`, `TAGS` / `tagStyle(color)`);
+  `gUi.js` and `trkUi.js` re-export / extend them. Never hardcode dark colours in these modules.
+- White page, text `#37352f`, muted `#787774`, faint `#9b9a97`, hairlines `rgba(55,53,47,0.09)` / `0.16`, hover `rgba(55,53,47,0.06)`,
+  accent `#2383e2`, green `#448361`, red `#d44c47`, yellow `#cb912f`. Pills are Notion tags (`tagStyle`), page titles are serif
+  (`C.serif`; every `h1` on light pages is serif via `index.css`), corners 4–8px, no glows / gradients, popovers use `C.shadowLg`.
+- Shared chrome: `components/ModuleChrome.jsx` (flat tab bar, `PageHeader`, `HubHero`, `HubCard`). `Navbar` and `DateInput`
+  are shared with dark modules and switch on the route / `body.theme-light`.
+
+**Dark — Home, Outreach, LinkedIn, Admin, Profile.** Key colors:
 - Background: `#1b1b1b` (page), `#242424` (cards), `#2a2a2a` (inputs)
 - Brand/accent: `#575ECF` (indigo/purple)
 - Text primary: `#c5c1b9`

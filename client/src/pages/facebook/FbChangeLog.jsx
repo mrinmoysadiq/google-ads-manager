@@ -60,14 +60,14 @@ function Popover({ label, active, align = 'left', width = 300, children }) {
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button onClick={() => setOpen(o => !o)} aria-expanded={open}
-        style={{ ...btn.ghost, height: 38, padding: '0 13px', borderRadius: 9, boxSizing: 'border-box', background: active ? C.accentSoft : C.card, borderColor: active ? 'rgba(87,94,207,0.5)' : C.border }}>
+        style={{ ...btn.ghost, height: 38, padding: '0 13px', borderRadius: 9, boxSizing: 'border-box', background: active ? C.accentSoft : C.card, borderColor: active ? 'rgba(35,131,226,0.5)' : C.border }}>
         {label}
         <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4} style={{ opacity: 0.6 }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>
       </button>
       {open && (
         <div style={{ ...(window.innerWidth < 640
             ? { position: 'fixed', left: 16, right: 16, top: (ref.current?.getBoundingClientRect().bottom || 0) + 6 }
-            : { position: 'absolute', top: 'calc(100% + 6px)', [align]: 0, width }), background: '#262626', border: `1px solid ${C.borderStrong}`, borderRadius: 12, boxShadow: '0 18px 48px rgba(0,0,0,0.5)', padding: 16, zIndex: 50 }}>
+            : { position: 'absolute', top: 'calc(100% + 6px)', [align]: 0, width }), background: '#f7f7f5', border: `1px solid ${C.borderStrong}`, borderRadius: 8, boxShadow: '0 18px 48px rgba(15,15,15,0.11)', padding: 16, zIndex: 50 }}>
           {typeof children === 'function' ? children(() => setOpen(false)) : children}
         </div>
       )}
@@ -77,7 +77,7 @@ function Popover({ label, active, align = 'left', width = 300, children }) {
 
 function ActiveChip({ onRemove, children }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 6px 5px 12px', borderRadius: 999, background: 'rgba(255,255,255,0.06)', color: C.text, fontSize: 13.5 }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 6px 5px 12px', borderRadius: 999, background: 'rgba(55,53,47,0.054)', color: C.text, fontSize: 13.5 }}>
       {children}
       <button onClick={onRemove} aria-label="Remove filter" style={{ ...btn.icon, width: 22, height: 22, borderRadius: 999, fontSize: 16 }}>×</button>
     </span>
@@ -398,14 +398,13 @@ export default function FbChangeLog() {
         )}
         {narrow && sidebarOpen && (
           <>
-            <div onClick={() => setSidebarOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 900 }} />
+            <div onClick={() => setSidebarOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,15,15,0.11)', zIndex: 900 }} />
             <aside style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: 290, background: C.panel, zIndex: 901, borderRight: `1px solid ${C.borderStrong}` }}>{sidebar}</aside>
           </>
         )}
 
         {/* Main */}
-        <main style={{ flex: 1, minWidth: 0, padding: narrow ? '20px 16px 64px' : '30px 32px 64px', position: 'relative',
-          background: 'radial-gradient(900px 260px at 12% -40px, rgba(87,94,207,0.16), transparent 70%), radial-gradient(600px 220px at 95% -60px, rgba(24,119,242,0.10), transparent 70%)' }}>
+        <main style={{ flex: 1, minWidth: 0, padding: narrow ? '20px 16px 64px' : '30px 32px 64px', position: 'relative' }}>
           {/* Header */}
           {narrow && (
             <button onClick={() => setSidebarOpen(true)} style={{ ...btn.ghost, padding: '7px 12px', marginBottom: 16 }}>☰ Clients</button>
@@ -449,9 +448,9 @@ export default function FbChangeLog() {
                 const on = tab === t.key
                 return (
                   <button key={t.key} role="tab" aria-selected={on} onClick={() => switchTab(t.key)}
-                    style={{ border: 'none', borderRadius: 7, padding: '0 14px', height: 32, cursor: 'pointer', fontSize: 14, fontWeight: on ? 600 : 500, color: on ? C.text : C.muted, background: on ? 'rgba(255,255,255,0.09)' : 'transparent', display: 'inline-flex', alignItems: 'center', gap: 8, transition: 'background .12s' }}>
+                    style={{ border: 'none', borderRadius: 7, padding: '0 14px', height: 32, cursor: 'pointer', fontSize: 14, fontWeight: on ? 600 : 500, color: on ? C.text : C.muted, background: on ? 'rgba(55,53,47,0.081)' : 'transparent', display: 'inline-flex', alignItems: 'center', gap: 8, transition: 'background .12s' }}>
                     {t.label}
-                    {t.count > 0 && <span style={{ background: on ? C.accent : 'rgba(255,255,255,0.08)', color: on ? '#fff' : C.muted, borderRadius: 999, fontSize: 11.5, fontWeight: 700, minWidth: 18, height: 18, padding: '0 6px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.count}</span>}
+                    {t.count > 0 && <span style={{ background: on ? C.accent : 'rgba(55,53,47,0.072)', color: on ? '#fff' : C.muted, borderRadius: 999, fontSize: 11.5, fontWeight: 700, minWidth: 18, height: 18, padding: '0 6px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.count}</span>}
                   </button>
                 )
               })}
@@ -505,7 +504,7 @@ export default function FbChangeLog() {
                   const on = filters.change_level === l.value
                   return (
                     <button key={l.value || 'all'} onClick={() => setFilters(f => ({ ...f, change_level: l.value }))}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 8, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? 'rgba(87,94,207,0.6)' : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.text : '#b3aea6' }}>
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 8, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? 'rgba(35,131,226,0.6)' : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.text : '#787774' }}>
                       {l.color && <span style={{ width: 8, height: 8, borderRadius: '50%', background: l.color }} />}{l.short}
                     </button>
                   )
@@ -535,7 +534,7 @@ export default function FbChangeLog() {
                   const on = view === v.key
                   return (
                     <button key={v.key} onClick={() => setView(v.key)} aria-pressed={on}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', borderRadius: 7, padding: '0 12px', height: 30, fontSize: 13.5, cursor: 'pointer', background: on ? 'rgba(255,255,255,0.09)' : 'transparent', color: on ? C.text : C.muted, fontWeight: on ? 600 : 500 }}>
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', borderRadius: 7, padding: '0 12px', height: 30, fontSize: 13.5, cursor: 'pointer', background: on ? 'rgba(55,53,47,0.081)' : 'transparent', color: on ? C.text : C.muted, fontWeight: on ? 600 : 500 }}>
                       <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d={v.d} /></svg>
                       {v.label}
                     </button>
@@ -665,7 +664,7 @@ function Skeleton() {
 
 function Empty({ title, text, action }) {
   return (
-    <div style={{ textAlign: 'center', padding: '64px 24px', border: `1px dashed ${C.borderStrong}`, borderRadius: 14 }}>
+    <div style={{ textAlign: 'center', padding: '64px 24px', border: `1px dashed ${C.borderStrong}`, borderRadius: 8 }}>
       <p style={{ color: C.text, fontWeight: 600, fontSize: 17, margin: '0 0 6px' }}>{title}</p>
       <p style={{ color: C.muted, fontSize: 15, margin: action ? '0 auto 20px' : '0 auto', maxWidth: 460, lineHeight: 1.5 }}>{text}</p>
       {action}
@@ -675,4 +674,4 @@ function Empty({ title, text, action }) {
 
 const dateInput = { flex: 1, minWidth: 0, background: C.raised, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '8px 8px', color: C.text, fontSize: 13.5, outline: 'none', colorScheme: 'dark' }
 const linkBtn = { border: 'none', background: 'none', padding: 0, color: C.accentText, cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit' }
-const menuItem = (on) => ({ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', borderRadius: 8, padding: '9px 10px', fontSize: 14.5, cursor: 'pointer', textAlign: 'left', background: on ? 'rgba(255,255,255,0.06)' : 'transparent', color: on ? C.text : '#b3aea6', fontWeight: on ? 600 : 400 })
+const menuItem = (on) => ({ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', borderRadius: 8, padding: '9px 10px', fontSize: 14.5, cursor: 'pointer', textAlign: 'left', background: on ? 'rgba(55,53,47,0.054)' : 'transparent', color: on ? C.text : '#787774', fontWeight: on ? 600 : 400 })

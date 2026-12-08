@@ -79,40 +79,40 @@ export default function SessionStart() {
   const selectStyles = {
     control: (base, state) => ({
       ...base,
-      backgroundColor: '#222226',
-      borderColor: state.isFocused ? '#575ECF' : 'rgba(255,255,255,0.12)',
-      boxShadow: state.isFocused ? '0 0 0 1px #575ECF' : 'none',
-      '&:hover': { borderColor: '#575ECF' },
+      backgroundColor: '#ffffff',
+      borderColor: state.isFocused ? 'rgba(35,131,226,0.6)' : 'rgba(55,53,47,0.16)',
+      boxShadow: state.isFocused ? '0 0 0 1px #2383e2' : 'none',
+      '&:hover': { borderColor: '#2383e2' },
       borderRadius: '8px',
       minHeight: '42px',
       fontSize: '14px',
-      color: '#dcd8d1',
+      color: '#37352f',
     }),
-    menu: (base) => ({ ...base, backgroundColor: '#222226', border: '1px solid rgba(255,255,255,0.12)' }),
+    menu: (base) => ({ ...base, backgroundColor: '#ffffff', border: 'none', boxShadow: 'rgba(15,15,15,0.05) 0 0 0 1px, rgba(15,15,15,0.1) 0 3px 6px, rgba(15,15,15,0.2) 0 9px 24px' }),
     option: (base, state) => ({
       ...base,
-      backgroundColor: state.isSelected ? '#575ECF' : state.isFocused ? '#333' : '#222226',
-      color: '#dcd8d1',
+      backgroundColor: state.isSelected ? 'rgba(35,131,226,0.1)' : state.isFocused ? 'rgba(55,53,47,0.06)' : 'transparent',
+      color: '#37352f',
       fontSize: '14px',
     }),
-    singleValue: (base) => ({ ...base, color: '#dcd8d1' }),
-    placeholder: (base) => ({ ...base, color: '#9a968f' }),
-    input: (base) => ({ ...base, color: '#dcd8d1' }),
-    multiValue: (base) => ({ ...base, backgroundColor: 'rgba(87,94,207,0.13)' }),
-    multiValueLabel: (base) => ({ ...base, color: '#dcd8d1' }),
+    singleValue: (base) => ({ ...base, color: '#37352f' }),
+    placeholder: (base) => ({ ...base, color: '#787774' }),
+    input: (base) => ({ ...base, color: '#37352f' }),
+    multiValue: (base) => ({ ...base, backgroundColor: 'rgba(35,131,226,0.13)' }),
+    multiValueLabel: (base) => ({ ...base, color: '#37352f' }),
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         {/* Header */}
-        <h1 className="text-[28px] font-bold text-[#ece9e3] tracking-tight mb-7 text-center">Start daily checklist</h1>
+        <h1 className="text-[28px] font-bold text-[#37352f] tracking-tight mb-7 text-center">Start daily checklist</h1>
 
         {/* Card */}
-        <div className="rounded-2xl p-8" style={{ backgroundColor: '#1b1b1f', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <div className="rounded-lg p-8" style={{ backgroundColor: '#ffffff', border: '1px solid rgba(55,53,47,0.072)' }}>
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <svg className="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24" style={{ color: '#575ECF' }}>
+              <svg className="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24" style={{ color: '#2383e2' }}>
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
@@ -121,8 +121,8 @@ export default function SessionStart() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Your Name */}
               <div>
-                <label className="block text-sm font-semibold text-[#9a968f] mb-2">
-                  Your Name <span className="text-[#f87171]">*</span>
+                <label className="block text-sm font-semibold text-[#787774] mb-2">
+                  Your Name <span className="text-[#d44c47]">*</span>
                 </label>
                 <Select
                   options={teamMembers}
@@ -137,26 +137,26 @@ export default function SessionStart() {
 
               {/* Date */}
               <div>
-                <label className="block text-sm font-semibold text-[#9a968f] mb-2">
-                  Date <span className="text-[#f87171]">*</span>
+                <label className="block text-sm font-semibold text-[#787774] mb-2">
+                  Date <span className="text-[#d44c47]">*</span>
                 </label>
                 <DateInput
                   value={date}
                   onChange={e => setDate(e.target.value)}
-                  className="w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors text-[#dcd8d1]"
+                  className="w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors text-[#37352f]"
                   style={{
-                    backgroundColor: '#222226',
-                    border: '1px solid rgba(255,255,255,0.12)',
+                    backgroundColor: '#f7f7f5',
+                    border: '1px solid rgba(55,53,47,0.108)',
                   }}
-                  onFocus={e => e.target.style.borderColor = '#575ECF'}
-                  onBlur={e => e.target.style.borderColor = 'rgba(255,255,255,0.12)'}
+                  onFocus={e => e.target.style.borderColor = '#2383e2'}
+                  onBlur={e => e.target.style.borderColor = 'rgba(55,53,47,0.108)'}
                 />
               </div>
 
               {/* Ad Account */}
               <div>
-                <label className="block text-sm font-semibold text-[#9a968f] mb-2">
-                  Ad Account <span className="text-[#f87171]">*</span>
+                <label className="block text-sm font-semibold text-[#787774] mb-2">
+                  Ad Account <span className="text-[#d44c47]">*</span>
                 </label>
                 <Select
                   options={accounts}
@@ -173,17 +173,17 @@ export default function SessionStart() {
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className={`w-full py-3 px-6 rounded-xl font-semibold text-sm transition-all ${
+                className={`w-full py-3 px-6 rounded-lg font-semibold text-sm transition-all ${
                   canSubmit
-                    ? 'text-white hover:-translate-y-0.5'
+                    ? 'text-[#37352f] hover:-translate-y-0.5'
                     : 'cursor-not-allowed'
                 }`}
                 style={canSubmit
-                  ? { backgroundColor: '#575ECF' }
-                  : { backgroundColor: '#333', color: '#555' }
+                  ? { backgroundColor: '#2383e2' }
+                  : { backgroundColor: '#e9e9e7', color: '#9b9a97' }
                 }
-                onMouseEnter={e => { if (canSubmit) e.currentTarget.style.backgroundColor = '#6B72D8' }}
-                onMouseLeave={e => { if (canSubmit) e.currentTarget.style.backgroundColor = '#575ECF' }}
+                onMouseEnter={e => { if (canSubmit) e.currentTarget.style.backgroundColor = '#2383e2' }}
+                onMouseLeave={e => { if (canSubmit) e.currentTarget.style.backgroundColor = '#2383e2' }}
               >
                 {submitting ? (
                   <span className="flex items-center justify-center gap-2">
@@ -202,9 +202,9 @@ export default function SessionStart() {
         </div>
 
         {/* Footer links */}
-        <div className="text-center mt-6 flex justify-center gap-6 text-sm text-[#9a968f]">
-          <a href="/google/changelog" className="transition-colors hover:text-[#575ECF]">View Change Log</a>
-          <a href="/google/admin" className="transition-colors hover:text-[#575ECF]">Admin Panel</a>
+        <div className="text-center mt-6 flex justify-center gap-6 text-sm text-[#787774]">
+          <a href="/google/changelog" className="transition-colors hover:text-[#2383e2]">View Change Log</a>
+          <a href="/google/admin" className="transition-colors hover:text-[#2383e2]">Admin Panel</a>
         </div>
       </div>
     </div>

@@ -108,11 +108,11 @@ export default function TrkOverview() {
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 160 + usedSteps.length * 150 }}>
               <thead>
                 <tr>
-                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#1d1d21', zIndex: 1, paddingLeft: 18 }}>Client</th>
+                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, paddingLeft: 18 }}>Client</th>
                   {usedSteps.map(s => (
                     <th key={s.id} style={th}>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                        <span style={{ color: '#cfcac2', fontWeight: 500, fontSize: 12.5, lineHeight: 1.35, textTransform: 'none', letterSpacing: 0 }}>{s.label}</span>
+                        <span style={{ color: '#37352f', fontWeight: 500, fontSize: 12.5, lineHeight: 1.35, textTransform: 'none', letterSpacing: 0 }}>{s.label}</span>
                         <PlatformTag platform={s.platform} small />
                       </div>
                     </th>
@@ -125,7 +125,7 @@ export default function TrkOverview() {
                   const st = states.get(c.id)
                   return (
                     <tr key={c.id} style={{ background: focusClient === c.id ? C.brandFaint : 'transparent' }}>
-                      <td style={{ ...td, position: 'sticky', left: 0, background: focusClient === c.id ? '#1f2421' : '#1d1d21', zIndex: 1, fontWeight: 500, color: C.text, whiteSpace: 'nowrap', paddingLeft: 18 }}>{c.name}</td>
+                      <td style={{ ...td, position: 'sticky', left: 0, background: focusClient === c.id ? '#f3f9f5' : '#ffffff', zIndex: 1, fontWeight: 500, color: C.text, whiteSpace: 'nowrap', paddingLeft: 18 }}>{c.name}</td>
                       {usedSteps.map(s => {
                         if (!c.step_ids.includes(s.id)) return <td key={s.id} style={{ ...td, textAlign: 'center', color: C.faint }}>—</td>
                         const chk = checksByKey.get(key(c.id, s.id))
@@ -196,7 +196,7 @@ export default function TrkOverview() {
   )
 }
 
-const th = { padding: '16px 10px 14px', borderBottom: `1px solid ${C.border}`, color: '#7d7973', fontSize: 10.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', verticalAlign: 'bottom', textAlign: 'center' }
+const th = { padding: '16px 10px 14px', borderBottom: `1px solid ${C.border}`, color: '#787774', fontSize: 12.5, fontWeight: 400, verticalAlign: 'bottom', textAlign: 'center' }
 const td = { padding: '10px 12px', borderBottom: `1px solid ${C.hair}`, fontSize: 14 }
 const h2 = { ...eyebrow, margin: '0 0 12px' }
 
@@ -242,12 +242,12 @@ function Cell({ check, issue, quick, late, missed, past, onOpen }) {
   const working = check.status === 'working'
   return (
     <button onClick={onOpen}
-      style={{ ...cellBtn, background: working ? 'rgba(255,255,255,0.025)' : C.brokenSoft, borderColor: working ? C.hair : C.brokenLine }}>
+      style={{ ...cellBtn, background: working ? 'rgba(55,53,47,0.023)' : C.brokenSoft, borderColor: working ? C.hair : C.brokenLine }}>
       <Dot color={working ? C.working : C.broken} size={6} />
       <span style={{ color: C.text, fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>{timeOf(check.checked_at)}</span>
       <span title={`${check.shots?.length || 0} screenshot(s)`} style={{ color: C.faint, fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 3 }}><CamIcon />{check.shots?.length || 0}</span>
       {quick && <span title={`Saved within ${QUICK_SECONDS}s of the previous step`} style={{ display: 'inline-flex' }}><Icon name="bolt" size={11} color={C.open} /></span>}
-      {late && <span title="After the deadline" style={{ color: C.open, fontSize: 10.5, letterSpacing: '0.06em', textTransform: 'uppercase' }}>late</span>}
+      {late && <span title="After the deadline" style={{ color: C.open, fontSize: 12 }}>late</span>}
     </button>
   )
 }
@@ -271,7 +271,7 @@ function CheckDetail({ client, step, check, issue, date, informName, quick, onIs
           {check && <span style={{ color: C.muted, fontSize: 13.5 }}>· {timeOf(check.checked_at)} by {check.checked_by}</span>}
           {quick && <span style={{ color: C.open, fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="bolt" size={12} />saved within {QUICK_SECONDS}s of the previous step</span>}
         </div>
-        {check?.note && <div style={{ color: C.text, fontSize: 14, whiteSpace: 'pre-wrap', background: 'rgba(255,255,255,0.03)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '10px 12px' }}>{check.note}</div>}
+        {check?.note && <div style={{ color: C.text, fontSize: 14, whiteSpace: 'pre-wrap', background: 'rgba(55,53,47,0.027)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '10px 12px' }}>{check.note}</div>}
         {step.kind === 'phone_match' && check?.numbers && <NumbersTable numbers={check.numbers} shots={check.shots} />}
         {step.kind !== 'phone_match' && check?.shots?.length > 0 && <Thumbs shots={check.shots} size={110} />}
         {issue && (

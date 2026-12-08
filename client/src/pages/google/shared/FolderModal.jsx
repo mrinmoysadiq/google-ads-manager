@@ -45,7 +45,7 @@ export default function FolderModal({ folder, onClose, onSaved, onDeleted }) {
         {isEdit && (
           confirmDelete
             ? <button onClick={remove} disabled={saving} style={{ ...btn.danger, marginRight: 'auto' }}>Delete folder ({folder.account_count || 0} accounts move out)</button>
-            : <button onClick={() => setConfirmDelete(true)} style={{ ...btn.ghost, marginRight: 'auto', color: '#f87171' }}>Delete</button>
+            : <button onClick={() => setConfirmDelete(true)} style={{ ...btn.ghost, marginRight: 'auto', color: '#d44c47' }}>Delete</button>
         )}
         <button onClick={onClose} style={btn.ghost}>Cancel</button>
         <button onClick={save} disabled={saving} style={{ ...btn.primary, opacity: saving ? 0.6 : 1 }}>{saving ? 'Saving…' : isEdit ? 'Save' : 'Create folder'}</button>

@@ -38,10 +38,10 @@ export default function TrkIssues() {
           <div style={eyebrow}>Issues</div>
           <h1 style={h1Style}>{tab === 'open' ? 'Still broken' : 'Fixed'}</h1>
         </div>
-        <div role="tablist" style={{ display: 'inline-flex', padding: 3, borderRadius: 10, background: 'rgba(255,255,255,0.025)', border: `1px solid ${C.border}` }}>
+        <div role="tablist" style={{ display: 'inline-flex', padding: 3, borderRadius: 10, background: 'rgba(55,53,47,0.023)', border: `1px solid ${C.border}` }}>
           {[['open', `Open${openCount !== undefined ? ` · ${openCount}` : ''}`], ['fixed', 'Fixed']].map(([v, l]) => (
             <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
-              style={{ padding: '7px 16px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13.5, fontWeight: 500, background: tab === v ? C.raised : 'transparent', color: tab === v ? C.text : C.muted, boxShadow: tab === v ? 'inset 0 1px 0 rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.4)' : 'none' }}>{l}</button>
+              style={{ padding: '7px 16px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13.5, fontWeight: 500, background: tab === v ? C.raised : 'transparent', color: tab === v ? C.text : C.muted, boxShadow: tab === v ? 'inset 0 1px 0 rgba(55,53,47,0.045), 0 1px 2px rgba(15,15,15,0.088)' : 'none' }}>{l}</button>
           ))}
         </div>
       </div>
@@ -83,7 +83,7 @@ function IssueCard({ issue, informName, onChange, onFix }) {
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <h3 style={{ margin: 0, color: C.text, fontSize: 16.5, fontWeight: 600, letterSpacing: '-0.01em' }}>{issue.client_name}</h3>
             <span style={{ color: C.faint }}>·</span>
-            <span style={{ color: '#cfcac2', fontSize: 14.5 }}>{issue.step_label}</span>
+            <span style={{ color: '#37352f', fontSize: 14.5 }}>{issue.step_label}</span>
             <PlatformTag platform={issue.step_platform} small />
           </div>
           <div style={{ color: C.muted, fontSize: 12.5, marginTop: 6 }}>
@@ -104,7 +104,7 @@ function IssueCard({ issue, informName, onChange, onFix }) {
         )}
       </div>
 
-      {issue.note && <p style={{ margin: '14px 0 0', color: '#d6d1c9', fontSize: 14, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{issue.note}</p>}
+      {issue.note && <p style={{ margin: '14px 0 0', color: '#37352f', fontSize: 14, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{issue.note}</p>}
       {brokenShots.length > 0 && <div style={{ marginTop: 12 }}><Thumbs shots={brokenShots} size={60} /></div>}
 
       <div style={{ marginTop: 12 }}><InformBox issue={issue} informName={informName} onChange={onChange} compact={!open} /></div>

@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { Component } from 'react'
+import { Component, useEffect } from 'react'
+import { isLightPath } from './utils/theme'
 import { Toaster } from 'react-hot-toast'
 import Navbar from './components/Navbar'
 import TrkToday from './pages/tracking/TrkToday'
@@ -77,10 +78,12 @@ function AdminRoute({ children }) {
 export default function App() {
   const location = useLocation();
   const isLogin = location.pathname === '/login';
+  const light = isLightPath(location.pathname);
+  useEffect(() => { document.body.classList.toggle('theme-light', light); }, [light]);
 
   return (
     <ErrorBoundary>
-    <div className="min-h-screen bg-[#1b1b1b]">
+    <div className={light ? 'min-h-screen' : 'min-h-screen bg-[#1b1b1b]'} style={light ? { background: '#ffffff' } : undefined}>
       {!isLogin && <Navbar />}
       <main className="pt-0">
         <Routes>

@@ -6,6 +6,7 @@ import { trkApi } from './trkApi'
 import {
   C, btn, card, eyebrow, h1Style, statusBtn, inputStyle, apiError, todayStr, longDate, isWorkday, dueAt, durationLabel, fmtTime, timeOf, shortDate,
   sinceLabel, clientDayState, STATE_META, platformMeta, PHONE_SLOTS, phoneKey, numbersFilled, numbersMatch,
+  tagStyle,
 } from './trkUi'
 import { Page, PlatformTag, Icon, Dot, Empty, Loading, Thumbs, ShotDrop, InformBox, linkBtn, Kbd, NumbersTable } from './TrkParts'
 
@@ -177,19 +178,19 @@ export default function TrkToday() {
                 ? <span style={{ color: C.text, fontSize: 18, fontWeight: 600, letterSpacing: '-0.01em' }}>All clients checked</span>
                 : <>
                     <span style={{ color: C.text, fontSize: 26, fontWeight: 600, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{totals.clientsDone}<span style={{ color: C.faint, fontWeight: 400 }}> / {clients.length}</span></span>
-                    <span style={{ ...eyebrow, letterSpacing: '0.1em' }}>clients done</span>
+                    <span style={{ color: C.muted, fontSize: 14 }}>clients done</span>
                   </>}
             </div>
             <div style={{ color: C.muted, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>{totals.done} of {totals.steps} steps · {totals.steps ? Math.round((totals.done / totals.steps) * 100) : 0}%</div>
           </div>
           <div style={{ height: 3, borderRadius: 2, background: C.hair, marginTop: 16, overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${totals.steps ? (totals.done / totals.steps) * 100 : 0}%`, background: `linear-gradient(90deg, ${C.brandLine}, ${allDone ? C.working : C.brand})`, borderRadius: 2, transition: 'width .4s ease' }} />
+            <div style={{ height: '100%', width: `${totals.steps ? (totals.done / totals.steps) * 100 : 0}%`, background: allDone ? C.working : C.brand, borderRadius: 2, transition: 'width .4s ease' }} />
           </div>
         </div>
       )}
 
       {!workday && clients.length > 0 && (
-        <div style={{ ...banner, borderColor: C.border, background: 'rgba(255,255,255,0.02)', color: C.muted }}>
+        <div style={{ ...banner, borderColor: C.border, background: 'rgba(55,53,47,0.018)', color: C.muted }}>
           Not a check day
         </div>
       )}
@@ -214,7 +215,7 @@ export default function TrkToday() {
               return (
                 <button key={c.id} onClick={() => pickClient(c.id)}
                   style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 11, padding: '10px 12px', borderRadius: 9, border: 'none', cursor: 'pointer',
-                    background: sel ? 'rgba(255,255,255,0.045)' : 'transparent', boxShadow: sel ? `inset 0 0 0 1px ${C.hair}` : 'none', transition: 'background .15s' }}>
+                    background: sel ? 'rgba(55,53,47,0.041)' : 'transparent', boxShadow: sel ? `inset 0 0 0 1px ${C.hair}` : 'none', transition: 'background .15s' }}>
                   <StateIcon state={s.state} done={s.done} total={s.total} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', color: s.state === 'done' ? C.muted : C.text, fontSize: 14, fontWeight: sel ? 600 : 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
@@ -262,7 +263,7 @@ export default function TrkToday() {
   )
 }
 
-const banner = { border: '1px solid', borderRadius: 12, padding: '12px 16px', fontSize: 14, marginBottom: 18 }
+const banner = { border: '1px solid', borderRadius: 8, padding: '12px 16px', fontSize: 14, marginBottom: 18 }
 
 function DueChip({ allDone, due, now, lastCheck, dueTime, workday }) {
   let text, color, bg
@@ -271,13 +272,13 @@ function DueChip({ allDone, due, now, lastCheck, dueTime, workday }) {
     text = `Done ${timeOf(lastCheck)}${late ? ' · late' : ''}`
     color = late ? C.open : C.working; bg = late ? C.openSoft : C.workingSoft
   } else if (!workday) {
-    text = 'Day off'; color = C.muted; bg = 'rgba(255,255,255,0.03)'
+    text = 'Day off'; color = C.muted; bg = 'rgba(55,53,47,0.027)'
   } else if (now > due) {
     text = `Overdue ${durationLabel(now - due)}`; color = C.brokenText; bg = C.brokenSoft
   } else {
     const left = due - now
     text = `Due ${fmtTime(dueTime)}`
-    color = left < 60 * 60000 ? C.open : C.text; bg = left < 60 * 60000 ? C.openSoft : 'rgba(255,255,255,0.03)'
+    color = left < 60 * 60000 ? C.open : C.text; bg = left < 60 * 60000 ? C.openSoft : 'rgba(55,53,47,0.027)'
   }
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 10, background: bg, color, fontSize: 13.5, fontWeight: 500, border: `1px solid ${C.hair}`, fontVariantNumeric: 'tabular-nums' }}>
@@ -294,7 +295,7 @@ export function StateIcon({ state, done = 0, total = 0 }) {
   const r = 8.5, len = 2 * Math.PI * r, frac = total ? done / total : 0
   return (
     <svg width={s} height={s} viewBox="0 0 20 20" style={{ flexShrink: 0 }} aria-hidden>
-      <circle cx="10" cy="10" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+      <circle cx="10" cy="10" r={r} fill="none" stroke="rgba(55,53,47,0.108)" strokeWidth="1.5" />
       {frac > 0 && <circle cx="10" cy="10" r={r} fill="none" stroke={C.brand} strokeWidth="1.5" strokeLinecap="round" strokeDasharray={`${len * frac} ${len}`} transform="rotate(-90 10 10)" />}
     </svg>
   )
@@ -319,7 +320,7 @@ function ClientHeader({ client, state, next, onNext }) {
         </div>
       </div>
       {client.test_notes && (
-        <div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.hair}`, color: '#bdb8af', fontSize: 13.5, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{client.test_notes}</div>
+        <div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.hair}`, color: '#787774', fontSize: 13.5, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{client.test_notes}</div>
       )}
     </div>
   )
@@ -328,8 +329,8 @@ function ClientHeader({ client, state, next, onNext }) {
 // Linked account → coloured chip (account name on hover). Missing → "+ Meta" that opens the client in Settings.
 function LinkChip({ platform, name, clientId, admin }) {
   const p = platformMeta(platform)
-  const base = { display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 7, fontSize: 12, fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }
-  if (name) return <span title={`${p.label}: ${name}`} style={{ ...base, color: '#b7b2a9', background: 'rgba(255,255,255,0.03)', border: `1px solid ${C.hair}` }}><Dot color={p.color} size={5} />{name}</span>
+  const base = { display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 6px', height: 20, borderRadius: 3, fontSize: 13, fontWeight: 500, textDecoration: 'none', whiteSpace: 'nowrap' }
+  if (name) return <span title={`${p.label}: ${name}`} style={tagStyle(p.color, { fontSize: 13 })}>{name}</span>
   if (!admin) return <span title={`No ${p.label} account linked`} style={{ ...base, color: C.faint, border: `1px dashed ${C.borderStrong}` }}>No {p.short}</span>
   return <Link to={`/tracking/settings?edit=${clientId}`} title={`Link a ${p.label} account`} style={{ ...base, color: C.muted, border: `1px dashed ${C.borderStrong}` }}>+ {p.short}</Link>
 }
@@ -347,7 +348,7 @@ function OpenIssuesStrip({ issues, onPick, informName }) {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
         {issues.map(i => (
           <button key={i.id} onClick={() => onPick(i.client_id)}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 11px', borderRadius: 8, border: `1px solid ${C.hair}`, background: 'rgba(255,255,255,0.025)', color: C.text, fontSize: 12.5, cursor: 'pointer' }}>
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '6px 11px', borderRadius: 8, border: `1px solid ${C.hair}`, background: 'rgba(55,53,47,0.023)', color: C.text, fontSize: 12.5, cursor: 'pointer' }}>
             <Dot color={C.broken} size={5} />
             {i.client_name}<span style={{ color: C.faint }}>·</span><span style={{ color: C.muted }}>{i.step_label}</span>
           </button>
@@ -374,7 +375,7 @@ function StepCard({ n, step, check, issue, draft, editing, active, saving, infor
   return (
     <article onMouseDown={() => { if (open && !active) onActivate() }} onFocusCapture={() => { if (open && !active) onActivate() }}
       style={{ ...card, border: `1px solid ${border}`, padding: '16px 20px', transition: 'border-color .2s, box-shadow .2s',
-        boxShadow: [edge && `inset 2px 0 0 ${edge}`, active && open && `0 0 0 4px ${C.brandFaint}`, C.shadow].filter(Boolean).join(', ') }}>
+        boxShadow: [edge && `inset 2px 0 0 ${edge}`, C.shadow].filter(Boolean).join(', ') }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
         <StepNumber n={n} status={open ? null : status} />
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -438,11 +439,11 @@ function StepCard({ n, step, check, issue, draft, editing, active, saving, infor
             <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
               {step.kind === 'phone_match' && check.numbers && <NumbersTable numbers={check.numbers} shots={check.shots} />}
               {step.kind !== 'phone_match' && <Thumbs shots={check.shots} size={48} />}
-              {check.note && <div style={{ color: '#c9c4bb', fontSize: 13.5, whiteSpace: 'pre-wrap' }}>{check.note}</div>}
+              {check.note && <div style={{ color: '#57564f', fontSize: 13.5, whiteSpace: 'pre-wrap' }}>{check.note}</div>}
               {fixed && (
                 <div style={{ padding: '9px 12px', borderRadius: 8, background: C.workingSoft, border: `1px solid ${C.workingLine}`, color: C.working, fontSize: 13.5 }}>
                   <strong>Fixed {timeOf(fixed.fixed_at)}{fixed.fixed_by ? ` by ${fixed.fixed_by}` : ''}</strong>
-                  {fixed.fix_note ? <span style={{ color: '#c9c4bb' }}> — {fixed.fix_note}</span> : null}
+                  {fixed.fix_note ? <span style={{ color: '#57564f' }}> — {fixed.fix_note}</span> : null}
                 </div>
               )}
               {status === 'broken' && issue && <InformBox issue={issue} informName={informName} onChange={onIssueChange} />}
@@ -492,7 +493,7 @@ function PhoneMatch({ check, draft, editing, active, onActivate, onDraft }) {
         return (
           <div key={s.key} onMouseDown={() => setSlot(s.key)} onFocusCapture={() => setSlot(s.key)}
             style={{ display: 'grid', gridTemplateColumns: 'minmax(150px, 190px) minmax(150px, 210px) 1fr', gap: 10, alignItems: 'start',
-              padding: 8, borderRadius: 10, background: sel ? C.brandFaint : 'rgba(255,255,255,0.015)', border: `1px solid ${sel ? C.brandLine : C.border}` }}
+              padding: 8, borderRadius: 10, background: sel ? C.brandFaint : 'rgba(55,53,47,0.013)', border: `1px solid ${sel ? C.brandLine : C.border}` }}
             className="trk-phone-row">
             <div style={{ paddingTop: 9, color: C.text, fontSize: 13.5, fontWeight: 600 }}>{s.label}</div>
             <input value={v} onChange={e => onDraft({ numbers: { ...(draft.numbers || {}), [s.key]: e.target.value } })}

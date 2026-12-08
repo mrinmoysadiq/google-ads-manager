@@ -1,53 +1,72 @@
 // Shared look + vocab for the Meta Ads module.
 
+// Notion-style light theme: white page, warm-grey text, hairline borders, pastel tags.
 export const C = {
-  page: '#131315',
-  card: '#1b1b1f',
-  raised: '#222226',
-  panel: '#17171a',
-  text: '#ece9e3',
-  muted: '#9a968f',
-  faint: '#6a665f',
-  border: 'rgba(255,255,255,0.08)',
-  borderStrong: 'rgba(255,255,255,0.12)',
-  // Layered surface: hairline highlight on top + soft drop shadow.
-  shadow: 'inset 0 1px 0 rgba(255,255,255,0.04), 0 1px 2px rgba(0,0,0,0.35), 0 12px 32px -16px rgba(0,0,0,0.7)',
-  shadowLg: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 2px 4px rgba(0,0,0,0.3), 0 24px 60px -20px rgba(0,0,0,0.8)',
-  surface: 'linear-gradient(180deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0) 100%), #1b1b1f',
-  accent: '#575ECF',
-  accentSoft: 'rgba(87,94,207,0.14)',
-  accentText: '#a5aaee',
+  page: '#ffffff',
+  card: '#ffffff',
+  raised: '#f7f7f5',
+  panel: '#fbfbfa',
+  hover: 'rgba(55,53,47,0.06)',
+  text: '#37352f',
+  muted: '#787774',
+  faint: '#9b9a97',
+  border: 'rgba(55,53,47,0.09)',
+  borderStrong: 'rgba(55,53,47,0.16)',
+  shadow: '0 0 0 transparent', // safe to combine with other shadows
+  // Popovers / drawers / modals.
+  shadowLg: 'rgba(15,15,15,0.05) 0 0 0 1px, rgba(15,15,15,0.1) 0 3px 6px, rgba(15,15,15,0.2) 0 9px 24px',
+  surface: '#ffffff',
+  accent: '#2383e2',
+  accentSoft: 'rgba(35,131,226,0.1)',
+  accentText: '#2383e2',
   meta: '#1877f2',
-  success: '#22c55e',
-  warning: '#f59e0b',
-  danger: '#ef4444',
+  success: '#448361',
+  warning: '#cb912f',
+  danger: '#d44c47',
+  serif: 'Lyon-Text, Georgia, ui-serif, "Times New Roman", serif',
+}
+
+// Notion tag colours: [text, background]. Use `tagStyle(color)` for pills.
+export const TAGS = {
+  gray: ['#32302c', '#e3e2e0'], brown: ['#442a1e', '#eee0da'], orange: ['#49290e', '#fadec9'], yellow: ['#402c1b', '#fdecc8'],
+  green: ['#1c3829', '#dbeddb'], blue: ['#183347', '#d3e5ef'], purple: ['#412454', '#e8deee'], pink: ['#4c2337', '#f5e0e9'], red: ['#5d1715', '#ffe2dd'],
+}
+// Map any hex used across the modules to the nearest Notion tag colour.
+const TAG_OF = {
+  '#448361': 'green', '#d44c47': 'red', '#c4403b': 'red', '#cb912f': 'yellow', '#d9730d': 'orange', '#9065b0': 'purple', '#c14c8a': 'pink',
+  '#337ea9': 'blue', '#2383e2': 'blue', '#1877f2': 'blue', '#4285f4': 'blue', '#787774': 'gray', '#9b9a97': 'gray', '#9f6b53': 'brown',
+}
+export const tagName = color => TAG_OF[String(color || '').toLowerCase()] || 'gray'
+export const tagStyle = (color, extra = {}) => {
+  const [fg, bg] = TAGS[TAGS[color] ? color : tagName(color)]
+  return { display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0 6px', height: 20, borderRadius: 3, fontSize: 13.5, lineHeight: '20px', color: fg, background: bg, whiteSpace: 'nowrap', ...extra }
 }
 
 // Change levels, from broadest to narrowest. `fields` = which name inputs make sense at that level.
 export const LEVELS = [
-  { value: 'Account Level', short: 'Account', color: '#f87171', fields: [] },
-  { value: 'Campaign Level', short: 'Campaign', color: '#818cf8', fields: ['campaign_name'] },
-  { value: 'Ad Set Level', short: 'Ad set', color: '#c084fc', fields: ['campaign_name', 'ad_set_name'] },
-  { value: 'Ad Level', short: 'Ad', color: '#fbbf24', fields: ['campaign_name', 'ad_set_name', 'ad_name'] },
+  { value: 'Account Level', short: 'Account', color: '#d44c47', fields: [] },
+  { value: 'Campaign Level', short: 'Campaign', color: '#337ea9', fields: ['campaign_name'] },
+  { value: 'Ad Set Level', short: 'Ad set', color: '#9065b0', fields: ['campaign_name', 'ad_set_name'] },
+  { value: 'Ad Level', short: 'Ad', color: '#cb912f', fields: ['campaign_name', 'ad_set_name', 'ad_name'] },
 ]
 export const levelMeta = (value) =>
   LEVELS.find(l => l.value === value) || { value, short: value || '—', color: C.muted, fields: ['campaign_name', 'ad_set_name', 'ad_name'] }
 
 export const CHANGE_TYPES = [
-  { value: 'Budget', icon: '$', color: '#4ade80' },
-  { value: 'Ads / Creatives', icon: '▣', color: '#fbbf24' },
-  { value: 'Audience / Targeting', icon: '◎', color: '#60a5fa' },
-  { value: 'Bidding / Optimization', icon: '⇡', color: '#f472b6' },
-  { value: 'Campaign Settings', icon: '⚙', color: '#818cf8' },
-  { value: 'Ad Set Settings', icon: '⚙', color: '#c084fc' },
-  { value: 'Placements', icon: '▦', color: '#2dd4bf' },
-  { value: 'Schedule', icon: '◷', color: '#fb923c' },
-  { value: 'Landing Page', icon: '⌂', color: '#38bdf8' },
-  { value: 'Other', icon: '…', color: '#9a968f' },
+  { value: 'Budget', icon: '$', color: '#448361' },
+  { value: 'Ads / Creatives', icon: '▣', color: '#cb912f' },
+  { value: 'Audience / Targeting', icon: '◎', color: '#337ea9' },
+  { value: 'Bidding / Optimization', icon: '⇡', color: '#c14c8a' },
+  { value: 'Campaign Settings', icon: '⚙', color: '#337ea9' },
+  { value: 'Ad Set Settings', icon: '⚙', color: '#9065b0' },
+  { value: 'Placements', icon: '▦', color: '#448361' },
+  { value: 'Schedule', icon: '◷', color: '#d9730d' },
+  { value: 'Landing Page', icon: '⌂', color: '#337ea9' },
+  { value: 'Other', icon: '…', color: '#787774' },
 ]
 export const typeMeta = (value) => CHANGE_TYPES.find(t => t.value === value) || { value, icon: '…', color: C.muted }
 
-export const FOLDER_COLORS = ['#575ECF', '#1877f2', '#22c55e', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#a78bfa', '#fb923c', '#9a968f']
+export const FOLDER_COLORS = ['#2383e2', '#1877f2', '#448361', '#cb912f', '#d44c47', '#c14c8a', '#448361', '#9065b0', '#d9730d', '#787774']
 export const folderColor = (f) => f?.color || f?.folder_color || C.accent
 
 // Account options grouped by folder for react-select. Accounts outside any folder come last.
@@ -68,61 +87,65 @@ export function groupAccountOptions(accounts, folders = []) {
 export const selectStyles = ({ error = false, compact = false } = {}) => ({
   control: (base, state) => ({
     ...base,
-    backgroundColor: C.raised,
-    borderColor: error ? 'rgba(239,68,68,0.6)' : state.isFocused ? C.accent : C.borderStrong,
-    boxShadow: state.isFocused ? '0 0 0 3px rgba(87,94,207,0.18)' : 'none',
-    '&:hover': { borderColor: state.isFocused ? C.accent : 'rgba(255,255,255,0.22)' },
-    borderRadius: 9,
-    minHeight: compact ? 38 : 42,
+    backgroundColor: '#ffffff',
+    borderColor: error ? 'rgba(212,76,71,0.6)' : state.isFocused ? 'rgba(35,131,226,0.6)' : C.borderStrong,
+    boxShadow: state.isFocused ? '0 0 0 2px rgba(35,131,226,0.2)' : 'none',
+    '&:hover': { borderColor: state.isFocused ? 'rgba(35,131,226,0.6)' : 'rgba(55,53,47,0.24)' },
+    borderRadius: 6,
+    minHeight: compact ? 32 : 36,
     fontSize: 14,
     cursor: 'pointer',
   }),
-  menu: (base) => ({ ...base, backgroundColor: '#1f1f24', border: `1px solid ${C.borderStrong}`, borderRadius: 12, overflow: 'hidden', zIndex: 60, boxShadow: '0 20px 50px -10px rgba(0,0,0,0.7)' }),
+  menu: (base) => ({ ...base, backgroundColor: '#ffffff', border: 'none', borderRadius: 8, overflow: 'hidden', zIndex: 60, boxShadow: C.shadowLg }),
   menuPortal: (base) => ({ ...base, zIndex: 1300 }),
   menuList: (base) => ({ ...base, padding: 4, maxHeight: 320 }),
   group: (base) => ({ ...base, padding: '4px 0' }),
-  groupHeading: (base) => ({ ...base, color: C.muted, fontSize: 11.5, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', padding: '8px 10px 4px', margin: 0 }),
+  groupHeading: (base) => ({ ...base, color: C.faint, fontSize: 12, fontWeight: 500, letterSpacing: 0, textTransform: 'none', padding: '6px 8px 4px', margin: 0 }),
   option: (base, state) => ({
     ...base,
-    backgroundColor: state.isSelected ? 'rgba(87,94,207,0.85)' : state.isFocused ? 'rgba(255,255,255,0.06)' : 'transparent',
-    color: state.isSelected ? '#fff' : C.text,
+    backgroundColor: state.isFocused ? C.hover : 'transparent',
+    color: C.text,
+    fontWeight: state.isSelected ? 500 : 400,
     fontSize: 14,
-    borderRadius: 6,
-    padding: '8px 10px',
+    borderRadius: 4,
+    padding: '6px 8px',
     cursor: 'pointer',
+    '&:active': { backgroundColor: 'rgba(55,53,47,0.09)' },
   }),
   singleValue: (base) => ({ ...base, color: C.text }),
-  multiValue: (base) => ({ ...base, backgroundColor: C.accentSoft, borderRadius: 6 }),
-  multiValueLabel: (base) => ({ ...base, color: C.accentText }),
-  placeholder: (base) => ({ ...base, color: C.muted }),
+  multiValue: (base) => ({ ...base, backgroundColor: '#e3e2e0', borderRadius: 3 }),
+  multiValueLabel: (base) => ({ ...base, color: '#32302c' }),
+  placeholder: (base) => ({ ...base, color: C.faint }),
   input: (base) => ({ ...base, color: C.text }),
   indicatorSeparator: () => ({ display: 'none' }),
-  dropdownIndicator: (base) => ({ ...base, color: C.muted, padding: compact ? 6 : 8 }),
-  clearIndicator: (base) => ({ ...base, color: C.muted, padding: compact ? 6 : 8 }),
+  dropdownIndicator: (base) => ({ ...base, color: C.faint, padding: compact ? 4 : 6 }),
+  clearIndicator: (base) => ({ ...base, color: C.faint, padding: compact ? 4 : 6 }),
   noOptionsMessage: (base) => ({ ...base, color: C.muted, fontSize: 14 }),
 })
 
 export const inputStyle = (error = false) => ({
   width: '100%',
   boxSizing: 'border-box',
-  background: C.raised,
-  border: `1px solid ${error ? 'rgba(239,68,68,0.6)' : C.borderStrong}`,
-  borderRadius: 9,
-  padding: '10px 12px',
-  boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.25)',
+  background: '#ffffff',
+  border: `1px solid ${error ? 'rgba(212,76,71,0.6)' : C.borderStrong}`,
+  borderRadius: 6,
+  padding: '7px 10px',
+  boxShadow: 'none',
   color: C.text,
   fontSize: 14,
+  lineHeight: 1.5,
   outline: 'none',
   fontFamily: 'inherit',
 })
 
-export const labelStyle = { display: 'block', color: C.muted, fontSize: 13, fontWeight: 500, marginBottom: 7 }
+export const labelStyle = { display: 'block', color: C.muted, fontSize: 13, fontWeight: 500, marginBottom: 6 }
 
+// Notion buttons: flat, 6px corners, no gradients.
 export const btn = {
-  primary: { background: 'linear-gradient(180deg, #6b72e3 0%, #565dcf 100%)', color: '#fff', border: '1px solid rgba(255,255,255,0.10)', borderRadius: 9, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.20), 0 1px 2px rgba(0,0,0,0.45), 0 6px 18px -6px rgba(87,94,207,0.65)', letterSpacing: '-0.005em' },
-  ghost: { background: 'linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.025))', color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 9, padding: '9px 16px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.35)' },
-  danger: { background: 'linear-gradient(180deg, rgba(239,68,68,0.16), rgba(239,68,68,0.09))', color: '#fca5a5', border: '1px solid rgba(239,68,68,0.35)', borderRadius: 9, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.35)' },
-  icon: { background: 'transparent', color: C.muted, border: 'none', borderRadius: 7, width: 28, height: 28, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  primary: { background: '#2383e2', color: '#fff', border: '1px solid #2383e2', borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'inset 0 -1px 0 rgba(15,15,15,0.1), 0 1px 2px rgba(15,15,15,0.1)' },
+  ghost: { background: '#ffffff', color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'none' },
+  danger: { background: '#ffffff', color: '#d44c47', border: '1px solid rgba(212,76,71,0.35)', borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'none' },
+  icon: { background: 'transparent', color: C.faint, border: 'none', borderRadius: 4, width: 28, height: 28, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 }
 
 export function initials(name = '') {

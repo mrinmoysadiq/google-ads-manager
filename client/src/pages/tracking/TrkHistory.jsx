@@ -99,7 +99,7 @@ export default function TrkHistory() {
             <table style={{ borderCollapse: 'collapse', width: 'max-content', minWidth: 320 }}>
               <thead>
                 <tr>
-                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#1d1d21', zIndex: 1, minWidth: 180, paddingLeft: 18, fontSize: 10.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#7d7973' }}>Client</th>
+                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, minWidth: 180, paddingLeft: 18, fontSize: 12.5, fontWeight: 400, color: '#9b9a97' }}>Client</th>
                   {model.dayStats.map(d => {
                     const dt = parseYmd(d.date)
                     const isToday = d.date === today
@@ -121,7 +121,7 @@ export default function TrkHistory() {
               <tbody>
                 {model.grid.map(({ client, cells }) => (
                   <tr key={client.id}>
-                    <td style={{ ...td, position: 'sticky', left: 0, background: '#1d1d21', zIndex: 1, color: C.text, fontWeight: 500, whiteSpace: 'nowrap', paddingLeft: 18 }}>{client.name}</td>
+                    <td style={{ ...td, position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, color: C.text, fontWeight: 500, whiteSpace: 'nowrap', paddingLeft: 18 }}>{client.name}</td>
                     {cells.map((cell, i) => (
                       <td key={i} style={{ ...td, padding: 3, textAlign: 'center' }}>
                         <HistCell cell={cell} expected={client.expected}
@@ -143,10 +143,10 @@ const th = { padding: '14px 4px 12px', borderBottom: `1px solid ${C.border}`, co
 const td = { padding: '8px 12px', borderBottom: `1px solid ${C.hair}`, fontSize: 14 }
 
 const CELL = {
-  done: { bg: 'linear-gradient(180deg, rgba(108,196,150,0.55), rgba(108,196,150,0.38))', border: '1px solid rgba(108,196,150,0.35)', label: 'All working' },
-  broken: { bg: 'linear-gradient(180deg, rgba(224,122,111,0.60), rgba(224,122,111,0.42))', border: '1px solid rgba(224,122,111,0.40)', label: 'Broken found' },
-  partial: { bg: 'linear-gradient(135deg, rgba(212,168,95,0.45) 50%, rgba(212,168,95,0.12) 50%)', border: '1px solid rgba(212,168,95,0.30)', label: 'Partly checked' },
-  missed: { bg: 'rgba(255,255,255,0.03)', border: `1px solid ${C.brokenLine}`, label: 'Missed' },
+  done: { bg: '#dbeddb', border: '1px solid rgba(68,131,97,0.25)', label: 'All working' },
+  broken: { bg: '#ffe2dd', border: '1px solid rgba(212,76,71,0.3)', label: 'Broken found' },
+  partial: { bg: '#fdecc8', border: '1px solid rgba(203,145,47,0.3)', label: 'Partly checked' },
+  missed: { bg: 'rgba(55,53,47,0.027)', border: `1px solid ${C.brokenLine}`, label: 'Missed' },
   pending: { bg: 'transparent', border: `1px dashed ${C.borderStrong}`, label: 'Due later today' },
   none: { bg: 'transparent', label: '' },
 }
@@ -163,8 +163,8 @@ function HistCell({ cell, expected, onOpen }) {
   ].filter(Boolean).join(' · ')
   return (
     <button onClick={onOpen} title={title} aria-label={title}
-      style={{ width: 24, height: 24, borderRadius: 6, border: meta.border || 'none', background: meta.bg, cursor: 'pointer', padding: 0, position: 'relative', verticalAlign: 'middle', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)' }}>
-      {cell.late && <span style={{ position: 'absolute', top: -3, right: -3, width: 7, height: 7, borderRadius: '50%', background: C.open, border: '2px solid #1d1d21' }} />}
+      style={{ width: 24, height: 24, borderRadius: 6, border: meta.border || 'none', background: meta.bg, cursor: 'pointer', padding: 0, position: 'relative', verticalAlign: 'middle', boxShadow: 'inset 0 1px 0 rgba(55,53,47,0.072)' }}>
+      {cell.late && <span style={{ position: 'absolute', top: -3, right: -3, width: 7, height: 7, borderRadius: '50%', background: C.open, border: '2px solid #ffffff' }} />}
     </button>
   )
 }

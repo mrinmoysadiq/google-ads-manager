@@ -3,35 +3,32 @@ import toast from 'react-hot-toast'
 import SheetGrid from '../shared/SheetGrid'
 import ColumnsManager from '../shared/ColumnsManager'
 import { customPatch, layoutColumns, useSheetColumns, withCustom } from '../shared/sheetColumns'
-import { C, CHANGE_TYPES, LEVELS, initials, levelMeta, typeMeta } from '../shared/fbUi'
+import { C, CHANGE_TYPES, LEVELS, initials, levelMeta, typeMeta, tagStyle, tagName, TAGS } from '../shared/fbUi'
 import { NAME_KIND, PARENT_OF, nameOptions, parentsFor, useSavedNames } from '../shared/NameCombo'
 import { todayLocal, shortStamp } from '../../../utils/dates'
 import { PRIORITIES, STATUSES, dueInfo } from '../actions/actionUi'
 
 // Soft coloured tag, Airtable-style.
 const Pill = ({ color, children }) => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', padding: '1px 10px 1px 8px', borderRadius: 999,
-    background: `${color}1a`, boxShadow: `inset 0 0 0 1px ${color}33`, color, fontSize: 12.5, fontWeight: 600, lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-    <span style={{ width: 6, height: 6, borderRadius: '50%', background: color, flexShrink: 0 }} />{children}
-  </span>
+  <span style={tagStyle(color, { maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' })}>{children}</span>
 )
 
 // Stable colour per name, for client tiles and people.
-const HUES = ['#818cf8', '#60a5fa', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#2dd4bf', '#fb923c', '#f87171', '#38bdf8']
+const HUES = ['#337ea9', '#337ea9', '#448361', '#cb912f', '#c14c8a', '#9065b0', '#448361', '#d9730d', '#d44c47', '#337ea9']
 const hueOf = (name = '') => HUES[[...name].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7) % HUES.length]
 
 const ClientTag = ({ name }) => (
   <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 10, minWidth: 0 }}>
-    <span style={{ width: 24, height: 24, borderRadius: 7, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      background: `${hueOf(name)}24`, color: hueOf(name), fontSize: 10.5, fontWeight: 750, letterSpacing: '0.02em' }}>{initials(name)}</span>
-    <span style={{ fontWeight: 600, lineHeight: '24px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+    <span style={{ width: 22, height: 22, borderRadius: 4, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+      background: TAGS[tagName(hueOf(name))][1], color: TAGS[tagName(hueOf(name))][0], fontSize: 10.5, fontWeight: 600 }}>{initials(name)}</span>
+    <span style={{ fontWeight: 500, lineHeight: '22px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
   </span>
 )
 
 const Person = ({ name }) => (
   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
     <span style={{ width: 22, height: 22, borderRadius: '50%', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      background: `linear-gradient(135deg, ${hueOf(name)}, ${hueOf(name + '·')})`, color: '#111', fontSize: 9.5, fontWeight: 800 }}>{initials(name)}</span>
+      background: TAGS[tagName(hueOf(name))][1], color: TAGS[tagName(hueOf(name))][0], fontSize: 9.5, fontWeight: 600 }}>{initials(name)}</span>
     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name.split(/\s+/)[0]}</span>
   </span>
 )
@@ -91,7 +88,7 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'what_changed', label: 'Update', width: 340, type: 'longtext', placeholder: 'Type the update…', sticky: !showAccount,
       render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500 }}>{r.what_changed}</span> },
-    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#b3aea6' }}>{r.why_changed}</span> },
+    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#787774' }}>{r.why_changed}</span> },
     { key: 'date', label: 'Date', width: 118, type: 'date', render: r => <DateCell value={r.date} /> },
     { key: 'media_buyer', label: 'By', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.media_buyer} /> },
     { key: 'changes_made_to', label: 'Type', width: 186, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
@@ -99,8 +96,8 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     { key: 'change_level', label: 'Level', width: 120, type: 'select', options: LEVELS.map(l => ({ value: l.value, label: l.short })),
       render: r => <Pill color={levelMeta(r.change_level).color}>{levelMeta(r.change_level).short}</Pill> },
     nameCol('campaign_name', 'Campaign', 260, C.text),
-    nameCol('ad_set_name', 'Ad set', 240, '#c9c4bb'),
-    nameCol('ad_name', 'Ad', 230, '#bdb8ae'),
+    nameCol('ad_set_name', 'Ad set', 240, '#57564f'),
+    nameCol('ad_name', 'Ad', 230, '#787774'),
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [showAccount, accounts, buyers, me, names.items])
   const columns = useMemo(() => layoutColumns(defs, layout.cols), [defs, layout.cols])
@@ -138,11 +135,11 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
   const defs = useMemo(() => [
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'title', label: 'Action item', width: 340, type: 'longtext', placeholder: 'What does the client want?',
-      render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500, textDecorationLine: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.3)' }}>{r.title}</span> },
+      render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500, textDecorationLine: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(55,53,47,0.16)' }}>{r.title}</span> },
     { key: 'added_date', label: 'Added', width: 120, type: 'date', render: r => <DateCell value={r.added_date} /> },
     { key: 'due_date', label: 'Due', width: 160, type: 'date',
       render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text, fontWeight: d?.late ? 600 : 400 }}>{d?.label}</span> } },
-    { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#b3aea6' }}>{r.details}</span> },
+    { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#787774' }}>{r.details}</span> },
     { key: 'requested_date', label: 'Requested', width: 120, type: 'date', render: r => <DateCell value={r.requested_date} /> },
     { key: 'status', label: 'Status', width: 140, type: 'select', defaultHidden: true, options: STATUSES.map(s => ({ value: s.value, label: s.label })),
       render: r => { const s = STATUSES.find(x => x.value === r.status); return s ? <Pill color={s.color}>{s.label}</Pill> : null } },
