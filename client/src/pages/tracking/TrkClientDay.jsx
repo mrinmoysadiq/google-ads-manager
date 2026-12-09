@@ -96,9 +96,9 @@ export default function TrkClientDay({ clientId, clientName, date: startDate, on
 
   return (
     <div onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
-      style={{ position: 'fixed', inset: 0, zIndex: 1200, background: 'rgba(15,15,15,0.25)' }}>
+      style={{ position: 'fixed', inset: 0, zIndex: 1200, background: 'rgba(0,0,0,0.625)' }}>
       <aside role="dialog" aria-label={`${clientName} on ${longDate(date)}`}
-        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: 'min(640px, 100vw)', background: '#fff', boxShadow: C.shadowLg, display: 'flex', flexDirection: 'column' }}>
+        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: 'min(640px, 100vw)', background: '#252525', boxShadow: C.shadowLg, display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: '16px 24px 18px', borderBottom: `1px solid ${C.border}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
             <button onClick={() => setDate(d => addDays(d, -1))} aria-label="Previous day" title="Previous day (←)" style={navBtn}><Icon name="arrow" size={14} style={{ transform: 'scaleX(-1)' }} /></button>
@@ -118,7 +118,7 @@ export default function TrkClientDay({ clientId, clientName, date: startDate, on
   )
 }
 
-const navBtn = { ...btn.icon, width: 30, height: 30, color: C.muted, border: `1px solid ${C.border}`, borderRadius: 6, background: '#fff' }
+const navBtn = { ...btn.icon, width: 30, height: 30, color: C.muted, border: `1px solid ${C.border}`, borderRadius: 6, background: '#202020' }
 
 function StepResult({ step, check, issue, missed, onDelete }) {
   const working = check?.status === 'working'
@@ -127,8 +127,8 @@ function StepResult({ step, check, issue, missed, onDelete }) {
     working: { icon: 'check', color: C.working, bg: C.workingSoft, label: 'Working' },
     broken: { icon: 'x', color: C.broken, bg: C.brokenSoft, label: 'Broken' },
     issue: { icon: 'alert', color: C.open, bg: C.openSoft, label: 'Not re-checked · open issue' },
-    missed: { icon: 'x', color: C.faint, bg: 'rgba(55,53,47,0.06)', label: 'Not checked' },
-    todo: { icon: 'clock', color: C.faint, bg: 'rgba(55,53,47,0.06)', label: 'Not checked yet' },
+    missed: { icon: 'x', color: C.faint, bg: 'rgba(255,255,255,0.063)', label: 'Not checked' },
+    todo: { icon: 'clock', color: C.faint, bg: 'rgba(255,255,255,0.063)', label: 'Not checked yet' },
   }[state]
   return (
     <div style={{ padding: '16px 0', borderBottom: `1px solid ${C.border}`, display: 'grid', gridTemplateColumns: '28px 1fr', gap: 12 }}>
@@ -145,7 +145,7 @@ function StepResult({ step, check, issue, missed, onDelete }) {
           {check && <span>· {timeOf(check.checked_at)} by {check.checked_by}</span>}
           {check && onDelete && <button onClick={() => onDelete(check)} style={{ background: 'none', border: 'none', padding: 0, marginLeft: 6, color: C.brokenText, fontSize: 13, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>Delete</button>}
         </div>
-        {check?.note && <div style={{ marginTop: 10, color: C.text, fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap', background: '#f7f7f5', borderRadius: 6, padding: '8px 12px' }}>{check.note}</div>}
+        {check?.note && <div style={{ marginTop: 10, color: C.text, fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap', background: '#252525', borderRadius: 6, padding: '8px 12px' }}>{check.note}</div>}
         {step.kind === 'phone_match' && check?.numbers && <div style={{ marginTop: 10 }}><NumbersTable numbers={check.numbers} shots={check.shots} /></div>}
         {step.kind !== 'phone_match' && check?.shots?.length > 0 && <div style={{ marginTop: 10 }}><Thumbs shots={check.shots} size={84} /></div>}
         {check?.issue_fixed && (

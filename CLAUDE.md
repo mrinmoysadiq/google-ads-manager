@@ -426,7 +426,11 @@ PATCH  /settings
 - A new built-in field needs an entry in `BUILTINS`, a def in `LogSheets.jsx` and an `L.shows(key)` guard in its drawer.
 - Action items have read-only **Added by** (`created_by`) and **Done by** (`completed_by`, with the completion date) columns,
   set by the server from the signed-in user. They're `SHEET_ONLY` in `sheet-columns.js` (no form toggle; defs use `editable: false`).
-  Board cards show both names too. Completing an item never fills the change's Why.
+  Board cards show both names too.
+- Action items have their own **Why** (`why` column, built-in sheet column after Notes, drawer field). It is linked to the change the item
+  logs: marking done seeds the change's Why from it (`changeSeedFromAction`; the server falls back to it when the change has no
+  `why_changed` key), editing the item's Why updates the linked change, and editing the change's Why (`PATCH /change-log/:id`) updates the
+  item. The change-log pages mirror this in local state (`upsertAction` / `syncWhyToAction`). Nothing else is copied into the Why.
 
 ## 6c. Tracking check (`/tracking`)
 
@@ -580,26 +584,23 @@ Vite proxies `/api` requests to the server in dev mode (configured in `client/vi
 
 ## 11. Design System
 
-Two themes, chosen by route (`isLightPath` in `client/src/utils/theme.js`; App.jsx toggles `body.theme-light`):
+Every page uses **Notion's dark palette**: page `#191919`, cards `#202020`, popovers / raised fills `#252525`,
+text `#e3e2e0`, muted `#a6a5a1`, faint `#8b8a86`, hairlines `rgba(255,255,255,0.094)` / `0.16`, hover `rgba(255,255,255,0.055)`.
+No glows, gradients or lift-on-hover (`.pm-ambient` is hidden, `.pm-lift` only changes border/background).
 
-**Light, Notion-style — Meta (`/facebook`), Google (`/google`, `/checklist`, `/complete`) and Tracking (`/tracking`):**
+**Meta (`/facebook`), Google (`/google`, `/checklist`, `/complete`) and Tracking (`/tracking`)** also get `body.theme-notion`
+(`isNotionPath` in `client/src/utils/theme.js`; App.jsx toggles it): serif page titles, blue focus rings, larger small text.
 - Tokens live in `pages/facebook/shared/fbUi.js` (`C`, `btn`, `inputStyle`, `selectStyles`, `TAGS` / `tagStyle(color)`);
-  `gUi.js` and `trkUi.js` re-export / extend them. Never hardcode dark colours in these modules.
-- White page, text `#37352f`, muted `#787774`, faint `#9b9a97`, hairlines `rgba(55,53,47,0.09)` / `0.16`, hover `rgba(55,53,47,0.06)`,
-  accent `#2383e2`, green `#448361`, red `#d44c47`, yellow `#cb912f`. Pills are Notion tags (`tagStyle`), page titles are serif
-  (`C.serif`; every `h1` on light pages is serif via `index.css`), corners 4–8px, no glows / gradients, popovers use `C.shadowLg`.
-- Shared chrome: `components/ModuleChrome.jsx` (flat tab bar, `PageHeader`, `HubHero`, `HubCard`). `Navbar` and `DateInput`
-  are shared with dark modules and switch on the route / `body.theme-light`.
+  `gUi.js` and `trkUi.js` re-export / extend them. Never hardcode light colours in these modules.
+- Accent `#2383e2`; status text green `#529e72`, red `#df5452`, yellow `#ca9849`, blue `#529cca`, purple `#9d68d3`, orange `#c77d48`, pink `#d15796`.
+  Tags are Notion dark select colours (`TAGS`: light text on `#373737`, `#2b593f`, `#6e3630`, …); `tagName` also maps older stored hexes.
+  Inputs are translucent (`rgba(255,255,255,0.055)`), popovers use `C.shadowLg` (a white hairline ring + dark shadow).
+- Shared chrome: `components/ModuleChrome.jsx` (flat tab bar, `PageHeader`, `HubHero`, `HubCard`). `Navbar`, `DateInput` and the toasts are shared by every module.
 
-**Dark — Home, Outreach, LinkedIn, Admin, Profile.** Key colors:
-- Background: `#1b1b1b` (page), `#242424` (cards), `#2a2a2a` (inputs)
-- Brand/accent: `#575ECF` (indigo/purple)
-- Text primary: `#c5c1b9`
-- Text muted: `#8a8680`
-- Borders: `rgba(255,255,255,0.08)` (cards), `rgba(255,255,255,0.12)` (inputs)
-- Success: `#22c55e`, Warning: `#f59e0b`, Error: `#ef4444`, Info: `#3b82f6`
+**Home, Outreach, LinkedIn, Admin, Profile** keep their own components and the indigo accent `#575ECF`, on the same Notion dark greys
+(`#191919` page, `#202020` cards, `#252525` inputs, text `#e3e2e0`, muted `#a6a5a1`). Status colours: success `#22c55e`, warning `#f59e0b`, error `#ef4444`.
 
-All inline styles (no Tailwind for most components built after the initial scaffold). Use the color values above to stay consistent.
+All inline styles (no Tailwind for most components built after the initial scaffold). Use the colour values above to stay consistent.
 
 ---
 

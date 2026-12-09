@@ -4,7 +4,7 @@ import { DEFAULT_CHANNEL_COLOR } from '../../channels'
 import { relDays, daysAgo } from './boardModel'
 import { leadTitle, leadSubtitle } from '../../leadDisplay'
 
-const MUTED = '#8a8680'
+const MUTED = '#a6a5a1'
 
 const Icon = ({ d, size = 14 }) => (
   <svg width={size} height={size} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -47,7 +47,7 @@ function FollowUpChip({ lead, s, active, onOpen }) {
   const styles = {
     overdue: { color: '#ef4444', bg: 'rgba(239,68,68,0.14)', text: `Overdue ${s.overdueDays}d` },
     today: { color: '#f59e0b', bg: 'rgba(245,158,11,0.14)', text: 'Due today' },
-    upcoming: { color: '#c5c1b9', bg: 'rgba(255,255,255,0.06)', text: s.followupIn === 1 ? 'Tomorrow' : fmtDate(lead.next_followup_date) },
+    upcoming: { color: '#e3e2e0', bg: 'rgba(255,255,255,0.06)', text: s.followupIn === 1 ? 'Tomorrow' : fmtDate(lead.next_followup_date) },
     none: { color: MUTED, bg: 'transparent', text: 'Set follow-up' },
   }[s.followup]
   return (
@@ -90,7 +90,7 @@ function LastActivity({ lead, s, channelColors }) {
       </span>
     )
   }
-  return <span className="text-[11px]" style={{ color: '#555' }}>No touches yet</span>
+  return <span className="text-[11px]" style={{ color: '#8b8a86' }}>No touches yet</span>
 }
 
 // Touchpoint progress as dots (filled up to the last one logged); opens the notes quick view
@@ -144,7 +144,7 @@ function KanbanCard({ lead, s, slots, compact, showSpecialist, channelColors, me
       style={{
         opacity: isDragging ? 0.4 : 1,
         padding: compact ? '8px 10px' : '10px 12px',
-        backgroundColor: '#2a2a2a',
+        backgroundColor: '#252525',
         // Tinted by lead source: a wash of the source colour plus a solid left edge
         backgroundImage: sourceColor ? `linear-gradient(${sourceColor}1a, ${sourceColor}1a)` : undefined,
         border: '1px solid rgba(255,255,255,0.06)',
@@ -160,7 +160,7 @@ function KanbanCard({ lead, s, slots, compact, showSpecialist, channelColors, me
           {s.daysInStage !== null && (
             <span
               className="text-[10px] shrink-0"
-              style={{ color: s.cold ? '#f59e0b' : '#666' }}
+              style={{ color: s.cold ? '#f59e0b' : '#8b8a86' }}
               title={`In "${lead.status}" since ${fmtDate(lead.status_updated_at)}`}
             >
               {s.daysInStage <= 0 ? 'moved today' : `${s.daysInStage}d in stage`}
@@ -206,7 +206,7 @@ function KanbanCard({ lead, s, slots, compact, showSpecialist, channelColors, me
       </div>
 
       {showSpecialist && lead.specialist_names && !compact && (
-        <p className="text-[10px] mt-1 truncate" style={{ color: '#666' }}>{lead.specialist_names}</p>
+        <p className="text-[10px] mt-1 truncate" style={{ color: '#8b8a86' }}>{lead.specialist_names}</p>
       )}
     </div>
   )

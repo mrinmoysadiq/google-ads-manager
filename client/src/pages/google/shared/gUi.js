@@ -8,11 +8,11 @@ export const C = { ...BASE, google: '#4285F4' }
 
 // Change levels, from broadest to narrowest. `fields` = which name inputs make sense at that level.
 export const LEVELS = [
-  { value: 'Account', short: 'Account', color: '#d44c47', fields: [] },
-  { value: 'Campaign', short: 'Campaign', color: '#337ea9', fields: ['campaign_name'] },
-  { value: 'Ad group', short: 'Ad group', color: '#9065b0', fields: ['campaign_name', 'ad_group_name'] },
-  { value: 'Ad / asset', short: 'Ad / asset', color: '#cb912f', fields: ['campaign_name', 'ad_group_name', 'ad_name'] },
-  { value: 'Keyword', short: 'Keyword', color: '#448361', fields: ['campaign_name', 'ad_group_name', 'ad_name'] },
+  { value: 'Account', short: 'Account', color: '#df5452', fields: [] },
+  { value: 'Campaign', short: 'Campaign', color: '#529cca', fields: ['campaign_name'] },
+  { value: 'Ad group', short: 'Ad group', color: '#9d68d3', fields: ['campaign_name', 'ad_group_name'] },
+  { value: 'Ad / asset', short: 'Ad / asset', color: '#ca9849', fields: ['campaign_name', 'ad_group_name', 'ad_name'] },
+  { value: 'Keyword', short: 'Keyword', color: '#529e72', fields: ['campaign_name', 'ad_group_name', 'ad_name'] },
 ]
 export const levelMeta = (value) =>
   LEVELS.find(l => l.value === value) || { value, short: value || '—', color: C.muted, fields: ['campaign_name', 'ad_group_name', 'ad_name'] }
@@ -20,35 +20,35 @@ export const levelMeta = (value) =>
 // Google campaign types. PMax uses asset groups instead of ad groups.
 export const CAMPAIGN_TYPES = [
   { value: 'Search', short: 'Search', color: '#4285F4' },
-  { value: 'Performance Max', short: 'PMax', color: '#9065b0' },
-  { value: 'Demand Gen', short: 'Demand Gen', color: '#c14c8a' },
+  { value: 'Performance Max', short: 'PMax', color: '#9d68d3' },
+  { value: 'Demand Gen', short: 'Demand Gen', color: '#d15796' },
   { value: 'Display', short: 'Display', color: '#34A853' },
   { value: 'Video', short: 'Video', color: '#EA4335' },
   { value: 'Shopping', short: 'Shopping', color: '#FBBC05' },
-  { value: 'App', short: 'App', color: '#448361' },
+  { value: 'App', short: 'App', color: '#529e72' },
 ]
 export const campaignTypeMeta = (value) => CAMPAIGN_TYPES.find(t => t.value === value) || { value, short: value || '—', color: C.muted }
 export const isPmax = (type) => type === 'Performance Max'
 
 export const CHANGE_TYPES = [
-  { value: 'Budget', icon: '$', color: '#448361', numeric: true },
-  { value: 'Bidding / Target', icon: '⇡', color: '#c14c8a', numeric: true },
-  { value: 'Keywords', icon: '#', color: '#337ea9' },
-  { value: 'Negative keywords', icon: '⊘', color: '#d44c47' },
-  { value: 'Search terms', icon: '⌕', color: '#337ea9' },
-  { value: 'Ads & assets', icon: '▣', color: '#cb912f' },
-  { value: 'Audiences', icon: '◎', color: '#9065b0' },
-  { value: 'Locations & schedule', icon: '◷', color: '#d9730d' },
-  { value: 'Devices', icon: '▯', color: '#448361' },
-  { value: 'Conversion tracking', icon: '◆', color: '#448361' },
-  { value: 'Landing page', icon: '⌂', color: '#337ea9' },
-  { value: 'Campaign settings', icon: '⚙', color: '#337ea9' },
-  { value: 'Pause / enable', icon: '❚❚', color: '#5f5e5b' },
-  { value: 'Other', icon: '…', color: '#5f5e5b' },
+  { value: 'Budget', icon: '$', color: '#529e72', numeric: true },
+  { value: 'Bidding / Target', icon: '⇡', color: '#d15796', numeric: true },
+  { value: 'Keywords', icon: '#', color: '#529cca' },
+  { value: 'Negative keywords', icon: '⊘', color: '#df5452' },
+  { value: 'Search terms', icon: '⌕', color: '#529cca' },
+  { value: 'Ads & assets', icon: '▣', color: '#ca9849' },
+  { value: 'Audiences', icon: '◎', color: '#9d68d3' },
+  { value: 'Locations & schedule', icon: '◷', color: '#c77d48' },
+  { value: 'Devices', icon: '▯', color: '#529e72' },
+  { value: 'Conversion tracking', icon: '◆', color: '#529e72' },
+  { value: 'Landing page', icon: '⌂', color: '#529cca' },
+  { value: 'Campaign settings', icon: '⚙', color: '#529cca' },
+  { value: 'Pause / enable', icon: '❚❚', color: '#a6a5a1' },
+  { value: 'Other', icon: '…', color: '#a6a5a1' },
 ]
 export const typeMeta = (value) => CHANGE_TYPES.find(t => t.value === value) || { value, icon: '…', color: C.muted }
 
-export const FOLDER_COLORS = ['#2383e2', '#4285F4', '#448361', '#cb912f', '#d44c47', '#c14c8a', '#448361', '#9065b0', '#d9730d', '#5f5e5b']
+export const FOLDER_COLORS = ['#2383e2', '#4285F4', '#529e72', '#ca9849', '#df5452', '#d15796', '#529e72', '#9d68d3', '#c77d48', '#a6a5a1']
 export const folderColor = (f) => f?.color || f?.folder_color || C.accent
 
 // Account options grouped by folder for react-select. Accounts outside any folder come last.

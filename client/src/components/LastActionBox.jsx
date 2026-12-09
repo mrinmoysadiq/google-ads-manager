@@ -24,34 +24,34 @@ export default function LastActionBox({ account, section }) {
 
   if (loading) {
     return (
-      <div className="rounded-lg p-4 mb-5 animate-pulse" style={{ backgroundColor: '#f1f1ef' }}>
-        <div className="h-4 rounded w-48 mb-2" style={{ backgroundColor: 'rgba(55,53,47,0.09)' }}></div>
-        <div className="h-3 rounded w-full" style={{ backgroundColor: 'rgba(55,53,47,0.06)' }}></div>
+      <div className="rounded-lg p-4 mb-5 animate-pulse" style={{ backgroundColor: '#2a2a2a' }}>
+        <div className="h-4 rounded w-48 mb-2" style={{ backgroundColor: 'rgba(255,255,255,0.095)' }}></div>
+        <div className="h-3 rounded w-full" style={{ backgroundColor: 'rgba(255,255,255,0.063)' }}></div>
       </div>
     )
   }
 
   return (
-    <div className="rounded-lg p-4 mb-5" style={{ backgroundColor: '#f1f1ef' }}>
+    <div className="rounded-lg p-4 mb-5" style={{ backgroundColor: '#2a2a2a' }}>
       <div className="flex items-start gap-2">
         <div className="mt-0.5">
-          <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ color: '#5f5e5b' }}>
+          <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ color: '#a6a5a1' }}>
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-sm mb-1" style={{ color: '#37352f' }}>
+          <p className="font-semibold text-sm mb-1" style={{ color: '#e3e2e0' }}>
             Last Action on This Account — {section}
           </p>
           {lastAction ? (
-            <p className="text-sm leading-relaxed" style={{ color: '#37352f' }}>
+            <p className="text-sm leading-relaxed" style={{ color: '#e3e2e0' }}>
               By <strong>{lastAction.team_member}</strong> on {fmtDate(lastAction.date)}
               {lastAction.changes_made_note && (
                 <>: {lastAction.changes_made_note.substring(0, 200)}{lastAction.changes_made_note.length > 200 ? '…' : ''}</>
               )}
             </p>
           ) : (
-            <p className="text-sm italic" style={{ color: '#5f5e5b' }}>
+            <p className="text-sm italic" style={{ color: '#a6a5a1' }}>
               No previous actions recorded for this account.
             </p>
           )}

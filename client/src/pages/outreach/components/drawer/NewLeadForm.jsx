@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FieldGrid, GroupHeading, groupFields, fieldValue, isEmptyFieldValue } from '../LeadFields'
 
-const MUTED = '#8a8680'
+const MUTED = '#a6a5a1'
 
 // What you need to get a lead into the pipeline; everything else can wait. Laid out in pairs:
 // who + company, how to reach them, where they came from + when to follow up, then owners.
@@ -28,8 +28,8 @@ function MoreGroup({ group, values, customValues, gridProps }) {
         className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-white/[0.04]"
         style={{ border: '1px solid rgba(255,255,255,0.08)' }}
       >
-        <span className="text-xs font-semibold" style={{ color: '#c5c1b9' }}>{open ? '−' : '+'} {group.title}</span>
-        {!open && <span className="text-[11px] truncate" style={{ color: '#666' }}>{names}</span>}
+        <span className="text-xs font-semibold" style={{ color: '#e3e2e0' }}>{open ? '−' : '+'} {group.title}</span>
+        {!open && <span className="text-[11px] truncate" style={{ color: '#8b8a86' }}>{names}</span>}
       </button>
       {open && (
         <div style={{ padding: '14px 2px 4px' }}>
@@ -69,7 +69,7 @@ export default function NewLeadForm({
               <Link to="/outreach/admin#fields" style={{ color: '#575ECF', fontSize: '12px', fontWeight: 500, textDecoration: 'none' }}>⚙ Edit fields</Link>
             )}
           </GroupHeading>
-          <p className="text-[11px] -mt-1 mb-3" style={{ color: '#666' }}>Add at least a name, company, email or phone — the rest can come later.</p>
+          <p className="text-[11px] -mt-1 mb-3" style={{ color: '#8b8a86' }}>Add at least a name, company, email or phone — the rest can come later.</p>
           <FieldGrid fields={essentials} values={values} customValues={customValues} live {...gridProps} />
         </section>
 
@@ -93,7 +93,7 @@ export default function NewLeadForm({
         )}
         <div className="flex items-center gap-2">
           <button type="button" onClick={onCancel} className="rounded-lg px-3 py-2 text-sm" style={{ color: MUTED }}>Cancel</button>
-          <span className="flex-1 text-[10px] text-right" style={{ color: '#555' }}>⌘↵ create · ⇧⌘↵ & add another</span>
+          <span className="flex-1 text-[10px] text-right" style={{ color: '#8b8a86' }}>⌘↵ create · ⇧⌘↵ & add another</span>
           <button
             type="button"
             onClick={() => onSubmit(true)}

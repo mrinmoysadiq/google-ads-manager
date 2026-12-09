@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Component, useEffect } from 'react'
-import { isLightPath } from './utils/theme'
+import { isNotionPath } from './utils/theme'
 import { Toaster } from 'react-hot-toast'
 import Navbar from './components/Navbar'
 import TrkToday from './pages/tracking/TrkToday'
@@ -41,10 +41,10 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ minHeight: '100vh', background: '#1b1b1b', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px', padding: '24px' }}>
+        <div style={{ minHeight: '100vh', background: '#191919', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px', padding: '24px' }}>
           <div style={{ color: '#ef4444', fontSize: '48px' }}>⚠</div>
-          <h2 style={{ color: '#c5c1b9', fontSize: '18px', fontWeight: 700, margin: 0 }}>Something went wrong</h2>
-          <p style={{ color: '#8a8680', fontSize: '13px', margin: 0, textAlign: 'center', maxWidth: '360px' }}>
+          <h2 style={{ color: '#e3e2e0', fontSize: '18px', fontWeight: 700, margin: 0 }}>Something went wrong</h2>
+          <p style={{ color: '#a6a5a1', fontSize: '13px', margin: 0, textAlign: 'center', maxWidth: '360px' }}>
             {this.state.error?.message || 'An unexpected error occurred.'}
           </p>
           <button
@@ -78,12 +78,12 @@ function AdminRoute({ children }) {
 export default function App() {
   const location = useLocation();
   const isLogin = location.pathname === '/login';
-  const light = isLightPath(location.pathname);
-  useEffect(() => { document.body.classList.toggle('theme-light', light); }, [light]);
+  const notion = isNotionPath(location.pathname);
+  useEffect(() => { document.body.classList.toggle('theme-notion', notion); }, [notion]);
 
   return (
     <ErrorBoundary>
-    <div className={light ? 'min-h-screen' : 'min-h-screen bg-[#1b1b1b]'} style={light ? { background: '#ffffff' } : undefined}>
+    <div className="min-h-screen" style={{ background: '#191919' }}>
       {!isLogin && <Navbar />}
       <main className="pt-0">
         <Routes>
@@ -148,8 +148,9 @@ export default function App() {
         toastOptions={{
           duration: 3000,
           style: {
-            background: '#1f2937',
-            color: '#f9fafb',
+            background: '#252525',
+            color: '#e3e2e0',
+            boxShadow: 'rgba(255,255,255,0.094) 0 0 0 1px, rgba(0,0,0,0.5) 0 9px 24px',
             borderRadius: '8px',
             fontSize: '14px',
           },

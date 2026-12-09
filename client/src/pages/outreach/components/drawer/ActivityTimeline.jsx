@@ -9,7 +9,7 @@ import ChannelSelect from '../ChannelSelect'
 import { inputClass } from '../LeadFields'
 import DateInput from '../../../../components/DateInput'
 
-const MUTED = '#8a8680'
+const MUTED = '#a6a5a1'
 const KINDS = {
   touchpoint: { label: 'Touchpoints', color: '#14b8a6' },
   reply: { label: 'Replies', color: '#a855f7' },
@@ -38,7 +38,7 @@ function Block({ label, children }) {
   return (
     <div className="mt-1.5">
       {label && <p className="text-[10px] uppercase tracking-wide mb-0.5" style={{ color: MUTED }}>{label}</p>}
-      <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words" style={{ color: '#c5c1b9' }}>{children}</p>
+      <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words" style={{ color: '#e3e2e0' }}>{children}</p>
     </div>
   )
 }
@@ -50,7 +50,7 @@ function Card({ kind, children }) {
   return (
     <div className="relative pl-4">
       <span className="absolute left-0 top-3 w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
-      <div className="rounded-lg px-3 py-2.5" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.06)', borderLeft: `2px solid ${color}66` }}>
+      <div className="rounded-lg px-3 py-2.5" style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.06)', borderLeft: `2px solid ${color}66` }}>
         {children}
       </div>
     </div>
@@ -251,7 +251,7 @@ export default function ActivityTimeline({ lead, stages, onChanged }) {
             className="text-[11px] font-medium rounded-full px-2.5 py-0.5 disabled:opacity-40"
             style={filter === key
               ? { color: '#fff', backgroundColor: color, border: `1px solid ${color}` }
-              : { color: '#c5c1b9', backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
+              : { color: '#e3e2e0', backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
           >
             {label} <span style={{ opacity: 0.7 }}>{n}</span>
           </button>
@@ -259,7 +259,7 @@ export default function ActivityTimeline({ lead, stages, onChanged }) {
       </div>
 
       {shown.length === 0 ? (
-        <p className="text-sm text-center py-8" style={{ color: '#555' }}>
+        <p className="text-sm text-center py-8" style={{ color: '#8b8a86' }}>
           {items.length === 0 ? 'No activity yet — log the first touchpoint above.' : 'Nothing of this type yet.'}
         </p>
       ) : (

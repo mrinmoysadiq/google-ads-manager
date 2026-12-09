@@ -7,7 +7,7 @@ import { FollowUpMenu } from '../kanban/CardMenus'
 import { useDismiss } from '../kanban/useAnchored'
 import { leadTitle, leadSubtitle } from '../../leadDisplay'
 
-const MUTED = '#8a8680'
+const MUTED = '#a6a5a1'
 
 // ─── Stage picker ─────────────────────────────────────────────────────────────
 
@@ -40,7 +40,7 @@ export function StatusBadge({ status, onChange, stages = [] }) {
       </button>
       {open && (
         <div style={{
-          position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 200, backgroundColor: '#2a2a2a',
+          position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 200, backgroundColor: '#252525',
           border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '4px', minWidth: '240px',
           maxHeight: '360px', overflowY: 'auto', boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
         }}>
@@ -56,7 +56,7 @@ export function StatusBadge({ status, onChange, stages = [] }) {
                 style={{
                   display: 'flex', alignItems: 'center', gap: '8px', width: '100%', textAlign: 'left', padding: '6px 10px',
                   borderRadius: '6px', border: 'none', backgroundColor: s === status ? 'rgba(87,94,207,0.15)' : undefined,
-                  color: '#c5c1b9', fontSize: '13px', cursor: 'pointer', fontWeight: s === status ? 600 : 400,
+                  color: '#e3e2e0', fontSize: '13px', cursor: 'pointer', fontWeight: s === status ? 600 : 400,
                 }}
               >
                 <span style={{ width: 8, height: 8, borderRadius: 999, backgroundColor: c.dot, flexShrink: 0 }} />
@@ -79,7 +79,7 @@ function FollowUpChip({ lead, closed, onSet }) {
   const tone = !date || closed ? { color: MUTED, bg: 'transparent', text: date ? `Follow-up ${fmtDate(date)}` : 'Set follow-up' }
     : inDays < 0 ? { color: '#ef4444', bg: 'rgba(239,68,68,0.14)', text: `Overdue ${-inDays}d` }
     : inDays === 0 ? { color: '#f59e0b', bg: 'rgba(245,158,11,0.14)', text: 'Due today' }
-    : { color: '#c5c1b9', bg: 'rgba(255,255,255,0.06)', text: inDays === 1 ? 'Follow-up tomorrow' : `Follow-up ${fmtDate(date)}` }
+    : { color: '#e3e2e0', bg: 'rgba(255,255,255,0.06)', text: inDays === 1 ? 'Follow-up tomorrow' : `Follow-up ${fmtDate(date)}` }
   return (
     <>
       <button
@@ -133,7 +133,7 @@ function ContactPill({ icon, label, href, copyValue, copyLabel }) {
         target={href.startsWith('http') ? '_blank' : undefined}
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1.5 px-2 py-1 text-xs hover:bg-white/[0.06] max-w-[220px]"
-        style={{ color: '#c5c1b9' }}
+        style={{ color: '#e3e2e0' }}
         title={label}
       >
         <span style={{ color: MUTED }}><Icon d={icon} /></span>
@@ -178,8 +178,8 @@ function MoreMenu({ onCopySummary, onDelete }) {
       </button>
       {open && (
         <div className="absolute right-0 top-full mt-1 z-[70] w-48 rounded-lg p-1" role="menu"
-          style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
-          <button type="button" role="menuitem" className={item} style={{ color: '#c5c1b9' }} onClick={() => { close(); onCopySummary() }}>
+          style={{ backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
+          <button type="button" role="menuitem" className={item} style={{ color: '#e3e2e0' }} onClick={() => { close(); onCopySummary() }}>
             Copy summary
           </button>
           <button type="button" role="menuitem" className={item} style={{ color: '#ef4444' }} onClick={() => { close(); onDelete() }}>
@@ -215,8 +215,8 @@ function GlanceStrip({ lead, maxTouchpoints }) {
   const added = (lead.created_at || '').slice(0, 10)
   const item = (label, value, color) => (
     <span className="whitespace-nowrap">
-      <span style={{ color: '#666' }}>{label} </span>
-      <span style={{ color: color || '#c5c1b9' }}>{value}</span>
+      <span style={{ color: '#8b8a86' }}>{label} </span>
+      <span style={{ color: color || '#e3e2e0' }}>{value}</span>
     </span>
   )
   return (
@@ -302,7 +302,7 @@ export default function DrawerHeader({ lead, stages, maxTouchpoints, nav, switch
       <div className="flex items-center gap-2 flex-wrap mt-2.5">
         <StatusBadge status={lead.status} onChange={onStatusChange} stages={stages} />
         <FollowUpChip lead={lead} closed={closed} onSet={onFollowUp} />
-        <span className="text-[11px]" style={{ color: '#666' }}>
+        <span className="text-[11px]" style={{ color: '#8b8a86' }}>
           {inStage !== null && (inStage <= 0 ? 'Moved today' : `${inStage}d in stage`)}
           {specialistNames && ` · ${specialistNames}`}
         </span>

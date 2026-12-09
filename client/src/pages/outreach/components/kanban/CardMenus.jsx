@@ -21,7 +21,7 @@ function MenuShell({ anchor, onClose, label, children }) {
       className="fixed z-[60] rounded-xl overflow-y-auto p-1"
       style={{
         width: WIDTH, left: pos.left, top: pos.top, bottom: pos.bottom, maxHeight: Math.min(pos.maxHeight, 420),
-        backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 16px 40px rgba(0,0,0,0.5)',
+        backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 16px 40px rgba(0,0,0,0.5)',
       }}
     >
       {children}
@@ -37,16 +37,16 @@ function Item({ onClick, active, children, hint }) {
       role="menuitem"
       onClick={onClick}
       className="w-full flex items-center justify-between gap-2 text-left text-[13px] px-2.5 py-1.5 rounded-md hover:bg-white/[0.06]"
-      style={{ color: '#c5c1b9', backgroundColor: active ? 'rgba(87,94,207,0.18)' : undefined }}
+      style={{ color: '#e3e2e0', backgroundColor: active ? 'rgba(87,94,207,0.18)' : undefined }}
     >
       <span className="flex items-center gap-2 min-w-0">{children}</span>
-      {hint && <span className="text-[11px] shrink-0" style={{ color: '#8a8680' }}>{hint}</span>}
+      {hint && <span className="text-[11px] shrink-0" style={{ color: '#a6a5a1' }}>{hint}</span>}
     </button>
   )
 }
 
 const Heading = ({ children }) => (
-  <p className="text-[10px] uppercase tracking-wide font-semibold px-2.5 pt-2 pb-1" style={{ color: '#8a8680' }}>{children}</p>
+  <p className="text-[10px] uppercase tracking-wide font-semibold px-2.5 pt-2 pb-1" style={{ color: '#a6a5a1' }}>{children}</p>
 )
 
 // Set or clear the next follow-up date in one click
@@ -68,7 +68,7 @@ export function FollowUpMenu({ lead, anchor, onClose, onSet }) {
           defaultValue={lead.next_followup_date || ''}
           onChange={e => e.target.value && set(e.target.value)}
           className="w-full rounded-md px-2 py-1 text-[13px] focus:outline-none"
-          style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', color: '#c5c1b9', colorScheme: 'dark' }}
+          style={{ backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', color: '#e3e2e0', colorScheme: 'dark' }}
         />
       </div>
       {lead.next_followup_date && (

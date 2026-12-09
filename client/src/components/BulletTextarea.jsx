@@ -133,7 +133,7 @@ export default function BulletTextarea({
           style={
             onBulletLine
               ? { backgroundColor: 'rgba(87,94,207,0.18)', color: '#575ECF', border: '1px solid rgba(87,94,207,0.45)' }
-              : { backgroundColor: '#2a2a2a', color: '#8a8680', border: '1px solid rgba(255,255,255,0.1)' }
+              : { backgroundColor: '#252525', color: '#a6a5a1', border: '1px solid rgba(255,255,255,0.1)' }
           }
           onMouseEnter={e => { if (!onBulletLine) e.currentTarget.style.borderColor = '#575ECF' }}
           onMouseLeave={e => { if (!onBulletLine) e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)' }}
@@ -149,7 +149,7 @@ export default function BulletTextarea({
           </svg>
           Bullets
         </button>
-        <span className="text-xs text-[#8a8680] self-center hidden sm:inline">
+        <span className="text-xs text-[#a6a5a1] self-center hidden sm:inline">
           Select text → click Bullets, or click to toggle on current line
         </span>
       </div>

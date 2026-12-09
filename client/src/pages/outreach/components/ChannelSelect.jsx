@@ -113,10 +113,10 @@ export default function ChannelSelect({ value, onChange, error = false, placehol
           aria-label="Manage channels"
           style={{
             flexShrink: 0, width: 36, height: 36, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', color: '#8a8680', cursor: 'pointer',
+            backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.1)', color: '#a6a5a1', cursor: 'pointer',
           }}
-          onMouseEnter={e => { e.currentTarget.style.color = '#c5c1b9'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)' }}
-          onMouseLeave={e => { e.currentTarget.style.color = '#8a8680'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)' }}
+          onMouseEnter={e => { e.currentTarget.style.color = '#e3e2e0'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)' }}
+          onMouseLeave={e => { e.currentTarget.style.color = '#a6a5a1'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)' }}
         >
           <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.732-6.732a2.5 2.5 0 113.536 3.536L12.536 16.536 8 18l1.464-4.536z" />

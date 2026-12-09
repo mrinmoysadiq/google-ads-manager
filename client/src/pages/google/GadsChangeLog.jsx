@@ -67,7 +67,7 @@ function Popover({ label, active, align = 'left', width = 300, children }) {
       {open && (
         <div style={{ ...(window.innerWidth < 640
             ? { position: 'fixed', left: 16, right: 16, top: (ref.current?.getBoundingClientRect().bottom || 0) + 6 }
-            : { position: 'absolute', top: 'calc(100% + 6px)', [align]: 0, width }), background: '#f7f7f5', border: `1px solid ${C.borderStrong}`, borderRadius: 8, boxShadow: '0 18px 48px rgba(15,15,15,0.11)', padding: 16, zIndex: 50 }}>
+            : { position: 'absolute', top: 'calc(100% + 6px)', [align]: 0, width }), background: '#252525', border: `1px solid ${C.borderStrong}`, borderRadius: 8, boxShadow: '0 18px 48px rgba(0,0,0,0.275)', padding: 16, zIndex: 50 }}>
           {typeof children === 'function' ? children(() => setOpen(false)) : children}
         </div>
       )}
@@ -77,7 +77,7 @@ function Popover({ label, active, align = 'left', width = 300, children }) {
 
 function ActiveChip({ onRemove, children }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 6px 5px 12px', borderRadius: 999, background: 'rgba(55,53,47,0.054)', color: C.text, fontSize: 13.5 }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 6px 5px 12px', borderRadius: 999, background: 'rgba(255,255,255,0.057)', color: C.text, fontSize: 13.5 }}>
       {children}
       <button onClick={onRemove} aria-label="Remove filter" style={{ ...btn.icon, width: 22, height: 22, borderRadius: 999, fontSize: 16 }}>×</button>
     </span>
@@ -224,6 +224,12 @@ export default function GadsChangeLog() {
     setActions(prev => prev.some(i => i.id === saved.id) ? prev.map(i => i.id === saved.id ? saved : i) : [saved, ...prev])
     // Reopened: the server removed the change it had logged.
     if (saved.removed_change_id) { load(1); loadSide() }
+    // The item and the change it logged share one Why.
+    else if (saved.change_log_id) setEntries(prev => prev.map(e => e.id === saved.change_log_id ? { ...e, why_changed: saved.why } : e))
+  }
+  // A change's Why edited in the log also shows on the action item that logged it.
+  const syncWhyToAction = change => {
+    if (change?.action_item_id) setActions(prev => prev.map(i => i.id === change.action_item_id ? { ...i, why: change.why_changed } : i))
   }
   async function moveAction(item, status) {
     setActions(prev => prev.map(i => i.id === item.id ? { ...i, status } : i))
@@ -236,6 +242,7 @@ export default function GadsChangeLog() {
     try {
       const saved = await gApi.updateChange(entry.id, patch)
       setEntries(prev => prev.map(e => e.id === saved.id ? saved : e))
+      syncWhyToAction(saved)
       loadSide()
     } catch (err) {
       setEntries(prev => prev.map(e => e.id === entry.id ? entry : e))
@@ -322,7 +329,7 @@ export default function GadsChangeLog() {
       if (saved.change) { load(1); loadSide() }
       return
     }
-    if (isEdit) setEntries(prev => prev.map(e => e.id === saved.id ? saved : e))
+    if (isEdit) { setEntries(prev => prev.map(e => e.id === saved.id ? saved : e)); syncWhyToAction(saved) }
     else load(1)
     loadSide()
   }
@@ -398,7 +405,7 @@ export default function GadsChangeLog() {
         )}
         {narrow && sidebarOpen && (
           <>
-            <div onClick={() => setSidebarOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,15,15,0.11)', zIndex: 900 }} />
+            <div onClick={() => setSidebarOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.275)', zIndex: 900 }} />
             <aside style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: 290, background: C.panel, zIndex: 901, borderRight: `1px solid ${C.borderStrong}` }}>{sidebar}</aside>
           </>
         )}
@@ -448,9 +455,9 @@ export default function GadsChangeLog() {
                 const on = tab === t.key
                 return (
                   <button key={t.key} role="tab" aria-selected={on} onClick={() => switchTab(t.key)}
-                    style={{ border: 'none', borderRadius: 7, padding: '0 14px', height: 32, cursor: 'pointer', fontSize: 14, fontWeight: on ? 600 : 500, color: on ? C.text : C.muted, background: on ? 'rgba(55,53,47,0.081)' : 'transparent', display: 'inline-flex', alignItems: 'center', gap: 8, transition: 'background .12s' }}>
+                    style={{ border: 'none', borderRadius: 7, padding: '0 14px', height: 32, cursor: 'pointer', fontSize: 14, fontWeight: on ? 600 : 500, color: on ? C.text : C.muted, background: on ? 'rgba(255,255,255,0.085)' : 'transparent', display: 'inline-flex', alignItems: 'center', gap: 8, transition: 'background .12s' }}>
                     {t.label}
-                    {t.count > 0 && <span style={{ background: on ? C.accent : 'rgba(55,53,47,0.072)', color: on ? '#fff' : C.muted, borderRadius: 999, fontSize: 12.5, fontWeight: 700, minWidth: 18, height: 18, padding: '0 6px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.count}</span>}
+                    {t.count > 0 && <span style={{ background: on ? C.accent : 'rgba(255,255,255,0.076)', color: on ? '#fff' : C.muted, borderRadius: 999, fontSize: 12.5, fontWeight: 700, minWidth: 18, height: 18, padding: '0 6px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.count}</span>}
                   </button>
                 )
               })}
@@ -505,7 +512,7 @@ export default function GadsChangeLog() {
                   const n = t.value ? stats?.byCampaignType?.[t.value] || 0 : null
                   return (
                     <button key={t.value || 'all'} onClick={() => setFilters(f => ({ ...f, campaign_type: t.value }))}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 8, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? 'rgba(35,131,226,0.6)' : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.text : '#5f5e5b' }}>
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 8, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? 'rgba(35,131,226,0.6)' : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.text : '#a6a5a1' }}>
                       {t.color && <span style={{ width: 8, height: 8, borderRadius: '50%', background: t.color }} />}{t.short}
                       {n ? <span style={{ color: C.faint, fontSize: 13 }}>{n}</span> : null}
                     </button>
@@ -518,7 +525,7 @@ export default function GadsChangeLog() {
                   const on = filters.change_level === l.value
                   return (
                     <button key={l.value || 'all'} onClick={() => setFilters(f => ({ ...f, change_level: l.value }))}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 8, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? 'rgba(35,131,226,0.6)' : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.text : '#5f5e5b' }}>
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '7px 12px', borderRadius: 8, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? 'rgba(35,131,226,0.6)' : C.borderStrong}`, background: on ? C.accentSoft : 'transparent', color: on ? C.text : '#a6a5a1' }}>
                       {l.color && <span style={{ width: 8, height: 8, borderRadius: '50%', background: l.color }} />}{l.short}
                     </button>
                   )
@@ -548,7 +555,7 @@ export default function GadsChangeLog() {
                   const on = view === v.key
                   return (
                     <button key={v.key} onClick={() => setView(v.key)} aria-pressed={on}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', borderRadius: 7, padding: '0 12px', height: 30, fontSize: 13.5, cursor: 'pointer', background: on ? 'rgba(55,53,47,0.081)' : 'transparent', color: on ? C.text : C.muted, fontWeight: on ? 600 : 500 }}>
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', borderRadius: 7, padding: '0 12px', height: 30, fontSize: 13.5, cursor: 'pointer', background: on ? 'rgba(255,255,255,0.085)' : 'transparent', color: on ? C.text : C.muted, fontWeight: on ? 600 : 500 }}>
                       <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d={v.d} /></svg>
                       {v.label}
                     </button>
@@ -689,4 +696,4 @@ function Empty({ title, text, action }) {
 
 const dateInput = { flex: 1, minWidth: 0, background: C.raised, border: `1px solid ${C.borderStrong}`, borderRadius: 8, padding: '8px 8px', color: C.text, fontSize: 13.5, outline: 'none', colorScheme: 'dark' }
 const linkBtn = { border: 'none', background: 'none', padding: 0, color: C.accentText, cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit' }
-const menuItem = (on) => ({ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', borderRadius: 8, padding: '9px 10px', fontSize: 14.5, cursor: 'pointer', textAlign: 'left', background: on ? 'rgba(55,53,47,0.054)' : 'transparent', color: on ? C.text : '#5f5e5b', fontWeight: on ? 600 : 400 })
+const menuItem = (on) => ({ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: 'none', borderRadius: 8, padding: '9px 10px', fontSize: 14.5, cursor: 'pointer', textAlign: 'left', background: on ? 'rgba(255,255,255,0.057)' : 'transparent', color: on ? C.text : '#a6a5a1', fontWeight: on ? 600 : 400 })

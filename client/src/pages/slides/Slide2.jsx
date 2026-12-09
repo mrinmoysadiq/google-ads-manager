@@ -127,8 +127,8 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
       .catch(err => { console.error(err); setAddStatus('error'); resetStatus(setAddStatus) })
   }, [debouncedAddFields, addOpen])
 
-  const inputClass = 'w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors bg-[#f7f7f5] border border-[#e9e9e7] text-[#37352f] focus:border-[#2383e2]'
-  const labelClass = 'block text-sm font-semibold text-[#5f5e5b] mb-1.5'
+  const inputClass = 'w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors bg-[#252525] border border-[#2f2f2f] text-[#e3e2e0] focus:border-[#2383e2]'
+  const labelClass = 'block text-sm font-semibold text-[#a6a5a1] mb-1.5'
 
   const toggleMatchType = (type) => {
     setSelectedMatchTypes(prev =>
@@ -139,14 +139,14 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-lg p-6" style={{ backgroundColor: '#ffffff', border: '1px solid rgba(55,53,47,0.072)' }}>
+      <div className="rounded-lg p-6" style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.076)' }}>
         <div className="flex items-center justify-between mb-1">
-          <h2 className="text-xl font-bold text-[#37352f]">Search Term Analysis</h2>
+          <h2 className="text-xl font-bold text-[#e3e2e0]">Search Term Analysis</h2>
           <AutoSaveIndicator saveStatus={saveStatus} />
         </div>
         {/* Instruction block */}
         <div className="mt-3 rounded-lg p-4" style={{ backgroundColor: 'rgba(35,131,226,0.1)', border: '1px solid rgba(35,131,226,0.2)' }}>
-          <p className="text-sm text-[#37352f] leading-relaxed">
+          <p className="text-sm text-[#e3e2e0] leading-relaxed">
             Review your search term report for the last 7, 14 and 30 days. Identify irrelevant search terms to add as negatives, and high-intent terms to add as new keywords.
           </p>
         </div>
@@ -169,7 +169,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
               <AutoSaveIndicator saveStatus={pauseStatus} />
             </div>
             <div>
-              <label className="block text-xs text-[#5f5e5b] mb-1">Negative Keywords Added (one per line)</label>
+              <label className="block text-xs text-[#a6a5a1] mb-1">Negative Keywords Added (one per line)</label>
               <textarea
                 rows={4}
                 placeholder="Enter each negative keyword on a new line..."
@@ -179,7 +179,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
               />
             </div>
             <div>
-              <label className="block text-xs text-[#5f5e5b] mb-1">Reason for adding as negative</label>
+              <label className="block text-xs text-[#a6a5a1] mb-1">Reason for adding as negative</label>
               <textarea
                 rows={2}
                 placeholder="Why are these search terms irrelevant or harmful?"
@@ -203,7 +203,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
               <AutoSaveIndicator saveStatus={addStatus} />
             </div>
             <div>
-              <label className="block text-xs text-[#5f5e5b] mb-1">New Keywords Added (one per line)</label>
+              <label className="block text-xs text-[#a6a5a1] mb-1">New Keywords Added (one per line)</label>
               <textarea
                 rows={4}
                 placeholder="Enter each new keyword on a new line..."
@@ -213,7 +213,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
               />
             </div>
             <div>
-              <label className="block text-xs text-[#5f5e5b] mb-1">Match Type</label>
+              <label className="block text-xs text-[#a6a5a1] mb-1">Match Type</label>
               <div className="flex gap-2 flex-wrap">
                 {MATCH_TYPES.map(type => (
                   <button
@@ -223,7 +223,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
                     className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
                       selectedMatchTypes.includes(type)
                         ? 'bg-[#2383e2] text-white'
-                        : 'bg-[#f7f7f5] text-[#5f5e5b] border border-[#e9e9e7] hover:border-[#2383e2]'
+                        : 'bg-[#252525] text-[#a6a5a1] border border-[#2f2f2f] hover:border-[#2383e2]'
                     }`}
                   >
                     {type}
@@ -232,7 +232,7 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
               </div>
             </div>
             <div>
-              <label className="block text-xs text-[#5f5e5b] mb-1">Reason for adding</label>
+              <label className="block text-xs text-[#a6a5a1] mb-1">Reason for adding</label>
               <textarea
                 rows={2}
                 placeholder="Why are these high-intent search terms worth adding?"
@@ -249,16 +249,16 @@ export default function Slide2({ session, sessionId, onNext, onBack }) {
       <div className="flex justify-between pt-2 pb-6">
         <button
           onClick={onBack}
-          className="px-6 py-2.5 rounded-lg font-medium text-sm transition-all bg-[#f7f7f5] text-[#37352f] border border-[#e9e9e7] hover:border-[#2383e2]"
-          style={{ border: '1px solid rgba(55,53,47,0.09)' }}
+          className="px-6 py-2.5 rounded-lg font-medium text-sm transition-all bg-[#252525] text-[#e3e2e0] border border-[#2f2f2f] hover:border-[#2383e2]"
+          style={{ border: '1px solid rgba(255,255,255,0.095)' }}
           onMouseEnter={e => e.currentTarget.style.borderColor = '#2383e2'}
-          onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(55,53,47,0.09)'}
+          onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.095)'}
         >
           ← Back
         </button>
         <button
           onClick={onNext}
-          className="px-8 py-2.5 text-[#37352f] rounded-lg font-medium text-sm transition-all"
+          className="px-8 py-2.5 text-[#e3e2e0] rounded-lg font-medium text-sm transition-all"
           style={{ backgroundColor: '#2383e2' }}
           onMouseEnter={e => e.currentTarget.style.backgroundColor = '#2383e2'}
           onMouseLeave={e => e.currentTarget.style.backgroundColor = '#2383e2'}

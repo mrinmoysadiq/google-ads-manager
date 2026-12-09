@@ -33,7 +33,7 @@ import DateInput from '../../../../components/DateInput'
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const STATUS_COLORS = {
-  'Identified':                { bg: 'rgba(138,134,128,0.15)', color: '#8a8680' },
+  'Identified':                { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1' },
   'Connection Request Sent':   { bg: 'rgba(10,102,194,0.15)',  color: '#0a66c2' },
   'Connected':                 { bg: 'rgba(59,130,246,0.15)',  color: '#3b82f6' },
   'Engaging (Warming Up)':     { bg: 'rgba(245,158,11,0.15)',  color: '#f59e0b' },
@@ -54,26 +54,26 @@ const STATUS_COLORS = {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const inputClass =
-  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#0a66c2] transition-colors'
+  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#252525] border border-white/10 text-[#e3e2e0] focus:border-[#0a66c2] transition-colors'
 
 const selectStyles = {
   control: (base, { isFocused }) => ({
-    ...base, backgroundColor: '#2a2a2a', borderColor: isFocused ? '#0a66c2' : 'rgba(255,255,255,0.1)',
+    ...base, backgroundColor: '#252525', borderColor: isFocused ? '#0a66c2' : 'rgba(255,255,255,0.1)',
     boxShadow: 'none', minHeight: '36px', fontSize: '13px',
     '&:hover': { borderColor: isFocused ? '#0a66c2' : 'rgba(255,255,255,0.2)' },
   }),
-  menu: (base) => ({ ...base, backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', zIndex: 100 }),
+  menu: (base) => ({ ...base, backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.1)', zIndex: 100 }),
   menuList: (base) => ({ ...base, padding: '4px' }),
   option: (base, { isFocused, isSelected }) => ({
     ...base, backgroundColor: isSelected ? '#0a66c2' : isFocused ? 'rgba(10,102,194,0.15)' : 'transparent',
-    color: '#c5c1b9', fontSize: '13px', borderRadius: '6px', cursor: 'pointer',
+    color: '#e3e2e0', fontSize: '13px', borderRadius: '6px', cursor: 'pointer',
   }),
-  singleValue: (base) => ({ ...base, color: '#c5c1b9' }),
-  placeholder: (base) => ({ ...base, color: '#8a8680' }),
-  input: (base) => ({ ...base, color: '#c5c1b9' }),
+  singleValue: (base) => ({ ...base, color: '#e3e2e0' }),
+  placeholder: (base) => ({ ...base, color: '#a6a5a1' }),
+  input: (base) => ({ ...base, color: '#e3e2e0' }),
   indicatorSeparator: () => ({ display: 'none' }),
-  dropdownIndicator: (base) => ({ ...base, color: '#8a8680', padding: '0 8px' }),
-  clearIndicator: (base) => ({ ...base, color: '#8a8680' }),
+  dropdownIndicator: (base) => ({ ...base, color: '#a6a5a1', padding: '0 8px' }),
+  clearIndicator: (base) => ({ ...base, color: '#a6a5a1' }),
 }
 
 function SavedIndicator({ show }) {
@@ -91,7 +91,7 @@ function HotLeadToggle({ isHot, onChange }) {
         backgroundColor: isHot ? 'rgba(245,158,11,0.15)' : 'rgba(255,255,255,0.05)',
         border: `1px solid ${isHot ? 'rgba(245,158,11,0.4)' : 'rgba(255,255,255,0.1)'}`,
         borderRadius: '20px', padding: '3px 10px', fontSize: '12px', fontWeight: 600,
-        cursor: 'pointer', whiteSpace: 'nowrap', color: isHot ? '#f59e0b' : '#8a8680',
+        cursor: 'pointer', whiteSpace: 'nowrap', color: isHot ? '#f59e0b' : '#a6a5a1',
       }}
     >
       <span style={{ filter: isHot ? 'none' : 'grayscale(1)', opacity: isHot ? 1 : 0.6 }}>🔥</span>
@@ -114,7 +114,7 @@ function DuplicateWarning({ duplicate }) {
 function StatusBadge({ status, onChange, stages = [] }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
-  const colors = STATUS_COLORS[status] || { bg: 'rgba(138,134,128,0.15)', color: '#8a8680' }
+  const colors = STATUS_COLORS[status] || { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1' }
 
   useEffect(() => {
     if (!open) return
@@ -129,12 +129,12 @@ function StatusBadge({ status, onChange, stages = [] }) {
         {status || 'Set status'} ▾
       </button>
       {open && (
-        <div style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 200, backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '4px', minWidth: '240px', boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
+        <div style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 200, backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '4px', minWidth: '240px', boxShadow: '0 8px 24px rgba(0,0,0,0.4)' }}>
           {stages.map(s => {
-            const c = STATUS_COLORS[s] || { color: '#8a8680' }
+            const c = STATUS_COLORS[s] || { color: '#a6a5a1' }
             return (
               <button key={s} onClick={() => { onChange(s); setOpen(false) }}
-                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 10px', borderRadius: '6px', border: 'none', backgroundColor: s === status ? 'rgba(10,102,194,0.15)' : 'transparent', color: c.color || '#c5c1b9', fontSize: '13px', cursor: 'pointer', fontWeight: s === status ? 600 : 400 }}
+                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 10px', borderRadius: '6px', border: 'none', backgroundColor: s === status ? 'rgba(10,102,194,0.15)' : 'transparent', color: c.color || '#e3e2e0', fontSize: '13px', cursor: 'pointer', fontWeight: s === status ? 600 : 400 }}
                 onMouseEnter={e => { if (s !== status) e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.05)' }}
                 onMouseLeave={e => { if (s !== status) e.currentTarget.style.backgroundColor = 'transparent' }}
               >{s}</button>
@@ -154,7 +154,7 @@ function EngagementsSection({ leadId, initialEngagements = [], warmupThreshold, 
   const [form, setForm] = useState({ date: today, post_url: '', liked: true, commented: false, comment_text: '' })
   const [saving, setSaving] = useState(false)
 
-  const labelStyle = { display: 'block', fontSize: '11px', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#8a8680' }
+  const labelStyle = { display: 'block', fontSize: '11px', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em', color: '#a6a5a1' }
 
   const handleAdd = async () => {
     if (!form.liked && !form.commented) { toast.error('Log at least a like or a comment'); return }
@@ -180,7 +180,7 @@ function EngagementsSection({ leadId, initialEngagements = [], warmupThreshold, 
   return (
     <div>
       {(activityUrl || notes) && (
-        <div style={{ backgroundColor: '#242424', borderRadius: '10px', padding: '14px 16px', marginBottom: '16px', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div style={{ backgroundColor: '#202020', borderRadius: '10px', padding: '14px 16px', marginBottom: '16px', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {activityUrl && (
             <div>
               <label style={labelStyle}>Activity URL</label>
@@ -190,7 +190,7 @@ function EngagementsSection({ leadId, initialEngagements = [], warmupThreshold, 
           {notes && (
             <div>
               <label style={labelStyle}>Notes</label>
-              <p style={{ color: '#c5c1b9', fontSize: '13px', lineHeight: 1.5, margin: 0, wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>{notes}</p>
+              <p style={{ color: '#e3e2e0', fontSize: '13px', lineHeight: 1.5, margin: 0, wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>{notes}</p>
             </div>
           )}
         </div>
@@ -203,28 +203,28 @@ function EngagementsSection({ leadId, initialEngagements = [], warmupThreshold, 
       )}
 
       {/* Add engagement form */}
-      <div style={{ backgroundColor: '#242424', borderRadius: '10px', padding: '16px', marginBottom: '16px', border: '1px solid rgba(255,255,255,0.08)' }}>
-        <h4 style={{ color: '#c5c1b9', fontSize: '13px', fontWeight: 600, marginBottom: '14px' }}>Log Engagement</h4>
+      <div style={{ backgroundColor: '#202020', borderRadius: '10px', padding: '16px', marginBottom: '16px', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <h4 style={{ color: '#e3e2e0', fontSize: '13px', fontWeight: 600, marginBottom: '14px' }}>Log Engagement</h4>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div>
             <label style={labelStyle}>Date</label>
             <DateInput className={inputClass} value={form.date} onChange={e => setForm(v => ({ ...v, date: e.target.value }))} />
           </div>
           <div>
-            <label style={labelStyle}>Post URL <span style={{ color: '#555', fontSize: '10px', textTransform: 'none' }}>(optional)</span></label>
+            <label style={labelStyle}>Post URL <span style={{ color: '#8b8a86', fontSize: '10px', textTransform: 'none' }}>(optional)</span></label>
             <input type="text" className={inputClass} value={form.post_url} onChange={e => setForm(v => ({ ...v, post_url: e.target.value }))} placeholder="https://linkedin.com/feed/update/…" />
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
             <button type="button" onClick={() => setForm(v => ({ ...v, liked: !v.liked }))}
-              style={{ flex: 1, padding: '8px 0', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 13, border: '1px solid', borderColor: form.liked ? '#0a66c2' : 'rgba(255,255,255,0.12)', backgroundColor: form.liked ? 'rgba(10,102,194,0.15)' : 'transparent', color: form.liked ? '#0a66c2' : '#8a8680' }}
+              style={{ flex: 1, padding: '8px 0', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 13, border: '1px solid', borderColor: form.liked ? '#0a66c2' : 'rgba(255,255,255,0.12)', backgroundColor: form.liked ? 'rgba(10,102,194,0.15)' : 'transparent', color: form.liked ? '#0a66c2' : '#a6a5a1' }}
             >Liked</button>
             <button type="button" onClick={() => setForm(v => ({ ...v, commented: !v.commented }))}
-              style={{ flex: 1, padding: '8px 0', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 13, border: '1px solid', borderColor: form.commented ? '#0a66c2' : 'rgba(255,255,255,0.12)', backgroundColor: form.commented ? 'rgba(10,102,194,0.15)' : 'transparent', color: form.commented ? '#0a66c2' : '#8a8680' }}
+              style={{ flex: 1, padding: '8px 0', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 13, border: '1px solid', borderColor: form.commented ? '#0a66c2' : 'rgba(255,255,255,0.12)', backgroundColor: form.commented ? 'rgba(10,102,194,0.15)' : 'transparent', color: form.commented ? '#0a66c2' : '#a6a5a1' }}
             >Commented</button>
           </div>
           {form.commented && (
             <div>
-              <label style={labelStyle}>Comment text <span style={{ color: '#555', fontSize: '10px', textTransform: 'none' }}>(optional)</span></label>
+              <label style={labelStyle}>Comment text <span style={{ color: '#8b8a86', fontSize: '10px', textTransform: 'none' }}>(optional)</span></label>
               <textarea className={inputClass} rows={2} value={form.comment_text} onChange={e => setForm(v => ({ ...v, comment_text: e.target.value }))} style={{ resize: 'vertical' }} placeholder="What did you comment…" />
             </div>
           )}
@@ -238,24 +238,24 @@ function EngagementsSection({ leadId, initialEngagements = [], warmupThreshold, 
 
       {/* Engagement list */}
       {engagements.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '32px 24px', color: '#555', fontSize: '13px' }}>No engagements logged yet</div>
+        <div style={{ textAlign: 'center', padding: '32px 24px', color: '#8b8a86', fontSize: '13px' }}>No engagements logged yet</div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {engagements.map(e => (
-            <div key={e.id} style={{ backgroundColor: '#242424', borderRadius: '8px', padding: '12px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
+            <div key={e.id} style={{ backgroundColor: '#202020', borderRadius: '8px', padding: '12px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' }}>
                     {!!e.liked && <span style={{ backgroundColor: 'rgba(10,102,194,0.15)', color: '#0a66c2', borderRadius: '12px', padding: '2px 8px', fontSize: '11px', fontWeight: 500 }}>Liked</span>}
                     {!!e.commented && <span style={{ backgroundColor: 'rgba(34,197,94,0.15)', color: '#22c55e', borderRadius: '12px', padding: '2px 8px', fontSize: '11px', fontWeight: 500 }}>Commented</span>}
-                    {e.date && <span style={{ color: '#555', fontSize: '11px' }}>{fmtDateLong(e.date)}</span>}
+                    {e.date && <span style={{ color: '#8b8a86', fontSize: '11px' }}>{fmtDateLong(e.date)}</span>}
                   </div>
-                  {e.post_url && <p style={{ color: '#8a8680', fontSize: '12px', margin: '0 0 4px', wordBreak: 'break-all' }}><a href={e.post_url} target="_blank" rel="noopener noreferrer" style={{ color: '#0a66c2' }}>{e.post_url}</a></p>}
-                  {e.comment_text && <p style={{ color: '#c5c1b9', fontSize: '13px', lineHeight: 1.5, margin: 0, wordBreak: 'break-word' }}>{e.comment_text}</p>}
+                  {e.post_url && <p style={{ color: '#a6a5a1', fontSize: '12px', margin: '0 0 4px', wordBreak: 'break-all' }}><a href={e.post_url} target="_blank" rel="noopener noreferrer" style={{ color: '#0a66c2' }}>{e.post_url}</a></p>}
+                  {e.comment_text && <p style={{ color: '#e3e2e0', fontSize: '13px', lineHeight: 1.5, margin: 0, wordBreak: 'break-word' }}>{e.comment_text}</p>}
                 </div>
-                <button onClick={() => handleDelete(e.id)} style={{ background: 'none', border: 'none', color: '#555', fontSize: '14px', cursor: 'pointer', padding: '2px 6px', borderRadius: '4px', flexShrink: 0 }}
+                <button onClick={() => handleDelete(e.id)} style={{ background: 'none', border: 'none', color: '#8b8a86', fontSize: '14px', cursor: 'pointer', padding: '2px 6px', borderRadius: '4px', flexShrink: 0 }}
                   onMouseEnter={ev => { ev.currentTarget.style.color = '#ef4444'; ev.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.1)' }}
-                  onMouseLeave={ev => { ev.currentTarget.style.color = '#555'; ev.currentTarget.style.backgroundColor = 'transparent' }}
+                  onMouseLeave={ev => { ev.currentTarget.style.color = '#8b8a86'; ev.currentTarget.style.backgroundColor = 'transparent' }}
                   title="Delete engagement"
                 >✕</button>
               </div>
@@ -274,15 +274,15 @@ function FollowupRow({ stageKey, record, onSave, onToggleSeen }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <div style={{ backgroundColor: '#242424', borderRadius: '8px', padding: '12px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
+    <div style={{ backgroundColor: '#202020', borderRadius: '8px', padding: '12px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-          <span style={{ color: '#c5c1b9', fontSize: '13px', fontWeight: 600 }}>{stageKey}</span>
-          {record?.date && <span style={{ color: '#555', fontSize: '11px' }}>{fmtDateLong(record.date)}</span>}
+          <span style={{ color: '#e3e2e0', fontSize: '13px', fontWeight: 600 }}>{stageKey}</span>
+          {record?.date && <span style={{ color: '#8b8a86', fontSize: '11px' }}>{fmtDateLong(record.date)}</span>}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
           {record && (
-            <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: record.is_seen ? '#22c55e' : '#8a8680', fontSize: '11px', cursor: 'pointer', userSelect: 'none' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: record.is_seen ? '#22c55e' : '#a6a5a1', fontSize: '11px', cursor: 'pointer', userSelect: 'none' }}>
               <input
                 type="checkbox"
                 checked={!!record.is_seen}
@@ -305,14 +305,14 @@ function FollowupRow({ stageKey, record, onSave, onToggleSeen }) {
         <p
           onClick={() => setExpanded(v => !v)}
           style={{
-            color: '#8a8680', fontSize: '12px', margin: '8px 0 0', lineHeight: 1.5, cursor: 'pointer',
+            color: '#a6a5a1', fontSize: '12px', margin: '8px 0 0', lineHeight: 1.5, cursor: 'pointer',
             whiteSpace: expanded ? 'pre-wrap' : 'nowrap', overflow: expanded ? 'visible' : 'hidden', textOverflow: expanded ? 'clip' : 'ellipsis',
           }}
         >
           {record.message_body}
         </p>
       ) : !record ? (
-        <p style={{ color: '#555', fontSize: '12px', margin: '8px 0 0' }}>Not sent yet</p>
+        <p style={{ color: '#8b8a86', fontSize: '12px', margin: '8px 0 0' }}>Not sent yet</p>
       ) : null}
 
       {modalOpen && (
@@ -331,7 +331,7 @@ function ReplyRow({ reply, onDelete }) {
   const [lightbox, setLightbox] = useState(false)
 
   return (
-    <div style={{ backgroundColor: '#242424', borderRadius: '8px', padding: '12px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
+    <div style={{ backgroundColor: '#202020', borderRadius: '8px', padding: '12px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' }}>
@@ -342,7 +342,7 @@ function ReplyRow({ reply, onDelete }) {
             }}>
               {reply.channel}
             </span>
-            {reply.date && <span style={{ color: '#555', fontSize: '11px' }}>{fmtDateLong(reply.date)}</span>}
+            {reply.date && <span style={{ color: '#8b8a86', fontSize: '11px' }}>{fmtDateLong(reply.date)}</span>}
           </div>
           {reply.screenshot && (
             <>
@@ -355,11 +355,11 @@ function ReplyRow({ reply, onDelete }) {
               />
             </>
           )}
-          {reply.notes && <p style={{ color: '#c5c1b9', fontSize: '13px', lineHeight: 1.5, margin: 0, wordBreak: 'break-word' }}>{reply.notes}</p>}
+          {reply.notes && <p style={{ color: '#e3e2e0', fontSize: '13px', lineHeight: 1.5, margin: 0, wordBreak: 'break-word' }}>{reply.notes}</p>}
         </div>
-        <button onClick={onDelete} style={{ background: 'none', border: 'none', color: '#555', fontSize: '14px', cursor: 'pointer', padding: '2px 6px', borderRadius: '4px', flexShrink: 0 }}
+        <button onClick={onDelete} style={{ background: 'none', border: 'none', color: '#8b8a86', fontSize: '14px', cursor: 'pointer', padding: '2px 6px', borderRadius: '4px', flexShrink: 0 }}
           onMouseEnter={e => { e.currentTarget.style.color = '#ef4444'; e.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.1)' }}
-          onMouseLeave={e => { e.currentTarget.style.color = '#555'; e.currentTarget.style.backgroundColor = 'transparent' }}
+          onMouseLeave={e => { e.currentTarget.style.color = '#8b8a86'; e.currentTarget.style.backgroundColor = 'transparent' }}
           title="Delete reply"
         >✕</button>
       </div>
@@ -414,7 +414,7 @@ function LeadMagnetGallery({ magnets = [], onAdd, onDelete }) {
       ))}
       <div style={{ width: '120px' }}>
         <ImagePasteZone value={null} onChange={handleAdd} accentColor="#0a66c2" />
-        {adding && <div style={{ fontSize: '11px', color: '#8a8680', marginTop: '4px' }}>Saving…</div>}
+        {adding && <div style={{ fontSize: '11px', color: '#a6a5a1', marginTop: '4px' }}>Saving…</div>}
       </div>
     </div>
   )
@@ -431,8 +431,8 @@ function FollowupsSection({
   return (
     <div>
       <div style={{ marginBottom: '24px' }}>
-        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Conversation Summary <span style={{ color: '#555', textTransform: 'none', letterSpacing: 'normal' }}>(optional)</span>
+        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          Conversation Summary <span style={{ color: '#8b8a86', textTransform: 'none', letterSpacing: 'normal' }}>(optional)</span>
           <SavedIndicator show={conversationSummarySaved} />
         </label>
         <textarea
@@ -446,7 +446,7 @@ function FollowupsSection({
         />
       </div>
 
-      <h4 style={{ color: '#c5c1b9', fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>Follow-ups</h4>
+      <h4 style={{ color: '#e3e2e0', fontSize: '13px', fontWeight: 600, marginBottom: '10px' }}>Follow-ups</h4>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '24px' }}>
         {FOLLOWUP_STAGE_KEYS.map(stageKey => (
           <FollowupRow
@@ -460,7 +460,7 @@ function FollowupsSection({
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-        <h4 style={{ color: '#c5c1b9', fontSize: '13px', fontWeight: 600, margin: 0 }}>Replies</h4>
+        <h4 style={{ color: '#e3e2e0', fontSize: '13px', fontWeight: 600, margin: 0 }}>Replies</h4>
         <button
           onClick={() => setReplyModalOpen(true)}
           style={{ background: 'none', border: '1px solid rgba(10,102,194,0.35)', color: '#0a66c2', borderRadius: '6px', padding: '4px 10px', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }}
@@ -470,7 +470,7 @@ function FollowupsSection({
       </div>
 
       {replies.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '24px', color: '#555', fontSize: '13px' }}>No replies logged yet</div>
+        <div style={{ textAlign: 'center', padding: '24px', color: '#8b8a86', fontSize: '13px' }}>No replies logged yet</div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {replies.map(r => (
@@ -499,7 +499,7 @@ function CommentRow({ comment, onToggleRead, onDelete }) {
   const unreadForMe = comment.is_unread_for_viewer
   return (
     <div style={{
-      backgroundColor: unreadForMe ? 'rgba(249,115,22,0.06)' : '#242424',
+      backgroundColor: unreadForMe ? 'rgba(249,115,22,0.06)' : '#202020',
       borderRadius: '8px', padding: '12px 14px',
       border: '1px solid rgba(255,255,255,0.06)',
       borderLeftWidth: '3px',
@@ -507,21 +507,21 @@ function CommentRow({ comment, onToggleRead, onDelete }) {
     }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
-          <span style={{ color: '#c5c1b9', fontSize: '12px', fontWeight: 600 }}>{comment.author_name || 'Unknown'}</span>
+          <span style={{ color: '#e3e2e0', fontSize: '12px', fontWeight: 600 }}>{comment.author_name || 'Unknown'}</span>
           {unreadForMe && (
             <span style={{ backgroundColor: 'rgba(249,115,22,0.15)', color: '#f97316', fontSize: '10px', fontWeight: 700, padding: '1px 6px', borderRadius: 999, letterSpacing: '0.05em' }}>NEW</span>
           )}
-          <span style={{ color: '#555', fontSize: '11px' }}>{fmtDateTimeLong(comment.created_at)}</span>
+          <span style={{ color: '#8b8a86', fontSize: '11px' }}>{fmtDateTimeLong(comment.created_at)}</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
           {comment.is_from_viewer_side ? (
             // This is the viewer's own side's comment — whether it's been
             // read is up to the *other* side, not something to check off here.
-            <span style={{ fontSize: '11px', color: comment.is_read ? '#22c55e' : '#8a8680' }}>
+            <span style={{ fontSize: '11px', color: comment.is_read ? '#22c55e' : '#a6a5a1' }}>
               {comment.is_read ? '✓ Seen' : 'Awaiting reply'}
             </span>
           ) : (
-            <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: comment.is_read ? '#22c55e' : '#8a8680', fontSize: '11px', cursor: 'pointer', userSelect: 'none' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '5px', color: comment.is_read ? '#22c55e' : '#a6a5a1', fontSize: '11px', cursor: 'pointer', userSelect: 'none' }}>
               <input
                 type="checkbox"
                 checked={!!comment.is_read}
@@ -531,15 +531,15 @@ function CommentRow({ comment, onToggleRead, onDelete }) {
               Read
             </label>
           )}
-          <button onClick={onDelete} style={{ background: 'none', border: 'none', color: '#555', fontSize: '14px', cursor: 'pointer', padding: '2px 6px', borderRadius: '4px' }}
+          <button onClick={onDelete} style={{ background: 'none', border: 'none', color: '#8b8a86', fontSize: '14px', cursor: 'pointer', padding: '2px 6px', borderRadius: '4px' }}
             onMouseEnter={e => { e.currentTarget.style.color = '#ef4444'; e.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.1)' }}
-            onMouseLeave={e => { e.currentTarget.style.color = '#555'; e.currentTarget.style.backgroundColor = 'transparent' }}
+            onMouseLeave={e => { e.currentTarget.style.color = '#8b8a86'; e.currentTarget.style.backgroundColor = 'transparent' }}
             title="Delete comment"
           >✕</button>
         </div>
       </div>
       {comment.message && (
-        <p style={{ color: '#c5c1b9', fontSize: '13px', lineHeight: 1.5, margin: '8px 0 0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{comment.message}</p>
+        <p style={{ color: '#e3e2e0', fontSize: '13px', lineHeight: 1.5, margin: '8px 0 0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{comment.message}</p>
       )}
       {comment.screenshot && (
         <>
@@ -575,7 +575,7 @@ function CommentsSection({ comments = [], onPost, onMarkRead, onToggleRead, onDe
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-        <h4 style={{ color: '#c5c1b9', fontSize: '13px', fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <h4 style={{ color: '#e3e2e0', fontSize: '13px', fontWeight: 600, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
           Comments
           {unreadCount > 0 && (
             <span style={{ backgroundColor: 'rgba(249,115,22,0.15)', color: '#f97316', fontSize: '11px', fontWeight: 700, padding: '1px 7px', borderRadius: 999 }}>{unreadCount} new</span>
@@ -584,7 +584,7 @@ function CommentsSection({ comments = [], onPost, onMarkRead, onToggleRead, onDe
         {unreadCount > 0 && (
           <button
             onClick={onMarkRead}
-            style={{ background: 'none', border: '1px solid rgba(255,255,255,0.12)', color: '#8a8680', borderRadius: '6px', padding: '4px 10px', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }}
+            style={{ background: 'none', border: '1px solid rgba(255,255,255,0.12)', color: '#a6a5a1', borderRadius: '6px', padding: '4px 10px', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }}
           >
             Mark all read
           </button>
@@ -593,13 +593,13 @@ function CommentsSection({ comments = [], onPost, onMarkRead, onToggleRead, onDe
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
         {comments.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '24px', color: '#555', fontSize: '13px' }}>No comments yet — ask a question or leave an update below</div>
+          <div style={{ textAlign: 'center', padding: '24px', color: '#8b8a86', fontSize: '13px' }}>No comments yet — ask a question or leave an update below</div>
         ) : comments.map(c => (
           <CommentRow key={c.id} comment={c} onToggleRead={onToggleRead} onDelete={() => onDelete(c.id)} />
         ))}
       </div>
 
-      <div style={{ backgroundColor: '#242424', borderRadius: '10px', padding: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <div style={{ backgroundColor: '#202020', borderRadius: '10px', padding: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
         <textarea
           value={message}
           onChange={e => setMessage(e.target.value)}
@@ -945,63 +945,63 @@ export default function LinkedInLeadDrawer({
     <>
       <div onClick={handleClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 50, opacity: visible ? 1 : 0, transition: 'opacity 0.28s ease' }} />
 
-      <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: '580px', backgroundColor: '#1b1b1b', zIndex: 51, display: 'flex', flexDirection: 'column', boxShadow: '-8px 0 40px rgba(0,0,0,0.5)', transform: visible ? 'translateX(0)' : 'translateX(100%)', transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1)', overflow: 'hidden' }}>
+      <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: '580px', backgroundColor: '#191919', zIndex: 51, display: 'flex', flexDirection: 'column', boxShadow: '-8px 0 40px rgba(0,0,0,0.5)', transform: visible ? 'translateX(0)' : 'translateX(100%)', transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1)', overflow: 'hidden' }}>
 
         {/* ── CREATE MODE ─────────────────────────────────────────────────── */}
         {mode === 'create' && (
           <>
             <div style={{ padding: '20px 24px 16px', borderBottom: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <h2 style={{ color: '#c5c1b9', fontSize: '18px', fontWeight: 600, margin: 0 }}>New LinkedIn Lead</h2>
-              <button onClick={handleClose} style={{ background: 'none', border: 'none', color: '#8a8680', fontSize: '20px', cursor: 'pointer', lineHeight: 1 }}>✕</button>
+              <h2 style={{ color: '#e3e2e0', fontSize: '18px', fontWeight: 600, margin: 0 }}>New LinkedIn Lead</h2>
+              <button onClick={handleClose} style={{ background: 'none', border: 'none', color: '#a6a5a1', fontSize: '20px', cursor: 'pointer', lineHeight: 1 }}>✕</button>
             </div>
 
             <form onSubmit={handleCreate} style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>
                     Lead Name <span style={{ color: '#ef4444' }}>*</span>
                   </label>
                   <input type="text" className={inputClass} value={createForm.lead_name} onChange={e => setCreateForm(v => ({ ...v, lead_name: e.target.value }))} placeholder="Jane Smith" required />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>Position</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>Position</label>
                   <input type="text" className={inputClass} value={createForm.job_title} onChange={e => setCreateForm(v => ({ ...v, job_title: e.target.value }))} placeholder="CEO" />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>Email</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>Email</label>
                   <input type="email" className={inputClass} value={createForm.email} onChange={e => setCreateForm(v => ({ ...v, email: e.target.value }))} placeholder="contact@example.com" />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>Phone</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>Phone</label>
                   <input type="text" className={inputClass} value={createForm.phone} onChange={e => setCreateForm(v => ({ ...v, phone: e.target.value }))} placeholder="+1 (555) 000-0000" />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>Company Name</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>Company Name</label>
                   <input type="text" className={inputClass} value={createForm.company_name} onChange={e => setCreateForm(v => ({ ...v, company_name: e.target.value }))} placeholder="Acme Corp" />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>Company Website</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>Company Website</label>
                   <input type="text" className={inputClass} value={createForm.website} onChange={e => setCreateForm(v => ({ ...v, website: e.target.value }))} placeholder="example.com or https://example.com" />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>Follower Count</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>Follower Count</label>
                   <input type="number" min="0" className={inputClass} value={createForm.follower_count} onChange={e => setCreateForm(v => ({ ...v, follower_count: e.target.value }))} placeholder="1200" />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>Connection Status</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>Connection Status</label>
                   <ConnectionStatusBadge status={createForm.connection_status} onChange={s => setCreateForm(v => ({ ...v, connection_status: s }))} />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>Profile URL</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>Profile URL</label>
                   <input
                     type="text"
                     className={inputClass}
@@ -1014,12 +1014,12 @@ export default function LinkedInLeadDrawer({
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>Activity URL</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>Activity URL</label>
                   <input type="text" className={inputClass} value={createForm.activity_url} onChange={e => setCreateForm(v => ({ ...v, activity_url: e.target.value }))} placeholder="https://linkedin.com/in/…/recent-activity/" />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>
                     Specialist <span style={{ color: '#ef4444' }}>*</span>
                   </label>
                   <Select
@@ -1036,13 +1036,13 @@ export default function LinkedInLeadDrawer({
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>Notes</label>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>Notes</label>
                   <textarea className={inputClass} rows={3} value={createForm.notes} onChange={e => setCreateForm(v => ({ ...v, notes: e.target.value }))} style={{ resize: 'vertical' }} placeholder="Any additional notes…" />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', color: '#8a8680', marginBottom: '6px', fontWeight: 500 }}>
-                    Source Image <span style={{ color: '#555', fontWeight: 400 }}>(optional)</span>
+                  <label style={{ display: 'block', fontSize: '12px', color: '#a6a5a1', marginBottom: '6px', fontWeight: 500 }}>
+                    Source Image <span style={{ color: '#8b8a86', fontWeight: 400 }}>(optional)</span>
                   </label>
                   <ImagePasteZone
                     value={createForm.source_image}
@@ -1056,7 +1056,7 @@ export default function LinkedInLeadDrawer({
                 <button type="submit" disabled={creating} style={{ flex: 1, backgroundColor: createDupWarning ? '#f59e0b' : '#0a66c2', color: '#fff', border: 'none', borderRadius: '8px', padding: '10px', fontSize: '14px', fontWeight: 600, cursor: creating ? 'not-allowed' : 'pointer', opacity: creating ? 0.7 : 1 }}>
                   {creating ? 'Creating…' : createDupWarning ? 'Create Anyway' : 'Create Lead'}
                 </button>
-                <button type="button" onClick={handleClose} style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#8a8680', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', padding: '10px 20px', fontSize: '14px', cursor: 'pointer' }}>
+                <button type="button" onClick={handleClose} style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#a6a5a1', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', padding: '10px 20px', fontSize: '14px', cursor: 'pointer' }}>
                   Cancel
                 </button>
               </div>
@@ -1070,7 +1070,7 @@ export default function LinkedInLeadDrawer({
             {loading ? (
               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '12px' }}>
                 <div style={{ width: '36px', height: '36px', border: '3px solid rgba(255,255,255,0.08)', borderTopColor: '#0a66c2', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
-                <span style={{ color: '#8a8680', fontSize: '13px' }}>Loading…</span>
+                <span style={{ color: '#a6a5a1', fontSize: '13px' }}>Loading…</span>
                 <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
               </div>
             ) : lead ? (
@@ -1081,7 +1081,7 @@ export default function LinkedInLeadDrawer({
                       style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: hasPrev ? 'rgba(10,102,194,0.15)' : 'rgba(255,255,255,0.03)', border: `1px solid ${hasPrev ? 'rgba(10,102,194,0.4)' : 'rgba(255,255,255,0.06)'}`, borderRadius: '8px', color: hasPrev ? '#0a66c2' : '#444', fontSize: '13px', fontWeight: 600, cursor: hasPrev ? 'pointer' : 'not-allowed', padding: '8px 16px' }}
                     >‹ Previous</button>
                     {navIndex !== -1 && stageLeadIds.length > 0 && (
-                      <span style={{ color: '#8a8680', fontSize: '12px', fontWeight: 600, flexShrink: 0 }}>
+                      <span style={{ color: '#a6a5a1', fontSize: '12px', fontWeight: 600, flexShrink: 0 }}>
                         {navIndex + 1} of {stageLeadIds.length}
                       </span>
                     )}
@@ -1096,7 +1096,7 @@ export default function LinkedInLeadDrawer({
                         key={lead.lead_name}
                         defaultValue={lead.lead_name}
                         onBlur={e => { const v = e.target.value.trim(); if (v && v !== lead.lead_name) saveField('lead_name', v) }}
-                        style={{ background: 'none', border: 'none', borderBottom: '1px solid transparent', color: '#c5c1b9', fontSize: '20px', fontWeight: 700, width: '100%', padding: '2px 0', outline: 'none', transition: 'border-color 0.15s' }}
+                        style={{ background: 'none', border: 'none', borderBottom: '1px solid transparent', color: '#e3e2e0', fontSize: '20px', fontWeight: 700, width: '100%', padding: '2px 0', outline: 'none', transition: 'border-color 0.15s' }}
                         onFocus={e => { e.currentTarget.style.borderBottomColor = '#0a66c2' }}
                         onBlurCapture={e => { e.currentTarget.style.borderBottomColor = 'transparent' }}
                       />
@@ -1104,12 +1104,12 @@ export default function LinkedInLeadDrawer({
                         <StatusBadge status={lead.status} onChange={handleStatusChange} stages={stages.map(s => s.name)} />
                         <ConnectionStatusBadge status={lead.connection_status} onChange={s => saveField('connection_status', s)} />
                         <HotLeadToggle isHot={!!lead.is_hot_lead} onChange={() => saveField('is_hot_lead', !lead.is_hot_lead)} />
-                        <span style={{ color: '#555', fontSize: '11px' }}>
+                        <span style={{ color: '#8b8a86', fontSize: '11px' }}>
                           Created {fmtDateLong(lead.created_at)}{lead.specialist_name ? ` · ${lead.specialist_name}` : ''}
                         </span>
                       </div>
                     </div>
-                    <button onClick={handleClose} style={{ background: 'none', border: 'none', color: '#8a8680', fontSize: '20px', cursor: 'pointer', lineHeight: 1, flexShrink: 0 }}>✕</button>
+                    <button onClick={handleClose} style={{ background: 'none', border: 'none', color: '#a6a5a1', fontSize: '20px', cursor: 'pointer', lineHeight: 1, flexShrink: 0 }}>✕</button>
                   </div>
 
                   <div style={{ display: 'flex', gap: '4px', marginTop: '16px' }}>
@@ -1117,11 +1117,11 @@ export default function LinkedInLeadDrawer({
                       const unreadComments = tab === 'comments' ? (lead.comments || []).filter(c => c.is_unread_for_viewer).length : 0
                       return (
                         <button key={tab} onClick={() => setActiveTab(tab)}
-                          style={{ display: 'flex', alignItems: 'center', gap: '6px', background: activeTab === tab ? 'rgba(10,102,194,0.2)' : 'none', border: activeTab === tab ? '1px solid rgba(10,102,194,0.4)' : '1px solid transparent', borderRadius: '6px', color: activeTab === tab ? '#0a66c2' : '#8a8680', fontSize: '13px', fontWeight: activeTab === tab ? 600 : 400, padding: '5px 14px', cursor: 'pointer', textTransform: 'capitalize' }}
+                          style={{ display: 'flex', alignItems: 'center', gap: '6px', background: activeTab === tab ? 'rgba(10,102,194,0.2)' : 'none', border: activeTab === tab ? '1px solid rgba(10,102,194,0.4)' : '1px solid transparent', borderRadius: '6px', color: activeTab === tab ? '#0a66c2' : '#a6a5a1', fontSize: '13px', fontWeight: activeTab === tab ? 600 : 400, padding: '5px 14px', cursor: 'pointer', textTransform: 'capitalize' }}
                         >
                           {tab}
                           {unreadComments > 0 && (
-                            <span style={{ backgroundColor: '#f97316', color: '#1b1b1b', borderRadius: 999, fontSize: '10px', fontWeight: 700, padding: '1px 6px', lineHeight: 1.4 }}>{unreadComments}</span>
+                            <span style={{ backgroundColor: '#f97316', color: '#191919', borderRadius: 999, fontSize: '10px', fontWeight: 700, padding: '1px 6px', lineHeight: 1.4 }}>{unreadComments}</span>
                           )}
                         </button>
                       )
@@ -1136,35 +1136,35 @@ export default function LinkedInLeadDrawer({
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
 
                       <div>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Position <SavedIndicator show={saved.job_title} />
                         </label>
                         <input key={lead.job_title} type="text" className={inputClass} defaultValue={lead.job_title || ''} onBlur={e => saveField('job_title', e.target.value || null)} />
                       </div>
 
                       <div>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Email <SavedIndicator show={saved.email} />
                         </label>
                         <input key={lead.email} type="email" className={inputClass} defaultValue={lead.email || ''} onBlur={e => saveField('email', e.target.value || null)} />
                       </div>
 
                       <div>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Phone <SavedIndicator show={saved.phone} />
                         </label>
                         <input key={lead.phone} type="text" className={inputClass} defaultValue={lead.phone || ''} onBlur={e => saveField('phone', e.target.value || null)} />
                       </div>
 
                       <div>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Company Name <SavedIndicator show={saved.company_name} />
                         </label>
                         <input key={lead.company_name} type="text" className={inputClass} defaultValue={lead.company_name || ''} onBlur={e => saveField('company_name', e.target.value || null)} />
                       </div>
 
                       <div style={{ gridColumn: '1 / -1' }}>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Company Website <SavedIndicator show={saved.website} />
                         </label>
                         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -1185,21 +1185,21 @@ export default function LinkedInLeadDrawer({
                       </div>
 
                       <div>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Follower Count <SavedIndicator show={saved.follower_count} />
                         </label>
                         <input key={lead.follower_count} type="number" min="0" className={inputClass} defaultValue={lead.follower_count ?? ''} onBlur={e => saveField('follower_count', e.target.value ? parseInt(e.target.value) : null)} />
                       </div>
 
                       <div>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Connection Status <SavedIndicator show={saved.connection_status} />
                         </label>
                         <ConnectionStatusBadge status={lead.connection_status} onChange={s => saveField('connection_status', s)} />
                       </div>
 
                       <div style={{ gridColumn: '1 / -1' }}>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Profile URL <SavedIndicator show={saved.linkedin_profile_url} />
                         </label>
                         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -1224,7 +1224,7 @@ export default function LinkedInLeadDrawer({
                       </div>
 
                       <div style={{ gridColumn: '1 / -1' }}>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Activity URL <SavedIndicator show={saved.activity_url} />
                         </label>
                         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -1245,7 +1245,7 @@ export default function LinkedInLeadDrawer({
                       </div>
 
                       <div>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Specialist</label>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Specialist</label>
                         <Select
                           styles={selectStyles}
                           options={specialistOptions}
@@ -1260,14 +1260,14 @@ export default function LinkedInLeadDrawer({
                       </div>
 
                       <div style={{ gridColumn: '1 / -1' }}>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Notes <SavedIndicator show={saved.notes} />
                         </label>
                         <textarea key={lead.notes} className={inputClass} rows={3} defaultValue={lead.notes || ''} onBlur={e => saveField('notes', e.target.value || null)} style={{ resize: 'vertical' }} />
                       </div>
 
                       <div style={{ gridColumn: '1 / -1' }}>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                           Source Image <SavedIndicator show={saved.source_image} />
                         </label>
                         <ImagePasteZone
@@ -1281,8 +1281,8 @@ export default function LinkedInLeadDrawer({
                       </div>
 
                       <div style={{ gridColumn: '1 / -1' }}>
-                        <label style={{ display: 'block', fontSize: '11px', color: '#8a8680', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                          Lead Magnet <span style={{ color: '#555', textTransform: 'none', letterSpacing: 'normal' }}>(paste multiple images)</span>
+                        <label style={{ display: 'block', fontSize: '11px', color: '#a6a5a1', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          Lead Magnet <span style={{ color: '#8b8a86', textTransform: 'none', letterSpacing: 'normal' }}>(paste multiple images)</span>
                         </label>
                         <LeadMagnetGallery magnets={lead.magnets || []} onAdd={handleAddMagnet} onDelete={handleDeleteMagnet} />
                       </div>
@@ -1330,17 +1330,17 @@ export default function LinkedInLeadDrawer({
                   {/* ── HISTORY TAB ──────────────────────────────────────────── */}
                   <div style={{ display: activeTab === 'history' ? 'block' : 'none' }}>
                     {(lead.history || []).length === 0 ? (
-                      <div style={{ textAlign: 'center', padding: '32px 24px', color: '#555', fontSize: '13px' }}>No stage changes yet</div>
+                      <div style={{ textAlign: 'center', padding: '32px 24px', color: '#8b8a86', fontSize: '13px' }}>No stage changes yet</div>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                         {lead.history.map(h => (
-                          <div key={h.id} style={{ backgroundColor: '#242424', borderRadius: '8px', padding: '10px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                          <div key={h.id} style={{ backgroundColor: '#202020', borderRadius: '8px', padding: '10px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                              {h.old_status && <span style={{ color: '#8a8680', fontSize: '12px' }}>{h.old_status}</span>}
-                              {h.old_status && <span style={{ color: '#555', fontSize: '12px' }}>→</span>}
-                              <span style={{ color: '#c5c1b9', fontSize: '12px', fontWeight: 600 }}>{h.new_status}</span>
+                              {h.old_status && <span style={{ color: '#a6a5a1', fontSize: '12px' }}>{h.old_status}</span>}
+                              {h.old_status && <span style={{ color: '#8b8a86', fontSize: '12px' }}>→</span>}
+                              <span style={{ color: '#e3e2e0', fontSize: '12px', fontWeight: 600 }}>{h.new_status}</span>
                             </div>
-                            <p style={{ color: '#555', fontSize: '11px', margin: '4px 0 0' }}>
+                            <p style={{ color: '#8b8a86', fontSize: '11px', margin: '4px 0 0' }}>
                               {fmtDateTimeLong(h.changed_at)}{h.performed_by ? ` · ${h.performed_by}` : ''}
                             </p>
                           </div>
@@ -1358,11 +1358,11 @@ export default function LinkedInLeadDrawer({
       {/* Delete confirmation */}
       {showDeleteModal && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 90, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.75)' }} onClick={e => { if (e.target === e.currentTarget) setShowDeleteModal(false) }}>
-          <div style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', padding: '24px', width: '360px', maxWidth: '90vw' }}>
-            <h3 style={{ color: '#c5c1b9', fontSize: '15px', fontWeight: 700, margin: '0 0 8px' }}>Delete this lead?</h3>
-            <p style={{ color: '#8a8680', fontSize: '13px', margin: '0 0 20px' }}>This can be restored from Trash within 7 days.</p>
+          <div style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', padding: '24px', width: '360px', maxWidth: '90vw' }}>
+            <h3 style={{ color: '#e3e2e0', fontSize: '15px', fontWeight: 700, margin: '0 0 8px' }}>Delete this lead?</h3>
+            <p style={{ color: '#a6a5a1', fontSize: '13px', margin: '0 0 20px' }}>This can be restored from Trash within 7 days.</p>
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowDeleteModal(false)} style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#8a8680', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '7px', padding: '8px 18px', fontSize: '13px', cursor: 'pointer' }}>Cancel</button>
+              <button onClick={() => setShowDeleteModal(false)} style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#a6a5a1', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '7px', padding: '8px 18px', fontSize: '13px', cursor: 'pointer' }}>Cancel</button>
               <button onClick={handleDelete} disabled={deleting} style={{ backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '7px', padding: '8px 18px', fontSize: '13px', fontWeight: 600, cursor: deleting ? 'not-allowed' : 'pointer', opacity: deleting ? 0.7 : 1 }}>
                 {deleting ? 'Deleting…' : 'Delete'}
               </button>

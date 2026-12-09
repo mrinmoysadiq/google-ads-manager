@@ -2,11 +2,11 @@ import ModuleCard from '../../components/ModuleCard'
 
 export default function OutreachHub() {
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-[#1b1b1b] flex flex-col items-center justify-center px-4 py-16">
+    <div className="min-h-[calc(100vh-64px)] bg-[#191919] flex flex-col items-center justify-center px-4 py-16">
 
       <div className="text-center mb-12">
-        <h1 className="text-3xl font-bold text-[#c5c1b9] mb-2">Outreach CRM</h1>
-        <p className="text-[#8a8680] text-base tracking-wide">
+        <h1 className="text-3xl font-bold text-[#e3e2e0] mb-2">Outreach CRM</h1>
+        <p className="text-[#a6a5a1] text-base tracking-wide">
           Choose a pipeline to work in.
         </p>
       </div>

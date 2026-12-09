@@ -4,7 +4,7 @@ import { todayInTz } from '../../../../utils/dates'
 import DateInput from '../../../../components/DateInput'
 
 const inputClass =
-  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#0a66c2] transition-colors'
+  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#252525] border border-white/10 text-[#e3e2e0] focus:border-[#0a66c2] transition-colors'
 
 // Called with a fresh key each open so form state always resets.
 // Date always defaults to today in the checklist's fixed business timezone
@@ -33,7 +33,7 @@ export default function FollowupQuickModal({ stageKey, initialData, onSave, onCl
     marginBottom: '4px',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
-    color: hasError ? '#ef4444' : '#8a8680',
+    color: hasError ? '#ef4444' : '#a6a5a1',
   })
 
   const handleSave = async () => {
@@ -68,7 +68,7 @@ export default function FollowupQuickModal({ stageKey, initialData, onSave, onCl
     >
       <div
         style={{
-          backgroundColor: '#242424',
+          backgroundColor: '#202020',
           border: '1px solid rgba(255,255,255,0.1)',
           borderRadius: '14px',
           padding: '28px 28px 24px',
@@ -82,16 +82,16 @@ export default function FollowupQuickModal({ stageKey, initialData, onSave, onCl
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '20px' }}>
           <div>
-            <h3 style={{ color: '#c5c1b9', fontSize: '16px', fontWeight: 700, margin: 0 }}>
+            <h3 style={{ color: '#e3e2e0', fontSize: '16px', fontWeight: 700, margin: 0 }}>
               Log {stageKey}
             </h3>
-            <p style={{ color: '#8a8680', fontSize: '12px', marginTop: '4px' }}>
+            <p style={{ color: '#a6a5a1', fontSize: '12px', marginTop: '4px' }}>
               Fill in the details — this will be saved and the stage will update.
             </p>
           </div>
           <button
             onClick={onClose}
-            style={{ background: 'none', border: 'none', color: '#8a8680', fontSize: '20px', cursor: 'pointer', lineHeight: 1, padding: '2px 6px', flexShrink: 0 }}
+            style={{ background: 'none', border: 'none', color: '#a6a5a1', fontSize: '20px', cursor: 'pointer', lineHeight: 1, padding: '2px 6px', flexShrink: 0 }}
           >✕</button>
         </div>
 
@@ -133,7 +133,7 @@ export default function FollowupQuickModal({ stageKey, initialData, onSave, onCl
             onClick={onClose}
             style={{
               backgroundColor: 'rgba(255,255,255,0.06)',
-              color: '#8a8680',
+              color: '#a6a5a1',
               border: '1px solid rgba(255,255,255,0.08)',
               borderRadius: '7px',
               padding: '9px 20px',

@@ -120,13 +120,13 @@ export default function NameCombo({ value, onChange, options = [], onPick, onFor
       {visible && createPortal(
         <div ref={listRef} data-combo-list="1" role="listbox" onMouseDown={e => e.preventDefault()}
           style={{ position: 'fixed', top: Math.min(rect.bottom + 6, window.innerHeight - 120), left: Math.min(rect.left, window.innerWidth - 300), width: Math.max(rect.width, 280), maxHeight: 280, overflowY: 'auto',
-            background: '#f7f7f5', border: `1px solid ${C.borderStrong}`, borderRadius: 10, boxShadow: '0 18px 44px rgba(15,15,15,0.11)', padding: 4, zIndex: 1400,
+            background: '#252525', border: `1px solid ${C.borderStrong}`, borderRadius: 10, boxShadow: '0 18px 44px rgba(0,0,0,0.275)', padding: 4, zIndex: 1400,
             // With nothing to pick, the list is only a hint — let clicks reach the field underneath.
             pointerEvents: shown.length ? 'auto' : 'none' }}>
           {shown.map((o, i) => (
             <div key={o.value} role="option" aria-selected={i === active} data-active={i === active ? '1' : undefined}
               onMouseEnter={() => setActive(i)} onClick={() => pick(o.value)}
-              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 7, cursor: 'pointer', background: i === active ? 'rgba(55,53,47,0.063)' : 'transparent' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 7, cursor: 'pointer', background: i === active ? 'rgba(255,255,255,0.066)' : 'transparent' }}>
               <span style={{ flex: 1, minWidth: 0, color: C.text, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.value}</span>
               {o.hint && <span style={{ color: C.faint, fontSize: 13, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.hint}</span>}
               {onForget && i === active && (

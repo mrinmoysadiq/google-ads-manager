@@ -20,7 +20,7 @@ const RESPONSE_TYPES = ['interested', 'not_interested', 'meeting_lost']
 // Finished stages — follow-ups are never overdue
 const CLOSED_TYPES = ['won', 'dead', 'meeting_lost', 'not_interested']
 
-const FALLBACK = { bg: 'rgba(138,134,128,0.15)', color: '#8a8680', dot: '#8a8680' }
+const FALLBACK = { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1', dot: '#a6a5a1' }
 
 export function findStage(stages, name) {
   return (stages || []).find(s => s.name === name) || null

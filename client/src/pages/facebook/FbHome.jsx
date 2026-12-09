@@ -21,51 +21,51 @@ const CARDS = [
   {
     to: '/facebook/accounts',
     icon: (
-      <svg fill="none" viewBox="0 0 24 24" stroke="#9065b0" strokeWidth={1.8} style={{ width: 22, height: 22 }}>
+      <svg fill="none" viewBox="0 0 24 24" stroke="#9d68d3" strokeWidth={1.8} style={{ width: 22, height: 22 }}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M3 14h18M10 4v16M6 4h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2z" />
       </svg>
     ),
-    iconBg: '#9065b0',
-    accent: '#9065b0',
-    accentAlpha: 'rgba(144,101,176,0.18)',
+    iconBg: '#9d68d3',
+    accent: '#9d68d3',
+    accentAlpha: 'rgba(157,104,211,0.18)',
     label: 'Accounts',
     desc: 'All ad accounts, grouped into client folders.',
   },
   {
     to: '/facebook/audit-log',
     icon: (
-      <svg fill="none" viewBox="0 0 24 24" stroke="#448361" strokeWidth={1.8} style={{ width: 22, height: 22 }}>
+      <svg fill="none" viewBox="0 0 24 24" stroke="#529e72" strokeWidth={1.8} style={{ width: 22, height: 22 }}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
       </svg>
     ),
-    iconBg: '#448361',
-    accent: '#448361',
-    accentAlpha: 'rgba(68,131,97,0.18)',
+    iconBg: '#529e72',
+    accent: '#529e72',
+    accentAlpha: 'rgba(82,158,114,0.18)',
     label: 'Audit log',
     desc: 'See which days were audited and what was flagged.',
   },
   {
     to: '/facebook/changelog',
     icon: (
-      <svg fill="none" viewBox="0 0 24 24" stroke="#d9730d" strokeWidth={1.8} style={{ width: 22, height: 22 }}>
+      <svg fill="none" viewBox="0 0 24 24" stroke="#c77d48" strokeWidth={1.8} style={{ width: 22, height: 22 }}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
       </svg>
     ),
-    iconBg: '#d9730d',
-    accent: '#d9730d',
-    accentAlpha: 'rgba(217,115,13,0.18)',
+    iconBg: '#c77d48',
+    accent: '#c77d48',
+    accentAlpha: 'rgba(199,125,72,0.18)',
     label: 'Change log',
     desc: 'Every change made to an account, and why.',
   },
 ]
 
 const ACTIONS_CARD = {
-  to: '/facebook/actions', stat: 'open', accent: '#cb912f', label: 'Action items', desc: 'Client requests, from asked to done — and logged.',
-  icon: <svg fill="none" viewBox="0 0 24 24" stroke="#cb912f" strokeWidth={1.9} style={{ width: 22, height: 22 }}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4M7 4h10a3 3 0 013 3v10a3 3 0 01-3 3H7a3 3 0 01-3-3V7a3 3 0 013-3z" /></svg>,
+  to: '/facebook/actions', stat: 'open', accent: '#ca9849', label: 'Action items', desc: 'Client requests, from asked to done — and logged.',
+  icon: <svg fill="none" viewBox="0 0 24 24" stroke="#ca9849" strokeWidth={1.9} style={{ width: 22, height: 22 }}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4M7 4h10a3 3 0 013 3v10a3 3 0 01-3 3H7a3 3 0 01-3-3V7a3 3 0 013-3z" /></svg>,
 }
 const SETTINGS_CARD = {
-  to: '/facebook/admin', accent: '#5f5e5b', label: 'Settings', desc: 'Media buyers, checklist and module settings.',
-  icon: <svg fill="none" viewBox="0 0 24 24" stroke="#57564f" strokeWidth={1.8} style={{ width: 22, height: 22 }}><path strokeLinecap="round" strokeLinejoin="round" d="M10.3 4.3c.4-1.7 2.9-1.7 3.4 0a1.7 1.7 0 002.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 001 2.5c1.8.4 1.8 2.9 0 3.4a1.7 1.7 0 00-1 2.5c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 00-2.6 1c-.4 1.8-2.9 1.8-3.4 0a1.7 1.7 0 00-2.5-1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 00-1-2.5c-1.8-.5-1.8-3 0-3.4a1.7 1.7 0 001-2.5c-.9-1.6.9-3.3 2.4-2.4 1 .6 2.3.1 2.5-1.1zM15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>,
+  to: '/facebook/admin', accent: '#a6a5a1', label: 'Settings', desc: 'Media buyers, checklist and module settings.',
+  icon: <svg fill="none" viewBox="0 0 24 24" stroke="#c3c2be" strokeWidth={1.8} style={{ width: 22, height: 22 }}><path strokeLinecap="round" strokeLinejoin="round" d="M10.3 4.3c.4-1.7 2.9-1.7 3.4 0a1.7 1.7 0 002.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 001 2.5c1.8.4 1.8 2.9 0 3.4a1.7 1.7 0 00-1 2.5c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 00-2.6 1c-.4 1.8-2.9 1.8-3.4 0a1.7 1.7 0 00-2.5-1c-1.5.9-3.3-.9-2.4-2.4a1.7 1.7 0 00-1-2.5c-1.8-.5-1.8-3 0-3.4a1.7 1.7 0 001-2.5c-.9-1.6.9-3.3 2.4-2.4 1 .6 2.3.1 2.5-1.1zM15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>,
 }
 
 export default function FbHome() {
@@ -91,7 +91,7 @@ export default function FbHome() {
             <HubCard key={card.to} index={i} to={card.to} color={card.accent} label={card.label} desc={card.desc}
               stat={card.stat ? stats[card.stat] : null}
               icon={card.to === '/facebook/start'
-                ? <svg viewBox="0 0 24 24" fill="#337ea9" style={{ width: 22, height: 22 }}><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
+                ? <svg viewBox="0 0 24 24" fill="#529cca" style={{ width: 22, height: 22 }}><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
                 : card.icon} />
           ))}
         </div>

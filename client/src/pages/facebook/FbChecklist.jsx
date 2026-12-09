@@ -90,10 +90,10 @@ function isComplete(idx) {
 
 function getButtonStyle(qIdx, side, selectedAnswer) {
   const isSelected = selectedAnswer === side
-  if (!isSelected) return { backgroundColor: 'transparent', color: '#5f5e5b', border: '1px solid rgba(55,53,47,0.09)' }
+  if (!isSelected) return { backgroundColor: 'transparent', color: '#a6a5a1', border: '1px solid rgba(255,255,255,0.095)' }
   const isBad = isIssueAnswer(qIdx, side)
-  if (isBad) return { backgroundColor: '#d44c47', color: '#fff', border: 'none' }
-  return { backgroundColor: '#448361', color: '#fff', border: 'none' }
+  if (isBad) return { backgroundColor: '#df5452', color: '#fff', border: 'none' }
+  return { backgroundColor: '#529e72', color: '#fff', border: 'none' }
 }
 
 function readFileAsBase64(file) {
@@ -105,7 +105,7 @@ function readFileAsBase64(file) {
 }
 
 // ─── Performance Card (index 4) ───────────────────────────────────────────────
-const numInput = "w-full bg-[#ffffff] border border-[rgba(55,53,47,0.13)] rounded-lg px-3 py-2.5 text-[#37352f] text-[15px] placeholder-[#87857f] outline-none focus:border-[#2383e2] transition-colors"
+const numInput = "w-full bg-[#202020] border border-[rgba(255,255,255,0.137)] rounded-lg px-3 py-2.5 text-[#e3e2e0] text-[15px] placeholder-[#8b8a86] outline-none focus:border-[#2383e2] transition-colors"
 
 function PerfInputPair({ label7, label3, val7, val3, onChange7, onChange3, targetCpl }) {
   const range7 = dateRange(fbState.date, 7)
@@ -113,45 +113,45 @@ function PerfInputPair({ label7, label3, val7, val3, onChange7, onChange3, targe
   const cplWarning7 = targetCpl && val7.cpl && parseFloat(val7.cpl) >= targetCpl * 2
   const cplWarning3 = targetCpl && val3.cpl && parseFloat(val3.cpl) >= targetCpl * 2
   return (
-    <div className="rounded-lg border border-[rgba(55,53,47,0.091)] bg-[#f7f7f5] p-4 mb-3">
-      {label7 && <p className="text-[15px] font-semibold text-[#37352f] mb-3">{label7}</p>}
+    <div className="rounded-lg border border-[rgba(255,255,255,0.096)] bg-[#252525] p-4 mb-3">
+      {label7 && <p className="text-[15px] font-semibold text-[#e3e2e0] mb-3">{label7}</p>}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[13px] font-medium text-[#5f5e5b]">Last 7 Days</p>
-          <span className="text-[13px] text-[#5f5e5b] bg-[#ffffff] rounded px-2 py-0.5">{range7.from} → {range7.to}</span>
+          <p className="text-[13px] font-medium text-[#a6a5a1]">Last 7 Days</p>
+          <span className="text-[13px] text-[#a6a5a1] bg-[#202020] rounded px-2 py-0.5">{range7.from} → {range7.to}</span>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-[13px] text-[#5f5e5b] mb-1">Leads</label>
+            <label className="block text-[13px] text-[#a6a5a1] mb-1">Leads</label>
             <input type="number" min="0" value={val7.leads} onChange={e => onChange7('leads', e.target.value)} placeholder="e.g. 24" className={numInput} />
           </div>
           <div>
-            <label className="block text-[13px] text-[#5f5e5b] mb-1">
-              CPL {targetCpl && <span className="ml-1 font-normal normal-case" style={{ color: '#87857f' }}>target: {targetCpl}</span>}
+            <label className="block text-[13px] text-[#a6a5a1] mb-1">
+              CPL {targetCpl && <span className="ml-1 font-normal normal-case" style={{ color: '#8b8a86' }}>target: {targetCpl}</span>}
             </label>
             <input type="number" min="0" step="0.01" value={val7.cpl} onChange={e => onChange7('cpl', e.target.value)} placeholder="e.g. 85.00"
-              className={numInput + (cplWarning7 ? ' border-[#d44c47]/60' : '')} />
-            {cplWarning7 && <p className="text-[13px] mt-1" style={{ color: '#d44c47' }}>⚠ CPL ≥ 2× target</p>}
+              className={numInput + (cplWarning7 ? ' border-[#df5452]/60' : '')} />
+            {cplWarning7 && <p className="text-[13px] mt-1" style={{ color: '#df5452' }}>⚠ CPL ≥ 2× target</p>}
           </div>
         </div>
       </div>
       <div>
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[13px] font-medium text-[#5f5e5b]">Last 3 Days</p>
-          <span className="text-[13px] text-[#5f5e5b] bg-[#ffffff] rounded px-2 py-0.5">{range3.from} → {range3.to}</span>
+          <p className="text-[13px] font-medium text-[#a6a5a1]">Last 3 Days</p>
+          <span className="text-[13px] text-[#a6a5a1] bg-[#202020] rounded px-2 py-0.5">{range3.from} → {range3.to}</span>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-[13px] text-[#5f5e5b] mb-1">Leads</label>
+            <label className="block text-[13px] text-[#a6a5a1] mb-1">Leads</label>
             <input type="number" min="0" value={val3.leads} onChange={e => onChange3('leads', e.target.value)} placeholder="e.g. 8" className={numInput} />
           </div>
           <div>
-            <label className="block text-[13px] text-[#5f5e5b] mb-1">
-              CPL {targetCpl && <span className="ml-1 font-normal normal-case" style={{ color: '#87857f' }}>target: {targetCpl}</span>}
+            <label className="block text-[13px] text-[#a6a5a1] mb-1">
+              CPL {targetCpl && <span className="ml-1 font-normal normal-case" style={{ color: '#8b8a86' }}>target: {targetCpl}</span>}
             </label>
             <input type="number" min="0" step="0.01" value={val3.cpl} onChange={e => onChange3('cpl', e.target.value)} placeholder="e.g. 80.00"
-              className={numInput + (cplWarning3 ? ' border-[#d44c47]/60' : '')} />
-            {cplWarning3 && <p className="text-[13px] mt-1" style={{ color: '#d44c47' }}>⚠ CPL ≥ 2× target</p>}
+              className={numInput + (cplWarning3 ? ' border-[#df5452]/60' : '')} />
+            {cplWarning3 && <p className="text-[13px] mt-1" style={{ color: '#df5452' }}>⚠ CPL ≥ 2× target</p>}
           </div>
         </div>
       </div>
@@ -173,12 +173,12 @@ function PerformanceCard({ sessionDate, rerender }) {
   const setCamp3 = (i, field, val) => { fbState.campaignPerformance[i].days3[field] = val; rerender() }
 
   return (
-    <div className="bg-[#ffffff] border border-[rgba(55,53,47,0.104)] rounded-lg p-6 mb-4">
+    <div className="bg-[#202020] border border-[rgba(255,255,255,0.109)] rounded-lg p-6 mb-4">
       <div className="flex items-center gap-2 mb-1">
         <span className="text-lg">📊</span>
-        <p className="text-lg font-semibold text-[#37352f]">Performance Review</p>
+        <p className="text-lg font-semibold text-[#e3e2e0]">Performance Review</p>
       </div>
-      <p className="text-[13px] text-[#5f5e5b] mb-5">
+      <p className="text-[13px] text-[#a6a5a1] mb-5">
         {isMulti
           ? `Enter results per campaign group. ${groups.length} campaigns configured for this account.`
           : 'Enter the actual results from your ad account for the periods below.'}
@@ -207,8 +207,8 @@ function PerformanceCard({ sessionDate, rerender }) {
 
       <div className="mt-3">
         {complete
-          ? <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#448361]/15 text-[#448361]">✓ Complete</span>
-          : <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#cb912f]/15 text-[#cb912f]">
+          ? <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#529e72]/15 text-[#529e72]">✓ Complete</span>
+          : <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#ca9849]/15 text-[#ca9849]">
               {isMulti ? `Fill in all fields for each campaign` : 'Fill in all 4 fields to continue'}
             </span>
         }
@@ -258,13 +258,13 @@ function FlaggedAdsCard({ rerender }) {
   const complete = isFlagsComplete()
 
   return (
-    <div className="bg-[#ffffff] border border-[rgba(55,53,47,0.104)] rounded-lg p-6 mb-4">
+    <div className="bg-[#202020] border border-[rgba(255,255,255,0.109)] rounded-lg p-6 mb-4">
       <div className="flex items-center gap-2 mb-1">
         <span className="text-lg">⚠️</span>
-        <p className="text-lg font-semibold text-[#37352f]">Underperforming Ads</p>
+        <p className="text-lg font-semibold text-[#e3e2e0]">Underperforming Ads</p>
       </div>
-      <p className="text-[15px] text-[#5f5e5b] mb-6">
-        Are there any ads with a <strong className="text-[#cb912f]">CPL of at least 2×</strong> the target and <strong className="text-[#cb912f]">spending of at least 2×</strong> the target CPL?
+      <p className="text-[15px] text-[#a6a5a1] mb-6">
+        Are there any ads with a <strong className="text-[#ca9849]">CPL of at least 2×</strong> the target and <strong className="text-[#ca9849]">spending of at least 2×</strong> the target CPL?
       </p>
 
       {/* Yes / No */}
@@ -274,10 +274,10 @@ function FlaggedAdsCard({ rerender }) {
             className="py-3 rounded-lg text-[15px] font-semibold capitalize transition-all"
             style={{
               backgroundColor: answered === side
-                ? (side === 'yes' ? '#d44c47' : '#448361')
+                ? (side === 'yes' ? '#df5452' : '#529e72')
                 : 'transparent',
-              color: answered === side ? '#fff' : '#5f5e5b',
-              border: answered === side ? 'none' : '1px solid rgba(55,53,47,0.09)',
+              color: answered === side ? '#fff' : '#a6a5a1',
+              border: answered === side ? 'none' : '1px solid rgba(255,255,255,0.095)',
             }}
           >{side === 'yes' ? 'Yes — log them' : 'No issues'}</button>
         ))}
@@ -287,46 +287,46 @@ function FlaggedAdsCard({ rerender }) {
       {answered === 'yes' && (
         <div>
           {ads.map((ad, idx) => (
-            <div key={idx} className="rounded-lg border border-[#d44c47]/20 bg-[#f7f7f5] p-4 mb-3">
+            <div key={idx} className="rounded-lg border border-[#df5452]/20 bg-[#252525] p-4 mb-3">
               <div className="flex items-center justify-between mb-3">
-                <p className="text-[13px] font-semibold text-[#d44c47]">Ad #{idx + 1}</p>
+                <p className="text-[13px] font-semibold text-[#df5452]">Ad #{idx + 1}</p>
                 {ads.length > 1 && (
-                  <button onClick={() => removeAd(idx)} className="text-[13px] text-[#5f5e5b] hover:text-[#d44c47] transition-colors">✕ Remove</button>
+                  <button onClick={() => removeAd(idx)} className="text-[13px] text-[#a6a5a1] hover:text-[#df5452] transition-colors">✕ Remove</button>
                 )}
               </div>
 
               <div className="space-y-3" onClick={() => setFocusedAdIdx(idx)}>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[13px] font-medium text-[#5f5e5b] mb-1.5">Ad Name <span className="text-[#d44c47]">*</span></label>
+                    <label className="block text-[13px] font-medium text-[#a6a5a1] mb-1.5">Ad Name <span className="text-[#df5452]">*</span></label>
                     <input
                       value={ad.ad_name}
                       onChange={e => setAdField(idx, 'ad_name', e.target.value)}
                       placeholder="e.g. Summer Sale v2"
-                      className="w-full bg-[#ffffff] border border-[rgba(55,53,47,0.13)] rounded-lg px-3 py-2.5 text-[#37352f] text-[15px] placeholder-[#87857f] outline-none focus:border-[#2383e2] transition-colors"
+                      className="w-full bg-[#202020] border border-[rgba(255,255,255,0.137)] rounded-lg px-3 py-2.5 text-[#e3e2e0] text-[15px] placeholder-[#8b8a86] outline-none focus:border-[#2383e2] transition-colors"
                     />
                   </div>
                   <div>
-                    <label className="block text-[13px] font-medium text-[#5f5e5b] mb-1.5">Campaign Name <span className="text-[#d44c47]">*</span></label>
+                    <label className="block text-[13px] font-medium text-[#a6a5a1] mb-1.5">Campaign Name <span className="text-[#df5452]">*</span></label>
                     <input
                       value={ad.campaign_name}
                       onChange={e => setAdField(idx, 'campaign_name', e.target.value)}
                       placeholder="e.g. Retargeting — June"
-                      className="w-full bg-[#ffffff] border border-[rgba(55,53,47,0.13)] rounded-lg px-3 py-2.5 text-[#37352f] text-[15px] placeholder-[#87857f] outline-none focus:border-[#2383e2] transition-colors"
+                      className="w-full bg-[#202020] border border-[rgba(255,255,255,0.137)] rounded-lg px-3 py-2.5 text-[#e3e2e0] text-[15px] placeholder-[#8b8a86] outline-none focus:border-[#2383e2] transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-medium text-[#5f5e5b] mb-1.5">Action Taken <span className="text-[#d44c47]">*</span></label>
+                  <label className="block text-[13px] font-medium text-[#a6a5a1] mb-1.5">Action Taken <span className="text-[#df5452]">*</span></label>
                   <div className="flex flex-wrap gap-2">
                     {ACTIONS.map(action => (
                       <button key={action} onClick={() => setAdField(idx, 'action_taken', action)}
                         className="text-[13px] font-medium rounded-lg px-3 py-2 transition-all"
                         style={{
-                          background: ad.action_taken === action ? 'rgba(35,131,226,0.25)' : 'rgba(55,53,47,0.045)',
-                          border: `1px solid ${ad.action_taken === action ? '#2383e2' : 'rgba(55,53,47,0.09)'}`,
-                          color: ad.action_taken === action ? '#2383e2' : '#5f5e5b',
+                          background: ad.action_taken === action ? 'rgba(35,131,226,0.25)' : 'rgba(255,255,255,0.047)',
+                          border: `1px solid ${ad.action_taken === action ? '#2383e2' : 'rgba(255,255,255,0.095)'}`,
+                          color: ad.action_taken === action ? '#2383e2' : '#a6a5a1',
                         }}
                       >{action}</button>
                     ))}
@@ -334,25 +334,25 @@ function FlaggedAdsCard({ rerender }) {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-medium text-[#5f5e5b] mb-1.5">Notes</label>
+                  <label className="block text-[13px] font-medium text-[#a6a5a1] mb-1.5">Notes</label>
                   <textarea
                     value={ad.notes}
                     onChange={e => setAdField(idx, 'notes', e.target.value)}
                     placeholder="Any additional context — spend amount, time range, what you observed…"
                     rows={2}
-                    className="w-full bg-[#ffffff] border border-[rgba(55,53,47,0.13)] rounded-lg px-3 py-2.5 text-[#37352f] text-[15px] placeholder-[#87857f] outline-none focus:border-[#2383e2] transition-colors resize-none"
+                    className="w-full bg-[#202020] border border-[rgba(255,255,255,0.137)] rounded-lg px-3 py-2.5 text-[#e3e2e0] text-[15px] placeholder-[#8b8a86] outline-none focus:border-[#2383e2] transition-colors resize-none"
                   />
                 </div>
 
                 {/* Screenshot */}
                 <div>
-                  <label className="block text-[13px] font-medium text-[#5f5e5b] mb-1.5">Screenshot</label>
+                  <label className="block text-[13px] font-medium text-[#a6a5a1] mb-1.5">Screenshot</label>
                   {ad.screenshot ? (
                     <div className="relative inline-block">
-                      <img src={ad.screenshot} alt="Screenshot" className="max-h-32 rounded-lg border border-[#e9e9e7]" />
+                      <img src={ad.screenshot} alt="Screenshot" className="max-h-32 rounded-lg border border-[#2f2f2f]" />
                       <button onClick={e => { e.stopPropagation(); setAdField(idx, 'screenshot', null) }}
                         className="absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center text-[13px]"
-                        style={{ background: 'rgba(15,15,15,0.45)', color: '#fff' }}>×</button>
+                        style={{ background: 'rgba(0,0,0,0.7)', color: '#fff' }}>×</button>
                     </div>
                   ) : (
                     <div
@@ -362,12 +362,12 @@ function FlaggedAdsCard({ rerender }) {
                       onPaste={e => handlePasteForAd(e, idx)}
                       className="flex flex-col items-center justify-center rounded-lg py-3 cursor-pointer transition-all outline-none"
                       style={{
-                        border: `1px dashed ${focusedAdIdx === idx ? 'rgba(35,131,226,0.5)' : 'rgba(55,53,47,0.072)'}`,
+                        border: `1px dashed ${focusedAdIdx === idx ? 'rgba(35,131,226,0.5)' : 'rgba(255,255,255,0.076)'}`,
                         background: focusedAdIdx === idx ? 'rgba(35,131,226,0.05)' : 'transparent',
                       }}
                     >
                       <span className="text-lg mb-0.5">📋</span>
-                      <span className="text-[13px]" style={{ color: focusedAdIdx === idx ? '#2383e2' : '#87857f' }}>
+                      <span className="text-[13px]" style={{ color: focusedAdIdx === idx ? '#2383e2' : '#8b8a86' }}>
                         {focusedAdIdx === idx ? 'Ready — ⌘V / Ctrl+V to paste' : 'Click here then ⌘V / Ctrl+V to paste'}
                       </span>
                     </div>
@@ -379,16 +379,16 @@ function FlaggedAdsCard({ rerender }) {
 
           <button onClick={addAd}
             className="w-full py-2.5 rounded-lg text-[15px] font-medium transition-all"
-            style={{ background: 'rgba(212,76,71,0.08)', border: '1px dashed rgba(212,76,71,0.3)', color: '#d44c47' }}
+            style={{ background: 'rgba(223,84,82,0.08)', border: '1px dashed rgba(223,84,82,0.3)', color: '#df5452' }}
           >+ Log another ad</button>
         </div>
       )}
 
       {answered === 'no' && (
-        <div className="rounded-lg border border-[#448361]/30 bg-[#f7f7f5] p-4">
-          <p className="text-[13px] font-semibold text-[#448361] mb-3">✓ Verification <span className="text-[#d44c47]">*</span></p>
+        <div className="rounded-lg border border-[#529e72]/30 bg-[#252525] p-4">
+          <p className="text-[13px] font-semibold text-[#529e72] mb-3">✓ Verification <span className="text-[#df5452]">*</span></p>
           <textarea
-            className="w-full bg-transparent text-[#37352f] text-[15px] placeholder-[#87857f] resize-none outline-none min-h-[90px]"
+            className="w-full bg-transparent text-[#e3e2e0] text-[15px] placeholder-[#8b8a86] resize-none outline-none min-h-[90px]"
             placeholder="Confirm you reviewed all active ads and none exceeded 2× target CPL and 2× target spend…"
             value={fbState.flaggedAdsNoVerification || ''}
             onChange={e => { fbState.flaggedAdsNoVerification = e.target.value; rerender() }}
@@ -398,8 +398,8 @@ function FlaggedAdsCard({ rerender }) {
 
       <div className="mt-3">
         {complete
-          ? <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#448361]/15 text-[#448361]">✓ Complete</span>
-          : <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#cb912f]/15 text-[#cb912f]">
+          ? <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#529e72]/15 text-[#529e72]">✓ Complete</span>
+          : <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#ca9849]/15 text-[#ca9849]">
               {!answered ? 'Answer Yes or No to continue' : 'Fill in all required fields for each flagged ad'}
             </span>
         }
@@ -580,17 +580,17 @@ export default function FbChecklist() {
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[15px] text-[#5f5e5b]">{cardLabel} · {progress}%</span>
-            <span className="text-[13px] text-[#5f5e5b]">{completedCount}/{TOTAL} complete</span>
+            <span className="text-[15px] text-[#a6a5a1]">{cardLabel} · {progress}%</span>
+            <span className="text-[13px] text-[#a6a5a1]">{completedCount}/{TOTAL} complete</span>
           </div>
-          <div className="w-full bg-[#f7f7f5] rounded-full h-2">
+          <div className="w-full bg-[#252525] rounded-full h-2">
             <div className="h-2 rounded-full transition-all duration-300" style={{ width: `${progress}%`, backgroundColor: '#2383e2' }} />
           </div>
-          <div className="mt-3 text-[13px] text-[#5f5e5b] flex items-center gap-2">
+          <div className="mt-3 text-[13px] text-[#a6a5a1] flex items-center gap-2">
             <span>{fbState.buyer}</span>
-            <span style={{ color: '#d3d1cb' }}>·</span>
+            <span style={{ color: '#3d3d3d' }}>·</span>
             <span>{fbState.account}</span>
-            <span style={{ color: '#d3d1cb' }}>·</span>
+            <span style={{ color: '#3d3d3d' }}>·</span>
             <span>{fmtDate(fbState.date)}</span>
             {fbState.sessionId && (
               <span className="ml-1 px-1.5 py-0.5 rounded text-[13px] font-medium" style={{ backgroundColor: 'rgba(35,131,226,0.15)', color: '#2383e2' }}>editing</span>
@@ -605,13 +605,13 @@ export default function FbChecklist() {
           <FlaggedAdsCard rerender={rerender} />
         ) : (
           /* Standard checklist card */
-          <div className="bg-[#ffffff] border border-[rgba(55,53,47,0.104)] rounded-lg p-6 mb-4">
-            <p className="text-lg font-semibold text-[#37352f] mb-4">{q.text}</p>
+          <div className="bg-[#202020] border border-[rgba(255,255,255,0.109)] rounded-lg p-6 mb-4">
+            <p className="text-lg font-semibold text-[#e3e2e0] mb-4">{q.text}</p>
 
             {qi === 2 && (
               <a href="https://developers.facebook.com/tools/lead-ads-testing" target="_blank" rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 mb-5 px-4 py-2.5 rounded-lg text-[15px] font-medium transition-all"
-                style={{ background: 'rgba(24,119,242,0.12)', border: '1px solid rgba(24,119,242,0.3)', color: '#337ea9', textDecoration: 'none' }}
+                style={{ background: 'rgba(24,119,242,0.12)', border: '1px solid rgba(24,119,242,0.3)', color: '#529cca', textDecoration: 'none' }}
                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(24,119,242,0.2)'}
                 onMouseLeave={e => e.currentTarget.style.background = 'rgba(24,119,242,0.12)'}
               >
@@ -631,45 +631,45 @@ export default function FbChecklist() {
             </div>
 
             {it.answer && it.hasIssue && (
-              <div className="rounded-lg border border-[#cb912f]/30 bg-[#f7f7f5] p-4">
-                <p className="text-[13px] font-semibold text-[#cb912f] mb-3">⚠ Issue & Resolution <span className="text-[#d44c47]">*</span></p>
+              <div className="rounded-lg border border-[#ca9849]/30 bg-[#252525] p-4">
+                <p className="text-[13px] font-semibold text-[#ca9849] mb-3">⚠ Issue & Resolution <span className="text-[#df5452]">*</span></p>
                 <textarea
-                  className="w-full bg-transparent text-[#37352f] text-[15px] placeholder-[#87857f] resize-none outline-none min-h-[90px]"
+                  className="w-full bg-transparent text-[#e3e2e0] text-[15px] placeholder-[#8b8a86] resize-none outline-none min-h-[90px]"
                   placeholder={q.issuePlaceholder || 'Describe the issue and resolution…'}
                   value={it.issueText}
                   onChange={e => { fbState.items[qi].issueText = e.target.value; rerender() }}
                 />
                 {it.issueImage && (
                   <div className="relative inline-block mt-2">
-                    <img src={it.issueImage} alt="Issue" className="max-h-28 rounded-lg border border-[#e9e9e7]" />
-                    <button onClick={removeImage} className="absolute top-1 right-1 bg-black/60 text-[#37352f] rounded-full w-5 h-5 flex items-center justify-center text-[13px]">✕</button>
+                    <img src={it.issueImage} alt="Issue" className="max-h-28 rounded-lg border border-[#2f2f2f]" />
+                    <button onClick={removeImage} className="absolute top-1 right-1 bg-black/60 text-[#e3e2e0] rounded-full w-5 h-5 flex items-center justify-center text-[13px]">✕</button>
                   </div>
                 )}
-                <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[rgba(55,53,47,0.078)]">
-                  <button onClick={() => fileInputRef.current?.click()} className="text-[13px] text-[#5f5e5b] hover:text-[#37352f] transition-colors">📎 Attach</button>
-                  <span className="text-[13px] text-[#87857f]">or ⌘V / Ctrl+V to paste image</span>
+                <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[rgba(255,255,255,0.082)]">
+                  <button onClick={() => fileInputRef.current?.click()} className="text-[13px] text-[#a6a5a1] hover:text-[#e3e2e0] transition-colors">📎 Attach</button>
+                  <span className="text-[13px] text-[#8b8a86]">or ⌘V / Ctrl+V to paste image</span>
                 </div>
               </div>
             )}
 
             {it.answer && !it.hasIssue && (
-              <div className="rounded-lg border border-[#448361]/30 bg-[#f7f7f5] p-4">
-                <p className="text-[13px] font-semibold text-[#448361] mb-3">✓ Verification <span className="text-[#d44c47]">*</span></p>
+              <div className="rounded-lg border border-[#529e72]/30 bg-[#252525] p-4">
+                <p className="text-[13px] font-semibold text-[#529e72] mb-3">✓ Verification <span className="text-[#df5452]">*</span></p>
                 <textarea
-                  className="w-full bg-transparent text-[#37352f] text-[15px] placeholder-[#87857f] resize-none outline-none min-h-[90px]"
+                  className="w-full bg-transparent text-[#e3e2e0] text-[15px] placeholder-[#8b8a86] resize-none outline-none min-h-[90px]"
                   placeholder="Describe what you verified…"
                   value={it.chatText}
                   onChange={e => { fbState.items[qi].chatText = e.target.value; rerender() }}
                 />
                 {it.image && (
                   <div className="relative inline-block mt-2">
-                    <img src={it.image} alt="Verification" className="max-h-28 rounded-lg border border-[#e9e9e7]" />
-                    <button onClick={removeImage} className="absolute top-1 right-1 bg-black/60 text-[#37352f] rounded-full w-5 h-5 flex items-center justify-center text-[13px]">✕</button>
+                    <img src={it.image} alt="Verification" className="max-h-28 rounded-lg border border-[#2f2f2f]" />
+                    <button onClick={removeImage} className="absolute top-1 right-1 bg-black/60 text-[#e3e2e0] rounded-full w-5 h-5 flex items-center justify-center text-[13px]">✕</button>
                   </div>
                 )}
-                <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[rgba(55,53,47,0.078)]">
-                  <button onClick={() => fileInputRef.current?.click()} className="text-[13px] text-[#5f5e5b] hover:text-[#37352f] transition-colors">📎 Attach</button>
-                  <span className="text-[13px] text-[#87857f]">or ⌘V / Ctrl+V to paste image</span>
+                <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[rgba(255,255,255,0.082)]">
+                  <button onClick={() => fileInputRef.current?.click()} className="text-[13px] text-[#a6a5a1] hover:text-[#e3e2e0] transition-colors">📎 Attach</button>
+                  <span className="text-[13px] text-[#8b8a86]">or ⌘V / Ctrl+V to paste image</span>
                 </div>
               </div>
             )}
@@ -677,8 +677,8 @@ export default function FbChecklist() {
             {it.answer && (
               <div className="mt-3">
                 {isComplete(qi)
-                  ? <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#448361]/15 text-[#448361]">✓ Complete</span>
-                  : <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#cb912f]/15 text-[#cb912f]">⚠ Incomplete</span>
+                  ? <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#529e72]/15 text-[#529e72]">✓ Complete</span>
+                  : <span className="text-[13px] font-medium px-2 py-1 rounded-full bg-[#ca9849]/15 text-[#ca9849]">⚠ Incomplete</span>
                 }
               </div>
             )}
@@ -690,7 +690,7 @@ export default function FbChecklist() {
           {qi > 0 ? (
             <button onClick={handlePrev}
               className="px-5 py-2.5 rounded-lg text-[15px] font-medium transition-colors"
-              style={{ backgroundColor: 'rgba(55,53,47,0.054)', color: '#5f5e5b', border: '1px solid rgba(55,53,47,0.072)' }}
+              style={{ backgroundColor: 'rgba(255,255,255,0.057)', color: '#a6a5a1', border: '1px solid rgba(255,255,255,0.076)' }}
             >← Prev</button>
           ) : <div />}
 
@@ -703,7 +703,7 @@ export default function FbChecklist() {
                 style={{
                   width: i === qi ? '20px' : '8px',
                   height: '8px',
-                  backgroundColor: isComplete(i) ? '#448361' : i === qi ? '#2383e2' : 'rgba(55,53,47,0.135)',
+                  backgroundColor: isComplete(i) ? '#529e72' : i === qi ? '#2383e2' : 'rgba(255,255,255,0.142)',
                 }}
               />
             ))}
@@ -711,17 +711,17 @@ export default function FbChecklist() {
 
           {qi < TOTAL - 1 ? (
             <button onClick={handleNext}
-              className="px-5 py-2.5 rounded-lg text-[15px] font-semibold text-[#37352f] transition-colors"
+              className="px-5 py-2.5 rounded-lg text-[15px] font-semibold text-[#e3e2e0] transition-colors"
               style={{ backgroundColor: '#2383e2' }}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = '#2383e2'}
               onMouseLeave={e => e.currentTarget.style.backgroundColor = '#2383e2'}
             >Next →</button>
           ) : (
             <button onClick={handleSubmit} disabled={submitting}
-              className="px-5 py-2.5 rounded-lg text-[15px] font-semibold text-[#37352f] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-              style={{ backgroundColor: '#448361' }}
-              onMouseEnter={e => { if (!submitting) e.currentTarget.style.backgroundColor = '#448361' }}
-              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#448361'}
+              className="px-5 py-2.5 rounded-lg text-[15px] font-semibold text-[#e3e2e0] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              style={{ backgroundColor: '#529e72' }}
+              onMouseEnter={e => { if (!submitting) e.currentTarget.style.backgroundColor = '#529e72' }}
+              onMouseLeave={e => e.currentTarget.style.backgroundColor = '#529e72'}
             >{submitting ? 'Saving…' : fbState.sessionId ? '✓ Update Audit' : '✓ Submit'}</button>
           )}
         </div>

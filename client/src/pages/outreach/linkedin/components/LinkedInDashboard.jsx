@@ -44,7 +44,7 @@ function getActivityDateParams(range, customFrom, customTo) {
   }
 }
 
-const PRESET_COLORS = ['#0a66c2', '#3b82f6', '#a855f7', '#f59e0b', '#22c55e', '#ef4444', '#06b6d4', '#8a8680', '#ec4899', '#f97316']
+const PRESET_COLORS = ['#0a66c2', '#3b82f6', '#a855f7', '#f59e0b', '#22c55e', '#ef4444', '#06b6d4', '#a6a5a1', '#ec4899', '#f97316']
 
 function daysAgo(dateStr) {
   if (!dateStr) return null
@@ -90,12 +90,12 @@ function Spinner() {
 function MetricCard({ label, value, sub, color, onEdit }) {
   const [hovered, setHovered] = useState(false)
   return (
-    <div className="rounded-xl p-5" style={{ backgroundColor: '#242424', border: `1px solid ${hovered ? (color || '#0a66c2') : 'rgba(255,255,255,0.08)'}`, position: 'relative', transition: 'border-color 0.15s' }}
+    <div className="rounded-xl p-5" style={{ backgroundColor: '#202020', border: `1px solid ${hovered ? (color || '#0a66c2') : 'rgba(255,255,255,0.08)'}`, position: 'relative', transition: 'border-color 0.15s' }}
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
     >
       {hovered && (
         <div style={{ position: 'absolute', top: 8, right: 8 }}>
-          <button onClick={onEdit} title="Edit card" style={{ background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: 5, color: '#c5c1b9', cursor: 'pointer', width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button onClick={onEdit} title="Edit card" style={{ background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: 5, color: '#e3e2e0', cursor: 'pointer', width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
@@ -104,9 +104,9 @@ function MetricCard({ label, value, sub, color, onEdit }) {
         </div>
       )}
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, borderRadius: '12px 12px 0 0', backgroundColor: color || '#0a66c2', opacity: 0.7 }} />
-      <p style={{ color: '#8a8680', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8, fontWeight: 600, paddingTop: 4 }}>{label}</p>
+      <p style={{ color: '#a6a5a1', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8, fontWeight: 600, paddingTop: 4 }}>{label}</p>
       <p style={{ color: '#ffffff', fontSize: '1.875rem', fontWeight: 700, lineHeight: 1, marginBottom: 4 }}>{value ?? '—'}</p>
-      {sub && <p style={{ color: '#8a8680', fontSize: '0.72rem', marginTop: 4 }}>{sub}</p>}
+      {sub && <p style={{ color: '#a6a5a1', fontSize: '0.72rem', marginTop: 4 }}>{sub}</p>}
     </div>
   )
 }
@@ -140,9 +140,9 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
   }
 
   const overlay = { position: 'fixed', inset: 0, zIndex: 9999, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }
-  const modal = { backgroundColor: '#1a1a1a', borderRadius: 14, border: '1px solid rgba(255,255,255,0.1)', width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto', padding: 28, color: '#c5c1b9' }
-  const label = { display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#8a8680', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.07em' }
-  const input = { width: '100%', boxSizing: 'border-box', backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, color: '#c5c1b9', padding: '8px 12px', fontSize: '0.9rem' }
+  const modal = { backgroundColor: '#1a1a1a', borderRadius: 14, border: '1px solid rgba(255,255,255,0.1)', width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto', padding: 28, color: '#e3e2e0' }
+  const label = { display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#a6a5a1', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.07em' }
+  const input = { width: '100%', boxSizing: 'border-box', backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, color: '#e3e2e0', padding: '8px 12px', fontSize: '0.9rem' }
   const section = { marginBottom: 20 }
 
   return (
@@ -150,7 +150,7 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
       <div style={modal}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
           <h2 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>{isEdit ? 'Edit Metric Card' : 'Add Metric Card'}</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#8a8680', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#a6a5a1', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
         </div>
 
         <div style={section}>
@@ -162,7 +162,7 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
           <label style={label}>Card Type</label>
           <div style={{ display: 'flex', gap: 10 }}>
             {[['count', 'Count (#)'], ['rate', 'Rate (%)']].map(([val, lbl]) => (
-              <button key={val} onClick={() => set('card_type', val)} style={{ flex: 1, padding: '8px 0', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', border: '1px solid', borderColor: form.card_type === val ? '#0a66c2' : 'rgba(255,255,255,0.12)', backgroundColor: form.card_type === val ? 'rgba(10,102,194,0.15)' : 'transparent', color: form.card_type === val ? '#0a66c2' : '#8a8680' }}>{lbl}</button>
+              <button key={val} onClick={() => set('card_type', val)} style={{ flex: 1, padding: '8px 0', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem', border: '1px solid', borderColor: form.card_type === val ? '#0a66c2' : 'rgba(255,255,255,0.12)', backgroundColor: form.card_type === val ? 'rgba(10,102,194,0.15)' : 'transparent', color: form.card_type === val ? '#0a66c2' : '#a6a5a1' }}>{lbl}</button>
             ))}
           </div>
         </div>
@@ -174,11 +174,11 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
               {form.numerator_statuses.length === 0 ? '(empty = total leads)' : `(${form.numerator_statuses.length} selected)`}
             </span>
           </label>
-          <div style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '10px 12px', display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 160, overflowY: 'auto' }}>
+          <div style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '10px 12px', display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 160, overflowY: 'auto' }}>
             {allStatuses.map(s => {
               const active = form.numerator_statuses.includes(s)
               return (
-                <button key={s} onClick={() => toggleStatus('numerator_statuses', s)} style={{ padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', cursor: 'pointer', border: '1px solid', borderColor: active ? form.color : 'rgba(255,255,255,0.1)', backgroundColor: active ? `${form.color}22` : 'transparent', color: active ? form.color : '#8a8680', fontWeight: active ? 600 : 400 }}>{s}</button>
+                <button key={s} onClick={() => toggleStatus('numerator_statuses', s)} style={{ padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', cursor: 'pointer', border: '1px solid', borderColor: active ? form.color : 'rgba(255,255,255,0.1)', backgroundColor: active ? `${form.color}22` : 'transparent', color: active ? form.color : '#a6a5a1', fontWeight: active ? 600 : 400 }}>{s}</button>
               )
             })}
           </div>
@@ -189,15 +189,15 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
             <label style={label}>Denominator — divide by</label>
             <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
               {[['total', 'Total Leads'], ['custom', 'Custom Stages']].map(([val, lbl]) => (
-                <button key={val} onClick={() => set('denominator_type', val)} style={{ flex: 1, padding: '7px 0', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', border: '1px solid', borderColor: form.denominator_type === val ? '#0a66c2' : 'rgba(255,255,255,0.12)', backgroundColor: form.denominator_type === val ? 'rgba(10,102,194,0.15)' : 'transparent', color: form.denominator_type === val ? '#0a66c2' : '#8a8680' }}>{lbl}</button>
+                <button key={val} onClick={() => set('denominator_type', val)} style={{ flex: 1, padding: '7px 0', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', border: '1px solid', borderColor: form.denominator_type === val ? '#0a66c2' : 'rgba(255,255,255,0.12)', backgroundColor: form.denominator_type === val ? 'rgba(10,102,194,0.15)' : 'transparent', color: form.denominator_type === val ? '#0a66c2' : '#a6a5a1' }}>{lbl}</button>
               ))}
             </div>
             {form.denominator_type === 'custom' && (
-              <div style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '10px 12px', display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 140, overflowY: 'auto' }}>
+              <div style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '10px 12px', display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 140, overflowY: 'auto' }}>
                 {allStatuses.map(s => {
                   const active = form.denominator_custom.includes(s)
                   return (
-                    <button key={s} onClick={() => toggleStatus('denominator_custom', s)} style={{ padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', cursor: 'pointer', border: '1px solid', borderColor: active ? '#f59e0b' : 'rgba(255,255,255,0.1)', backgroundColor: active ? 'rgba(245,158,11,0.12)' : 'transparent', color: active ? '#f59e0b' : '#8a8680', fontWeight: active ? 600 : 400 }}>{s}</button>
+                    <button key={s} onClick={() => toggleStatus('denominator_custom', s)} style={{ padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', cursor: 'pointer', border: '1px solid', borderColor: active ? '#f59e0b' : 'rgba(255,255,255,0.1)', backgroundColor: active ? 'rgba(245,158,11,0.12)' : 'transparent', color: active ? '#f59e0b' : '#a6a5a1', fontWeight: active ? 600 : 400 }}>{s}</button>
                   )
                 })}
               </div>
@@ -220,7 +220,7 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
             <button onClick={onDelete} style={{ padding: '8px 16px', borderRadius: 8, border: '1px solid rgba(239,68,68,0.3)', backgroundColor: 'rgba(239,68,68,0.08)', color: '#ef4444', cursor: 'pointer', fontSize: '0.875rem', fontWeight: 500 }}>Delete Card</button>
           ) : <span />}
           <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={onClose} style={{ padding: '8px 20px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.12)', backgroundColor: 'transparent', color: '#8a8680', cursor: 'pointer', fontSize: '0.875rem' }}>Cancel</button>
+            <button onClick={onClose} style={{ padding: '8px 20px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.12)', backgroundColor: 'transparent', color: '#a6a5a1', cursor: 'pointer', fontSize: '0.875rem' }}>Cancel</button>
             <button onClick={handleSave} disabled={saving} style={{ padding: '8px 24px', borderRadius: 8, border: 'none', backgroundColor: '#0a66c2', color: '#fff', cursor: saving ? 'not-allowed' : 'pointer', fontSize: '0.875rem', fontWeight: 600, opacity: saving ? 0.7 : 1 }}>{saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Add Card'}</button>
           </div>
         </div>
@@ -230,7 +230,7 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
 }
 
 const STATUS_PILL_COLORS = {
-  'Identified':                { bg: 'rgba(138,134,128,0.15)', color: '#8a8680' },
+  'Identified':                { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1' },
   'Connection Request Sent':   { bg: 'rgba(10,102,194,0.15)',  color: '#0a66c2' },
   'Connected':                 { bg: 'rgba(59,130,246,0.15)',  color: '#3b82f6' },
   'Engaging (Warming Up)':     { bg: 'rgba(245,158,11,0.15)',  color: '#f59e0b' },
@@ -243,11 +243,11 @@ const STATUS_PILL_COLORS = {
   'Meeting Booked':            { bg: 'rgba(245,158,11,0.15)',  color: '#f59e0b' },
   'Started Trial':             { bg: 'rgba(6,182,212,0.15)',   color: '#06b6d4' },
   'Closed / Booked as Client': { bg: 'rgba(34,197,94,0.15)',   color: '#22c55e' },
-  'No Response / Dead':        { bg: 'rgba(138,134,128,0.15)', color: '#8a8680' },
-  'Disqualified':              { bg: 'rgba(138,134,128,0.15)', color: '#8a8680' },
+  'No Response / Dead':        { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1' },
+  'Disqualified':              { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1' },
 }
 function statusPill(status) {
-  const c = STATUS_PILL_COLORS[status] || { bg: 'rgba(138,134,128,0.15)', color: '#8a8680' }
+  const c = STATUS_PILL_COLORS[status] || { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1' }
   return (
     <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 999, fontSize: '0.68rem', fontWeight: 600, backgroundColor: c.bg, color: c.color, whiteSpace: 'nowrap' }}>{status}</span>
   )
@@ -257,14 +257,14 @@ function ActivityLeadsDrawer({ title, subtitle, leads, loading, onClose, onLeadC
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 9500, display: 'flex' }}>
       <div style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', cursor: 'pointer' }} onClick={onClose} />
-      <div style={{ width: 520, maxWidth: '92vw', backgroundColor: '#1b1b1b', borderLeft: '1px solid rgba(255,255,255,0.1)', display: 'flex', flexDirection: 'column', height: '100vh', overflowY: 'hidden', boxShadow: '-8px 0 40px rgba(0,0,0,0.5)' }}>
+      <div style={{ width: 520, maxWidth: '92vw', backgroundColor: '#191919', borderLeft: '1px solid rgba(255,255,255,0.1)', display: 'flex', flexDirection: 'column', height: '100vh', overflowY: 'hidden', boxShadow: '-8px 0 40px rgba(0,0,0,0.5)' }}>
         <div style={{ padding: '20px 24px 16px', borderBottom: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <h3 style={{ color: '#ffffff', margin: '0 0 4px', fontSize: '1rem', fontWeight: 700 }}>{title}</h3>
-              {subtitle && <p style={{ color: '#8a8680', margin: 0, fontSize: '0.78rem' }}>{subtitle}</p>}
+              {subtitle && <p style={{ color: '#a6a5a1', margin: 0, fontSize: '0.78rem' }}>{subtitle}</p>}
             </div>
-            <button onClick={onClose} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: 8, color: '#8a8680', cursor: 'pointer', width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', flexShrink: 0, marginLeft: 12 }}>✕</button>
+            <button onClick={onClose} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: 8, color: '#a6a5a1', cursor: 'pointer', width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', flexShrink: 0, marginLeft: 12 }}>✕</button>
           </div>
           {!loading && (
             <p style={{ color: '#0a66c2', fontSize: '0.75rem', margin: '10px 0 0', fontWeight: 600 }}>
@@ -275,7 +275,7 @@ function ActivityLeadsDrawer({ title, subtitle, leads, loading, onClose, onLeadC
 
         <div style={{ flex: 1, overflowY: 'auto', padding: '8px 12px' }}>
           {loading ? <Spinner /> : leads.length === 0 ? (
-            <p style={{ textAlign: 'center', color: '#8a8680', padding: '40px 0', fontSize: '0.88rem' }}>No leads found for this period</p>
+            <p style={{ textAlign: 'center', color: '#a6a5a1', padding: '40px 0', fontSize: '0.88rem' }}>No leads found for this period</p>
           ) : leads.map((lead, idx) => (
             <div
               key={lead.move_id || `${lead.id}-${idx}`}
@@ -291,15 +291,15 @@ function ActivityLeadsDrawer({ title, subtitle, leads, loading, onClose, onLeadC
                 {statusPill(lead.status)}
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <span style={{ color: '#8a8680', fontSize: '0.78rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ color: '#a6a5a1', fontSize: '0.78rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {lead.company_name || '—'}
                   {lead.specialist_name && <span style={{ marginLeft: 8, color: 'rgba(138,134,128,0.6)' }}>· {lead.specialist_name}</span>}
                 </span>
                 {lead.new_status ? (
-                  <span style={{ fontSize: '0.72rem', color: '#8a8680', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  <span style={{ fontSize: '0.72rem', color: '#a6a5a1', whiteSpace: 'nowrap', flexShrink: 0 }}>
                     <span style={{ color: 'rgba(138,134,128,0.5)' }}>{lead.old_status || '—'}</span>
                     {' → '}
-                    <span style={{ color: '#c5c1b9', fontWeight: 600 }}>{lead.new_status}</span>
+                    <span style={{ color: '#e3e2e0', fontWeight: 600 }}>{lead.new_status}</span>
                   </span>
                 ) : null}
               </div>
@@ -424,22 +424,22 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
   const totalLeads = m.total_leads || 0
   const bySpecialist = m.by_specialist || []
 
-  const cardStyle = { backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' }
-  const mutedText = { color: '#8a8680' }
-  const primaryText = { color: '#c5c1b9' }
+  const cardStyle = { backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.08)' }
+  const mutedText = { color: '#a6a5a1' }
+  const primaryText = { color: '#e3e2e0' }
 
   return (
-    <div style={{ color: '#c5c1b9' }}>
+    <div style={{ color: '#e3e2e0' }}>
       {loading ? <Spinner /> : (
         <>
           {/* ── Custom Metric Cards ───────────────────────────────────── */}
           <div style={{ marginBottom: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <p style={{ color: '#8a8680', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600, margin: 0 }}>Metrics</p>
+              <p style={{ color: '#a6a5a1', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600, margin: 0 }}>Metrics</p>
               <button onClick={() => { setModalCard({}); setModalOpen(true) }} style={{ padding: '4px 14px', borderRadius: 999, border: '1px solid rgba(10,102,194,0.4)', backgroundColor: 'rgba(10,102,194,0.1)', color: '#0a66c2', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}>+ Add Card</button>
             </div>
             {cards.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '32px 0', border: '1px dashed rgba(255,255,255,0.1)', borderRadius: 12, color: '#8a8680', fontSize: '0.85rem' }}>
+              <div style={{ textAlign: 'center', padding: '32px 0', border: '1px dashed rgba(255,255,255,0.1)', borderRadius: 12, color: '#a6a5a1', fontSize: '0.85rem' }}>
                 No metric cards yet.{' '}
                 <button onClick={() => { setModalCard({}); setModalOpen(true) }} style={{ color: '#0a66c2', background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.85rem' }}>Add your first card →</button>
               </div>
@@ -462,7 +462,7 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
                 return (
                   <div key={stage}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: '0.75rem' }}>
-                      <span style={{ color: '#c5c1b9', fontWeight: 500 }}>{stage}</span>
+                      <span style={{ color: '#e3e2e0', fontWeight: 500 }}>{stage}</span>
                       <span style={mutedText}>{count}</span>
                     </div>
                     <div style={{ height: 8, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 999, overflow: 'hidden' }}>
@@ -505,7 +505,7 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
           {/* ── Daily Activity ────────────────────────────────────────── */}
           <div style={{ marginBottom: 24 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
-              <h3 style={{ color: '#c5c1b9', fontWeight: 700, fontSize: '1rem', margin: 0 }}>Daily Activity</h3>
+              <h3 style={{ color: '#e3e2e0', fontWeight: 700, fontSize: '1rem', margin: 0 }}>Daily Activity</h3>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
                 {ACTIVITY_DATE_RANGE_OPTIONS.map(opt => (
                   <button
@@ -517,17 +517,17 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
                       fontSize: '0.78rem', fontWeight: 500, cursor: 'pointer',
                       transition: 'all 0.15s',
                       backgroundColor: actDateRange === opt.value ? '#0a66c2' : 'transparent',
-                      color: actDateRange === opt.value ? '#ffffff' : '#8a8680',
+                      color: actDateRange === opt.value ? '#ffffff' : '#a6a5a1',
                     }}
                   >{opt.label}</button>
                 ))}
                 {actDateRange === 'custom' && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <DateInput value={actCustomFrom} onChange={e => setActCustomFrom(e.target.value)}
-                      style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '3px 8px', fontSize: '0.78rem' }} />
-                    <span style={{ color: '#8a8680' }}>–</span>
+                      style={{ backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#e3e2e0', padding: '3px 8px', fontSize: '0.78rem' }} />
+                    <span style={{ color: '#a6a5a1' }}>–</span>
                     <DateInput value={actCustomTo} onChange={e => setActCustomTo(e.target.value)}
-                      style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '3px 8px', fontSize: '0.78rem' }} />
+                      style={{ backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#e3e2e0', padding: '3px 8px', fontSize: '0.78rem' }} />
                   </div>
                 )}
               </div>
@@ -544,9 +544,9 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
                     { label: 'Likes',            value: activity.engagement_totals?.likes || 0, color: '#ec4899' },
                     { label: 'DMs / Follow-ups', value: activity.followups_sent_total || 0, color: '#14b8a6' },
                   ].map(({ label, value, color }) => (
-                    <div key={label} className="rounded-xl p-5" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)', position: 'relative' }}>
+                    <div key={label} className="rounded-xl p-5" style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.08)', position: 'relative' }}>
                       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, borderRadius: '12px 12px 0 0', backgroundColor: color, opacity: 0.7 }} />
-                      <p style={{ color: '#8a8680', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8, fontWeight: 600, paddingTop: 4 }}>{label}</p>
+                      <p style={{ color: '#a6a5a1', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8, fontWeight: 600, paddingTop: 4 }}>{label}</p>
                       <p style={{ color: '#ffffff', fontSize: '1.875rem', fontWeight: 700, lineHeight: 1 }}>{value}</p>
                     </div>
                   ))}
@@ -561,7 +561,7 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
                       <p style={{ ...mutedText, fontSize: '0.85rem', textAlign: 'center', padding: '20px 0' }}>No stage movements in this period</p>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 60px 60px', gap: 8, padding: '4px 8px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#8a8680', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 60px 60px', gap: 8, padding: '4px 8px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#a6a5a1', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
                           <span>Stage</span>
                           <span style={{ textAlign: 'right' }}>Leads</span>
                           <span style={{ textAlign: 'right' }}>Moves</span>
@@ -571,14 +571,14 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
                             onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)')}
                             onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
                           >
-                            <span style={{ color: '#c5c1b9', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.stage}</span>
+                            <span style={{ color: '#e3e2e0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.stage}</span>
                             <span
                               onClick={() => openActivityLeads(
                                 `Moved to "${row.stage}"`,
                                 `${row.leads_count} lead${row.leads_count !== 1 ? 's' : ''} — distinct`,
                                 { filter_type: 'stage_moves', stage: row.stage, distinct_leads: '1' }
                               )}
-                              style={{ color: '#8a8680', textAlign: 'right', cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}
+                              style={{ color: '#a6a5a1', textAlign: 'right', cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}
                               title="Click to see leads"
                             >{row.leads_count}</span>
                             <span
@@ -604,7 +604,7 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
                     ) : (
                       <div style={{ overflowX: 'auto' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 520 }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 55px 60px 55px 55px 65px 55px', gap: 8, padding: '4px 8px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#8a8680', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 55px 60px 55px 55px 65px 55px', gap: 8, padding: '4px 8px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#a6a5a1', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
                           <span>Specialist</span>
                           <span style={{ textAlign: 'right' }}>New</span>
                           <span style={{ textAlign: 'right' }}>Worked</span>
@@ -618,7 +618,7 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
                             onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)')}
                             onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
                           >
-                            <span style={{ color: '#c5c1b9', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sp.name}</span>
+                            <span style={{ color: '#e3e2e0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sp.name}</span>
                             <span
                               onClick={() => sp.new_leads > 0 && openActivityLeads(
                                 `New leads — ${sp.name}`,
@@ -697,7 +697,7 @@ export default function LinkedInDashboard({ specialistId, onLeadClick, refreshKe
               <p style={{ ...mutedText, fontSize: '0.85rem', textAlign: 'center', padding: '24px 0' }}>Everyone's engaged recently</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.5fr 1fr', gap: 12, padding: '4px 10px', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#8a8680', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.5fr 1fr', gap: 12, padding: '4px 10px', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#a6a5a1', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
                   <span>Lead</span><span>Stage</span><span>Specialist</span><span style={{ textAlign: 'right' }}>Last Engaged</span>
                 </div>
                 {staleLeads.map(lead => {

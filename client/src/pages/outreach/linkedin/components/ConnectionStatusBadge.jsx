@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 export const CONNECTION_STATUSES = ['Not Connected', 'Request Sent', 'Connected']
 
 export const CONNECTION_STATUS_COLORS = {
-  'Not Connected': { bg: 'rgba(138,134,128,0.15)', color: '#8a8680', dot: '#8a8680' },
+  'Not Connected': { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1', dot: '#a6a5a1' },
   'Request Sent':  { bg: 'rgba(245,158,11,0.15)',  color: '#f59e0b', dot: '#f59e0b' },
   'Connected':     { bg: 'rgba(34,197,94,0.15)',   color: '#22c55e', dot: '#22c55e' },
 }
@@ -71,7 +71,7 @@ export default function ConnectionStatusBadge({ status, onChange, size = 'md' })
           onClick={e => e.stopPropagation()}
           style={{
             position: 'fixed', top: menuPos.top, left: menuPos.left, zIndex: 9999,
-            backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px',
+            backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px',
             padding: '4px', minWidth: '150px', boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
           }}
         >

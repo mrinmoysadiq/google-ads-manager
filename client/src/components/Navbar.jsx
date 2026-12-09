@@ -4,7 +4,6 @@ import api from '../utils/api'
 import { getUser, logout, decodeToken } from '../utils/auth'
 import Avatar from './Avatar'
 import infinixLogo from '../assets/infinix-logo.svg'
-import { isLightPath } from '../utils/theme'
 
 function InfinixLogo() {
   return (
@@ -61,10 +60,8 @@ export default function Navbar() {
   const isOutreach = path.startsWith('/outreach') && !isLinkedIn
   const isFacebook = path.startsWith('/facebook')
   const isTracking = path.startsWith('/tracking')
-  const light = isLightPath(path)
-  const N = light
-    ? { idle: '#787774', hover: '#37352f', hoverBg: 'rgba(55,53,47,0.06)', line: 'rgba(55,53,47,0.09)', lineHover: 'rgba(55,53,47,0.2)', chip: '#ffffff' }
-    : { idle: '#8a8680', hover: '#c5c1b9', hoverBg: 'rgba(255,255,255,0.05)', line: 'rgba(255,255,255,0.08)', lineHover: 'rgba(255,255,255,0.15)', chip: 'rgba(255,255,255,0.05)' }
+  // Notion dark everywhere.
+  const N = { idle: '#a6a5a1', hover: '#e3e2e0', hoverBg: 'rgba(255,255,255,0.055)', line: 'rgba(255,255,255,0.094)', lineHover: 'rgba(255,255,255,0.16)', chip: 'transparent' }
 
   const navLink = (to, label, activeColor = '#575ECF') => (
     <Link
@@ -81,7 +78,7 @@ export default function Navbar() {
   )
 
   return (
-    <nav className={`app-nav border-b sticky top-0 z-50${light ? ' light' : ''}`} style={{ borderColor: light ? 'rgba(55,53,47,0.09)' : 'rgba(255,255,255,0.07)', background: light ? 'rgba(255,255,255,0.86)' : 'rgba(19,19,21,0.78)', backdropFilter: 'blur(16px) saturate(150%)', WebkitBackdropFilter: 'blur(16px) saturate(150%)' }}>
+    <nav className="app-nav border-b sticky top-0 z-50" style={{ borderColor: 'rgba(255,255,255,0.094)', background: 'rgba(25,25,25,0.88)', backdropFilter: 'blur(16px) saturate(150%)', WebkitBackdropFilter: 'blur(16px) saturate(150%)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
@@ -127,9 +124,7 @@ export default function Navbar() {
               {open && (
                 <div
                   className="absolute right-0 mt-2 w-56 rounded-xl overflow-hidden z-50"
-                  style={light
-                    ? { backgroundColor: '#ffffff', boxShadow: 'rgba(15,15,15,0.05) 0 0 0 1px, rgba(15,15,15,0.1) 0 3px 6px, rgba(15,15,15,0.2) 0 9px 24px' }
-                    : { backgroundColor: '#1f1f24', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 24px 60px -12px rgba(0,0,0,0.8)' }}
+                  style={{ backgroundColor: '#252525', boxShadow: 'rgba(255,255,255,0.094) 0 0 0 1px, rgba(0,0,0,0.3) 0 3px 6px, rgba(0,0,0,0.5) 0 9px 24px' }}
                 >
                   {/* User header */}
                   <div className="px-4 py-3 flex items-center gap-3 border-b" style={{ borderColor: N.line }}>

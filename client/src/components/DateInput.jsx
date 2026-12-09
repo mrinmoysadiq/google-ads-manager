@@ -33,12 +33,12 @@ const DateInput = forwardRef(function DateInput(
         cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.55 : 1, minWidth: 0,
         ...style, colorScheme: undefined,
       }}>
-      <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: text ? undefined : '#6a665f' }}>
+      <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: text ? undefined : '#8b8a86' }}>
         {text || placeholder}
       </span>
       {value && !required && !disabled ? (
         <button type="button" aria-label="Clear date" onMouseDown={clear} onClick={clear}
-          style={{ position: 'relative', zIndex: 2, background: 'none', border: 'none', padding: 0, margin: 0, color: '#6a665f', cursor: 'pointer', fontSize: 15, lineHeight: 1, display: 'inline-flex' }}>×</button>
+          style={{ position: 'relative', zIndex: 2, background: 'none', border: 'none', padding: 0, margin: 0, color: '#8b8a86', cursor: 'pointer', fontSize: 15, lineHeight: 1, display: 'inline-flex' }}>×</button>
       ) : null}
       <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.55 }}>
         <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" /><path d="M3 9.5h18M8 2.5v4M16 2.5v4" />

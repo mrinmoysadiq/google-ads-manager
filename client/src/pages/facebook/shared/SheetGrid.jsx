@@ -20,13 +20,13 @@ import DateInput from '../../../components/DateInput'
         Space toggles a tick box · ⌘C / ⌘V copy and paste a cell.
 */
 
-const LINE = 'rgba(55,53,47,0.05)'
+const LINE = 'rgba(255,255,255,0.075)'
 const GUTTER = 44
-const BG = '#ffffff'
-const HEAD_BG = '#ffffff'
-const HOVER = '#ffffff'
-const EDIT_BG = '#f7f7f5'
-const DRAFT_BG = '#ffffff'
+const BG = '#191919'
+const HEAD_BG = '#191919'
+const HOVER = '#202020'
+const EDIT_BG = '#252525'
+const DRAFT_BG = '#191919'
 const WRAP = new Set(['longtext', 'text', 'combo'])
 
 const textOf = (col, row) => {
@@ -44,7 +44,7 @@ function Check({ on, onToggle }) {
   return (
     <button type="button" onClick={e => { e.stopPropagation(); onToggle() }} aria-pressed={!!on} aria-label={on ? 'Done' : 'Mark done'}
       style={{ width: 20, height: 20, borderRadius: 6, padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', transition: 'all .12s',
-        border: `1.5px solid ${on ? '#448361' : 'rgba(55,53,47,0.16)'}`, background: on ? '#448361' : 'transparent', color: '#ffffff' }}>
+        border: `1.5px solid ${on ? '#529e72' : 'rgba(255,255,255,0.168)'}`, background: on ? '#529e72' : 'transparent', color: '#ffffff' }}>
       {on && <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
     </button>
   )
@@ -235,14 +235,14 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
 
   const headCell = (extra = {}) => ({
     position: 'sticky', top: 0, zIndex: 2, background: HEAD_BG, borderBottom: `1px solid ${LINE}`, padding: '0 14px', height: 40,
-    textAlign: 'left', color: '#5f5e5b', fontSize: 13, fontWeight: 400,
+    textAlign: 'left', color: '#a6a5a1', fontSize: 13, fontWeight: 400,
     whiteSpace: 'nowrap', userSelect: 'none', boxSizing: 'border-box', ...extra,
   })
-  const edgeShadow = i => i === lastSticky ? { boxShadow: '1px 0 0 rgba(55,53,47,0.09)' } : {}
+  const edgeShadow = i => i === lastSticky ? { boxShadow: '1px 0 0 rgba(255,255,255,0.095)' } : {}
 
   return (
     <div ref={wrapRef} tabIndex={0} onKeyDown={onKeyDown} onPaste={onPaste}
-      style={{ border: `1px solid rgba(55,53,47,0.063)`, borderRadius: 8, overflow: 'auto', maxHeight, background: BG, outline: 'none',
+      style={{ border: `1px solid rgba(255,255,255,0.066)`, borderRadius: 8, overflow: 'auto', maxHeight, background: BG, outline: 'none',
         boxShadow: 'none' }}>
       <table style={{ borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'fixed', width: totalWidth, minWidth: '100%' }}>
         <colgroup>
@@ -258,7 +258,7 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
               return (
                 <th key={c.key} onClick={() => setSort(p => p?.key !== c.key ? { key: c.key, dir: 'asc' } : p.dir === 'asc' ? { key: c.key, dir: 'desc' } : null)}
                   title={s ? 'Click to change the sort' : 'Click to sort'}
-                  style={headCell({ cursor: 'pointer', ...(c.sticky ? { left: stickyLeft[i], zIndex: 3, ...edgeShadow(i) } : {}), color: s ? C.accentText : '#87857f', textAlign: c.type === 'check' ? 'center' : 'left' })}>
+                  style={headCell({ cursor: 'pointer', ...(c.sticky ? { left: stickyLeft[i], zIndex: 3, ...edgeShadow(i) } : {}), color: s ? C.accentText : '#8b8a86', textAlign: c.type === 'check' ? 'center' : 'left' })}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     {c.label}
                     {s && <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} style={{ transform: s === 'asc' ? 'rotate(180deg)' : 'none' }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>}
@@ -293,7 +293,7 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
                       <div style={{ position: 'sticky', left: 0, display: 'inline-flex', alignItems: 'baseline', gap: 10, padding: '16px 16px 8px 18px' }}>
                         <span style={{ color: C.text, fontSize: 13, fontWeight: 650, letterSpacing: '-0.005em' }}>{group.label}</span>
                         {group.sub && <span style={{ color: C.faint, fontSize: 13 }}>{group.sub}</span>}
-                        <span style={{ color: '#87857f', fontSize: 13, background: 'rgba(55,53,47,0.045)', borderRadius: 999, padding: '1px 8px' }}>{group.count}</span>
+                        <span style={{ color: '#8b8a86', fontSize: 13, background: 'rgba(255,255,255,0.047)', borderRadius: 999, padding: '1px 8px' }}>{group.count}</span>
                       </div>
                     </td>
                   </tr>
@@ -304,7 +304,7 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
                     {draft ? <span style={{ color: C.accentText, fontSize: 17, lineHeight: '20px' }}>+</span>
                       : hovered && onExpand
                         ? <button onClick={() => onExpand(row)} title="Open (⇧Enter)" aria-label="Open row"
-                            style={{ border: `1px solid ${C.borderStrong}`, background: '#f7f7f5', color: C.text, borderRadius: 6, width: 26, height: 22, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                            style={{ border: `1px solid ${C.borderStrong}`, background: '#252525', color: C.text, borderRadius: 6, width: 26, height: 22, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                             <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}><path strokeLinecap="round" strokeLinejoin="round" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
                           </button>
                         : <span style={{ lineHeight: '22px', fontVariantNumeric: 'tabular-nums' }}>{ri + (view[0]?.__draft ? 0 : 1)}</span>}
@@ -319,7 +319,7 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
                     if (isEdit) content = <Editor col={col} row={row} initial={edit.initial} onCommit={(val, dir) => commit(row, col, val, dir)} onCancel={() => { wrapRef.current?.focus({ preventScroll: true }); setEdit(null) }} />
                     else if (col.type === 'check') content = draft ? null : <Check on={v} onToggle={() => { setSel({ id: row.id, key: col.key }); onChange(row, col.key, !v) }} />
                     else if (col.render && !empty) content = col.render(row)
-                    else if (empty) content = <span style={{ color: draft ? '#87857f' : 'transparent' }}>{draft ? (col.placeholder || '') : '·'}</span>
+                    else if (empty) content = <span style={{ color: draft ? '#8b8a86' : 'transparent' }}>{draft ? (col.placeholder || '') : '·'}</span>
                     else if (WRAP.has(col.type) && !isSel) content = <span style={clamp(col.type === 'longtext' ? 2 : 3)}>{full}</span>
                     else content = full
                     return (

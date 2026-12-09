@@ -3,7 +3,7 @@ import ConnectionStatusBadge from './ConnectionStatusBadge'
 import { FOLLOWUP_STAGE_KEYS } from '../constants'
 
 const DEFAULT_STATUS_COLORS = {
-  'Identified':                { bg: 'rgba(138,134,128,0.15)', color: '#8a8680', dot: '#8a8680' },
+  'Identified':                { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1', dot: '#a6a5a1' },
   'Connection Request Sent':   { bg: 'rgba(10,102,194,0.15)',  color: '#0a66c2', dot: '#0a66c2' },
   'Connected':                 { bg: 'rgba(59,130,246,0.15)',  color: '#3b82f6', dot: '#3b82f6' },
   'Engaging (Warming Up)':     { bg: 'rgba(245,158,11,0.15)',  color: '#f59e0b', dot: '#f59e0b' },
@@ -21,7 +21,7 @@ const DEFAULT_STATUS_COLORS = {
   'Disqualified':              { bg: 'rgba(55,65,81,0.2)',     color: '#6b7280', dot: '#374151' },
 }
 
-const FALLBACK_COLOR = { bg: 'rgba(138,134,128,0.15)', color: '#8a8680', dot: '#8a8680' }
+const FALLBACK_COLOR = { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1', dot: '#a6a5a1' }
 
 function ListIcon() {
   return (
@@ -68,13 +68,13 @@ function KanbanCard({ lead, onLeadClick, onViewLog, onConnectionStatusChange, on
       onClick={() => { if (!dragStarted.current) onLeadClick(lead.id) }}
       className="rounded-xl cursor-pointer select-none overflow-hidden"
       style={{
-        position: 'relative', backgroundColor: '#242424',
+        position: 'relative', backgroundColor: '#202020',
         border: `1px solid ${hasUnreadComments ? 'rgba(249,115,22,0.45)' : baseBorderColor}`,
         boxShadow: hasUnreadComments ? '0 2px 16px -2px rgba(249,115,22,0.3)' : 'none',
         transition: 'border-color 0.15s, background-color 0.15s, box-shadow 0.15s',
       }}
       onMouseEnter={e => { e.currentTarget.style.borderColor = hasUnreadComments ? 'rgba(249,115,22,0.6)' : 'rgba(10,102,194,0.35)'; e.currentTarget.style.backgroundColor = '#272727' }}
-      onMouseLeave={e => { e.currentTarget.style.borderColor = hasUnreadComments ? 'rgba(249,115,22,0.45)' : baseBorderColor; e.currentTarget.style.backgroundColor = '#242424' }}
+      onMouseLeave={e => { e.currentTarget.style.borderColor = hasUnreadComments ? 'rgba(249,115,22,0.45)' : baseBorderColor; e.currentTarget.style.backgroundColor = '#202020' }}
     >
       <button
         onClick={e => { e.stopPropagation(); onToggleHotLead(lead.id, !lead.is_hot_lead) }}
@@ -88,7 +88,7 @@ function KanbanCard({ lead, onLeadClick, onViewLog, onConnectionStatusChange, on
       <div className="p-3.5">
         <p className="text-sm font-semibold text-white leading-snug truncate" style={{ paddingRight: 18 }}>{lead.lead_name}</p>
         {(lead.company_name || lead.job_title) && (
-          <p className="text-xs mt-1 truncate" style={{ color: '#8a8680' }}>
+          <p className="text-xs mt-1 truncate" style={{ color: '#a6a5a1' }}>
             {[lead.job_title, lead.company_name].filter(Boolean).join(' @ ')}
           </p>
         )}
@@ -105,7 +105,7 @@ function KanbanCard({ lead, onLeadClick, onViewLog, onConnectionStatusChange, on
           <div className="flex items-center gap-1">
             {FOLLOWUP_STAGE_KEYS.map(key => {
               const fu = lead.followups_summary?.[key]
-              const color = !fu ? '#555' : fu.is_seen ? '#22c55e' : '#f59e0b'
+              const color = !fu ? '#8b8a86' : fu.is_seen ? '#22c55e' : '#f59e0b'
               return (
                 <span
                   key={key}
@@ -159,16 +159,16 @@ function KanbanCard({ lead, onLeadClick, onViewLog, onConnectionStatusChange, on
         )}
 
         {showSpecialistColumn && lead.specialist_name && (
-          <p className="text-xs mt-2" style={{ color: '#555' }}>{lead.specialist_name}</p>
+          <p className="text-xs mt-2" style={{ color: '#8b8a86' }}>{lead.specialist_name}</p>
         )}
       </div>
 
       <button
         onClick={e => { e.stopPropagation(); onViewLog(lead.id, lead.lead_name) }}
         className="w-full flex items-center justify-center gap-1.5 text-xs font-medium"
-        style={{ padding: '7px 0', backgroundColor: 'rgba(255,255,255,0.02)', color: '#8a8680', border: 'none', borderTop: '1px solid rgba(255,255,255,0.06)', cursor: 'pointer', transition: 'color 0.15s, background-color 0.15s' }}
+        style={{ padding: '7px 0', backgroundColor: 'rgba(255,255,255,0.02)', color: '#a6a5a1', border: 'none', borderTop: '1px solid rgba(255,255,255,0.06)', cursor: 'pointer', transition: 'color 0.15s, background-color 0.15s' }}
         onMouseEnter={e => { e.currentTarget.style.color = '#0a66c2'; e.currentTarget.style.backgroundColor = 'rgba(10,102,194,0.08)' }}
-        onMouseLeave={e => { e.currentTarget.style.color = '#8a8680'; e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.02)' }}
+        onMouseLeave={e => { e.currentTarget.style.color = '#a6a5a1'; e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.02)' }}
         title="View engagement history"
       >
         <ListIcon />
@@ -180,7 +180,7 @@ function KanbanCard({ lead, onLeadClick, onViewLog, onConnectionStatusChange, on
 
 function SkeletonCard() {
   return (
-    <div className="rounded-xl p-3.5 animate-pulse" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.06)' }}>
+    <div className="rounded-xl p-3.5 animate-pulse" style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.06)' }}>
       <div className="h-3 rounded mb-2" style={{ backgroundColor: '#333', width: '70%' }} />
       <div className="h-2.5 rounded mb-3" style={{ backgroundColor: '#2d2d2d', width: '50%' }} />
       <div className="h-2 rounded" style={{ backgroundColor: '#2d2d2d', width: '40%' }} />
@@ -224,7 +224,7 @@ export default function LinkedInKanban({ leads, loading, onLeadClick, onStatusCh
   if (stageNames.length === 0) {
     return (
       <div className="flex items-center justify-center" style={{ minHeight: 400 }}>
-        <span className="text-sm" style={{ color: '#8a8680' }}>Loading pipeline stages…</span>
+        <span className="text-sm" style={{ color: '#a6a5a1' }}>Loading pipeline stages…</span>
       </div>
     )
   }
@@ -258,7 +258,7 @@ export default function LinkedInKanban({ leads, loading, onLeadClick, onStatusCh
                   <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: sc.dot }} />
                   <span className="text-xs font-semibold truncate" style={{ color: sc.color }}>{status}</span>
                 </div>
-                <span className="text-xs font-bold ml-1 flex-shrink-0" style={{ color: '#8a8680' }}>{colLeads.length}</span>
+                <span className="text-xs font-bold ml-1 flex-shrink-0" style={{ color: '#a6a5a1' }}>{colLeads.length}</span>
               </div>
 
               <div className="flex-1 p-2 space-y-2 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>

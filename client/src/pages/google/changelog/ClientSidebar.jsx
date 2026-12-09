@@ -14,7 +14,7 @@ function Row({ active, depth = 0, onClick, children, actions, title }) {
   return (
     <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ position: 'relative' }}>
       <button onClick={onClick} title={title}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: `8px 10px 8px ${10 + depth * 16}px`, paddingRight: actions && hover ? 64 : 10, border: 'none', borderRadius: 8, cursor: 'pointer', textAlign: 'left', fontSize: 14.5, background: active ? C.accentSoft : hover ? 'rgba(55,53,47,0.036)' : 'transparent', color: active ? C.text : '#5f5e5b', fontWeight: active ? 600 : 400 }}>
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: `8px 10px 8px ${10 + depth * 16}px`, paddingRight: actions && hover ? 64 : 10, border: 'none', borderRadius: 8, cursor: 'pointer', textAlign: 'left', fontSize: 14.5, background: active ? C.accentSoft : hover ? 'rgba(255,255,255,0.038)' : 'transparent', color: active ? C.text : '#a6a5a1', fontWeight: active ? 600 : 400 }}>
         {children}
       </button>
       {actions && hover && <div style={{ position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 2 }}>{actions}</div>}
@@ -25,7 +25,7 @@ function Row({ active, depth = 0, onClick, children, actions, title }) {
 function MiniBtn({ onClick, label, children }) {
   return (
     <button onClick={e => { e.stopPropagation(); onClick() }} title={label} aria-label={label}
-      style={{ width: 26, height: 26, border: 'none', borderRadius: 6, background: 'rgba(55,53,47,0.072)', color: C.text, cursor: 'pointer', fontSize: 15, lineHeight: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+      style={{ width: 26, height: 26, border: 'none', borderRadius: 6, background: 'rgba(255,255,255,0.076)', color: C.text, cursor: 'pointer', fontSize: 15, lineHeight: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
       {children}
     </button>
   )
@@ -146,7 +146,7 @@ export default function ClientSidebar({ folders, accounts, counts, selection, on
 
       <div style={{ padding: 14, borderTop: `1px solid ${C.border}` }}>
         <button onClick={() => onAddAccount(selection.type === 'folder' ? selection.id : null)}
-          style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, border: `1px solid ${C.borderStrong}`, background: 'rgba(55,53,47,0.027)', color: C.text, borderRadius: 8, padding: '10px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>
+          style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, border: `1px solid ${C.borderStrong}`, background: 'rgba(255,255,255,0.028)', color: C.text, borderRadius: 8, padding: '10px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>
           + Add client account
         </button>
       </div>

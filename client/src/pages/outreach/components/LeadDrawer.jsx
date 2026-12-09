@@ -436,7 +436,7 @@ export default function LeadDrawer({
           position: 'fixed', top: 0, right: 0, bottom: 0,
           width: '620px',
           maxWidth: '100vw',
-          backgroundColor: '#1b1b1b',
+          backgroundColor: '#191919',
           zIndex: 51,
           display: 'flex',
           flexDirection: 'column',
@@ -456,13 +456,13 @@ export default function LeadDrawer({
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             }}>
               <h2 style={{ color: '#ecebe8', fontSize: '18px', fontWeight: 700, margin: 0 }}>New lead</h2>
-              <button onClick={handleClose} style={{ background: 'none', border: 'none', color: '#8a8680', fontSize: '20px', cursor: 'pointer', lineHeight: 1 }}>✕</button>
+              <button onClick={handleClose} style={{ background: 'none', border: 'none', color: '#a6a5a1', fontSize: '20px', cursor: 'pointer', lineHeight: 1 }}>✕</button>
             </div>
 
             {fieldsError ? (
               <div style={{ padding: '24px' }}><FieldsLoadError onRetry={loadFields} /></div>
             ) : !fields ? (
-              <span style={{ color: '#8a8680', fontSize: '13px', padding: '24px' }}>Loading form…</span>
+              <span style={{ color: '#a6a5a1', fontSize: '13px', padding: '24px' }}>Loading form…</span>
             ) : (
               <NewLeadForm
                 key={createKey}
@@ -496,7 +496,7 @@ export default function LeadDrawer({
                   borderRadius: '50%',
                   animation: 'spin 0.7s linear infinite',
                 }} />
-                <span style={{ color: '#8a8680', fontSize: '13px' }}>Loading…</span>
+                <span style={{ color: '#a6a5a1', fontSize: '13px' }}>Loading…</span>
                 <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
               </div>
             ) : lead ? (
@@ -543,8 +543,8 @@ export default function LeadDrawer({
                       className="w-full flex items-center justify-between rounded-lg px-3 py-2.5 hover:bg-white/[0.04]"
                       style={{ border: '1px solid rgba(255,255,255,0.08)', backgroundColor: '#1e1e1e' }}
                     >
-                      <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: '#8a8680' }}>Lead details</span>
-                      <span className="text-xs" style={{ color: '#8a8680' }}>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: '#a6a5a1' }}>Lead details</span>
+                      <span className="text-xs" style={{ color: '#a6a5a1' }}>
                         {detailsOpen ? 'Hide ▲' : 'Edit contact info & fields ▼'}
                       </span>
                     </button>
@@ -553,7 +553,7 @@ export default function LeadDrawer({
                         {fieldsError ? (
                           <FieldsLoadError onRetry={loadFields} />
                         ) : !fields ? (
-                          <span style={{ color: '#8a8680', fontSize: '13px' }}>Loading fields…</span>
+                          <span style={{ color: '#a6a5a1', fontSize: '13px' }}>Loading fields…</span>
                         ) : (
                           <LeadFields
                             fields={fields}
@@ -569,7 +569,7 @@ export default function LeadDrawer({
                             exclude={['next_followup_date']}
                           />
                         )}
-                        <p style={{ color: '#555', fontSize: '11px', fontStyle: 'italic', marginTop: '12px' }}>Fields save automatically. The follow-up date is set from the chip at the top.</p>
+                        <p style={{ color: '#8b8a86', fontSize: '11px', fontStyle: 'italic', marginTop: '12px' }}>Fields save automatically. The follow-up date is set from the chip at the top.</p>
                       </div>
                     )}
                   </section>
@@ -579,14 +579,14 @@ export default function LeadDrawer({
               /* Error state */
               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '12px' }}>
                 <span style={{ fontSize: '32px' }}>⚠️</span>
-                <p style={{ color: '#8a8680', fontSize: '14px', textAlign: 'center' }}>Failed to load lead data.</p>
+                <p style={{ color: '#a6a5a1', fontSize: '14px', textAlign: 'center' }}>Failed to load lead data.</p>
                 <button
                   onClick={() => { setLoading(true); getLead(leadId).then(d => { setLead(d); setLoading(false) }).catch(() => setLoading(false)) }}
                   style={{ color: '#575ECF', background: 'none', border: 'none', cursor: 'pointer', fontSize: '13px', textDecoration: 'underline' }}
                 >
                   Retry
                 </button>
-                <button onClick={handleClose} style={{ color: '#8a8680', background: 'none', border: 'none', cursor: 'pointer', fontSize: '13px' }}>
+                <button onClick={handleClose} style={{ color: '#a6a5a1', background: 'none', border: 'none', cursor: 'pointer', fontSize: '13px' }}>
                   Close
                 </button>
               </div>
@@ -628,16 +628,16 @@ export default function LeadDrawer({
           onClick={e => { if (e.target === e.currentTarget) setShowDeleteModal(false) }}
         >
           <div style={{
-            backgroundColor: '#242424',
+            backgroundColor: '#202020',
             border: '1px solid rgba(255,255,255,0.1)',
             borderRadius: '12px',
             padding: '28px 32px',
             width: '360px',
             boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
           }}>
-            <h3 style={{ color: '#c5c1b9', fontSize: '16px', fontWeight: 600, margin: '0 0 10px' }}>Move lead to trash?</h3>
-            <p style={{ color: '#8a8680', fontSize: '13px', margin: '0 0 24px', lineHeight: 1.5 }}>
-              <strong style={{ color: '#c5c1b9' }}>{leadTitle(lead)}</strong> will be removed from the pipeline. An admin can restore it from the trash.
+            <h3 style={{ color: '#e3e2e0', fontSize: '16px', fontWeight: 600, margin: '0 0 10px' }}>Move lead to trash?</h3>
+            <p style={{ color: '#a6a5a1', fontSize: '13px', margin: '0 0 24px', lineHeight: 1.5 }}>
+              <strong style={{ color: '#e3e2e0' }}>{leadTitle(lead)}</strong> will be removed from the pipeline. An admin can restore it from the trash.
             </p>
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
               <button
@@ -645,7 +645,7 @@ export default function LeadDrawer({
                 disabled={deleting}
                 style={{
                   backgroundColor: 'rgba(255,255,255,0.06)',
-                  color: '#8a8680',
+                  color: '#a6a5a1',
                   border: '1px solid rgba(255,255,255,0.08)',
                   borderRadius: '7px',
                   padding: '8px 20px',

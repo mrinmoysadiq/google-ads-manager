@@ -6,7 +6,7 @@ const STEPS = [
 
 export default function ProgressBar({ currentStep, totalSteps = 3 }) {
   return (
-    <div className="bg-[#ffffff] px-4 py-4" style={{ borderBottom: '1px solid rgba(55,53,47,0.072)' }}>
+    <div className="bg-[#202020] px-4 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.076)' }}>
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between">
           {STEPS.map((step, index) => {
@@ -24,7 +24,7 @@ export default function ProgressBar({ currentStep, totalSteps = 3 }) {
                         ? 'bg-[#2383e2] border-[#2383e2] text-white'
                         : isCurrent
                         ? 'bg-[#2383e2] border-[#2383e2] text-white'
-                        : 'bg-[#e9e9e7] border-[#e9e9e7] text-[#5f5e5b]'
+                        : 'bg-[#2f2f2f] border-[#2f2f2f] text-[#a6a5a1]'
                     }`}
                     style={isCurrent ? { boxShadow: '0 0 0 3px rgba(35,131,226,0.15)' } : {}}
                   >
@@ -41,8 +41,8 @@ export default function ProgressBar({ currentStep, totalSteps = 3 }) {
                       isCompleted
                         ? 'text-[#2383e2]'
                         : isCurrent
-                        ? 'text-[#37352f]'
-                        : 'text-[#5f5e5b]'
+                        ? 'text-[#e3e2e0]'
+                        : 'text-[#a6a5a1]'
                     }`}
                   >
                     {step.title}
@@ -54,7 +54,7 @@ export default function ProgressBar({ currentStep, totalSteps = 3 }) {
                   <div className="flex-1 h-0.5 mx-3 mt-[-18px]">
                     <div
                       className="h-full rounded-full transition-all duration-300"
-                      style={{ backgroundColor: step.number < currentStep ? '#2383e2' : '#e9e9e7' }}
+                      style={{ backgroundColor: step.number < currentStep ? '#2383e2' : '#2f2f2f' }}
                     />
                   </div>
                 )}

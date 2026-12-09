@@ -117,9 +117,9 @@ export function Lightbox({ shots, index, onClose }) {
         <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
       </button>
       {src
-        ? <img src={src} alt="" onMouseDown={e => e.stopPropagation()} style={{ maxWidth: '100%', maxHeight: 'calc(100vh - 110px)', borderRadius: 8, boxShadow: 'none', background: '#f7f7f5' }} />
+        ? <img src={src} alt="" onMouseDown={e => e.stopPropagation()} style={{ maxWidth: '100%', maxHeight: 'calc(100vh - 110px)', borderRadius: 8, boxShadow: 'none', background: '#252525' }} />
         : <div style={{ color: C.muted }}>This screenshot has expired</div>}
-      <div style={{ marginTop: 12, color: '#e9e9e7', fontSize: 14, display: 'flex', gap: 14, alignItems: 'center' }}>
+      <div style={{ marginTop: 12, color: '#2f2f2f', fontSize: 14, display: 'flex', gap: 14, alignItems: 'center' }}>
         {shots.length > 1 && <span>{i + 1} / {shots.length}</span>}
         {s.uploaded_by && <span>{s.uploaded_by}</span>}
         {s.created_at && <span>{shortDate(s.created_at.slice(0, 10))} · {timeOf(s.created_at)}</span>}
@@ -150,14 +150,14 @@ export function Thumbs({ shots, size = 64, onRemove }) {
           return (
             <div key={s.id || i} style={{ position: 'relative' }}>
               <button type="button" onClick={() => setOpen(i)} title={src ? 'Open screenshot' : 'Screenshot expired'}
-                style={{ width: size * 1.45, height: size, padding: 0, borderRadius: 8, overflow: 'hidden', border: `1px solid ${ring}`, background: '#f7f7f5', cursor: 'zoom-in', display: 'block', boxShadow: 'none' }}>
+                style={{ width: size * 1.45, height: size, padding: 0, borderRadius: 8, overflow: 'hidden', border: `1px solid ${ring}`, background: '#252525', cursor: 'zoom-in', display: 'block', boxShadow: 'none' }}>
                 {src
                   ? <img src={src} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                   : <span style={{ color: C.faint, fontSize: 12 }}>expired</span>}
               </button>
               {onRemove && (
                 <button type="button" aria-label="Remove screenshot" onClick={() => onRemove(s)}
-                  style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: '50%', border: `1px solid ${C.borderStrong}`, background: '#f7f7f5', color: C.text, fontSize: 13, lineHeight: '17px', cursor: 'pointer', padding: 0 }}>×</button>
+                  style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: '50%', border: `1px solid ${C.borderStrong}`, background: '#252525', color: C.text, fontSize: 13, lineHeight: '17px', cursor: 'pointer', padding: 0 }}>×</button>
               )}
             </div>
           )
@@ -209,8 +209,8 @@ export function ShotDrop({ pending, onAdd, onRemove, listening, compact, label }
         role="button" tabIndex={0}
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click() } }}
         style={{
-          border: `1px dashed ${over ? C.brand : listening ? C.brandLine : 'rgba(55,53,47,0.126)'}`,
-          background: over ? C.brandSoft : listening ? C.brandFaint : 'rgba(55,53,47,0.013)',
+          border: `1px dashed ${over ? C.brand : listening ? C.brandLine : 'rgba(255,255,255,0.132)'}`,
+          background: over ? C.brandSoft : listening ? C.brandFaint : 'rgba(255,255,255,0.014)',
           borderRadius: 10, padding: compact ? '9px 12px' : '14px 16px', cursor: 'pointer', textAlign: 'center',
           color: C.muted, fontSize: 13.5, transition: 'border-color .15s, background .15s',
         }}>
@@ -234,7 +234,7 @@ export function ShotDrop({ pending, onAdd, onRemove, listening, compact, label }
 }
 
 export function Kbd({ children }) {
-  return <kbd style={{ fontFamily: 'inherit', fontSize: 12, padding: '1px 6px', borderRadius: 5, border: `1px solid ${C.borderStrong}`, borderBottomWidth: 2, background: 'rgba(55,53,47,0.036)', color: C.muted, letterSpacing: '0.02em' }}>{children}</kbd>
+  return <kbd style={{ fontFamily: 'inherit', fontSize: 12, padding: '1px 6px', borderRadius: 5, border: `1px solid ${C.borderStrong}`, borderBottomWidth: 2, background: 'rgba(255,255,255,0.038)', color: C.muted, letterSpacing: '0.02em' }}>{children}</kbd>
 }
 
 // ─── "tell the manager now" box for a broken step ────────────────────────────
@@ -287,7 +287,7 @@ export function InformBox({ issue, informName, onChange, compact }) {
   )
 }
 
-export const linkBtn = { background: 'none', border: 'none', padding: 0, color: C.muted, fontSize: 13, cursor: 'pointer', fontWeight: 500, letterSpacing: '0.01em', textDecoration: 'underline', textDecorationColor: 'rgba(55,53,47,0.16)', textUnderlineOffset: 3 }
+export const linkBtn = { background: 'none', border: 'none', padding: 0, color: C.muted, fontSize: 13, cursor: 'pointer', fontWeight: 500, letterSpacing: '0.01em', textDecoration: 'underline', textDecorationColor: 'rgba(255,255,255,0.168)', textUnderlineOffset: 3 }
 
 // Saved numbers with their screenshots, ✓ / ✕ against the landing page number.
 export function NumbersTable({ numbers, shots = [] }) {

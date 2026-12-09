@@ -4,11 +4,11 @@ import { Link, useLocation } from 'react-router-dom'
 // a flat tab bar that sticks under the app navbar, serif page titles and quiet list-style tiles.
 
 const T = {
-  text: '#37352f',
-  muted: '#5f5e5b',
-  faint: '#87857f',
-  border: 'rgba(55,53,47,0.09)',
-  hover: 'rgba(55,53,47,0.06)',
+  text: '#e3e2e0',
+  muted: '#a6a5a1',
+  faint: '#8b8a86',
+  border: 'rgba(255,255,255,0.095)',
+  hover: 'rgba(255,255,255,0.063)',
   serif: 'Lyon-Text, Georgia, ui-serif, "Times New Roman", serif',
 }
 
@@ -17,7 +17,7 @@ export function ModuleNav({ home, mark, title, tabs }) {
   const { pathname } = useLocation()
   const isActive = t => (t.exact ? pathname === t.to : pathname.startsWith(t.to)) || (t.also || []).some(p => pathname.startsWith(p))
   return (
-    <div style={{ position: 'sticky', top: 64, zIndex: 40, height: 46, boxSizing: 'border-box', background: 'rgba(255,255,255,0.94)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderBottom: `1px solid ${T.border}` }}>
+    <div style={{ position: 'sticky', top: 64, zIndex: 40, height: 46, boxSizing: 'border-box', background: 'rgba(25,25,25,0.9)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderBottom: `1px solid ${T.border}` }}>
       <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 20px', height: '100%', display: 'flex', alignItems: 'center', gap: 2, overflowX: 'auto', scrollbarWidth: 'none' }}>
         <Link to={home} className="mc-tab" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px', marginRight: 10, borderRadius: 6, textDecoration: 'none', flexShrink: 0 }}>
           {mark}
@@ -35,7 +35,7 @@ export function ModuleNav({ home, mark, title, tabs }) {
               }}>
                 {t.label}
                 {t.badge ? (
-                  <span style={{ minWidth: 16, height: 16, padding: '0 4px', borderRadius: 8, background: '#ffe2dd', color: '#5d1715', fontSize: 12, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.badge}</span>
+                  <span style={{ minWidth: 16, height: 16, padding: '0 4px', borderRadius: 8, background: '#6e3630', color: '#e8e7e4', fontSize: 12, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{t.badge}</span>
                 ) : null}
               </span>
               {active && <span style={{ position: 'absolute', left: 8, right: 8, bottom: -1, height: 2, background: T.text }} />}
@@ -55,7 +55,7 @@ export function MarkTile({ color, size = 22, children, solid }) {
     <span style={{
       width: size, height: size, borderRadius: 4, flexShrink: 0,
       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      background: solid || `color-mix(in srgb, ${color} 12%, #fff)`,
+      background: solid || `color-mix(in srgb, ${color} 18%, #202020)`,
     }}>{children}</span>
   )
 }
@@ -90,12 +90,12 @@ export function HubHero({ mark, title, subtitle, children }) {
 export function HubCard({ to, color, icon, label, desc, stat }) {
   return (
     <Link to={to} className="pm-lift"
-      style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 8, textDecoration: 'none', background: '#fff', border: `1px solid ${T.border}` }}>
-      <span style={{ width: 36, height: 36, borderRadius: 6, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `color-mix(in srgb, ${color} 10%, #fff)` }}>{icon}</span>
+      style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', borderRadius: 8, textDecoration: 'none', background: '#202020', border: `1px solid ${T.border}` }}>
+      <span style={{ width: 36, height: 36, borderRadius: 6, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `color-mix(in srgb, ${color} 18%, #202020)` }}>{icon}</span>
       <span style={{ minWidth: 0, flex: 1 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: T.text, fontWeight: 500, fontSize: 15 }}>
           {label}
-          {stat && <span style={{ color: T.muted, fontSize: 13, fontWeight: 400, padding: '0 6px', height: 20, lineHeight: '20px', borderRadius: 3, background: 'rgba(55,53,47,0.06)' }}>{stat}</span>}
+          {stat && <span style={{ color: T.muted, fontSize: 13, fontWeight: 400, padding: '0 6px', height: 20, lineHeight: '20px', borderRadius: 3, background: 'rgba(255,255,255,0.063)' }}>{stat}</span>}
         </span>
         {desc && <span style={{ display: 'block', marginTop: 2, color: T.muted, fontSize: 13.5, lineHeight: 1.45 }}>{desc}</span>}
       </span>

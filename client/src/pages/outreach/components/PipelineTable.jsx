@@ -46,7 +46,7 @@ function getFollowupColor(dateStr, status, stages) {
 const selectStyles = {
   control: (base, state) => ({
     ...base,
-    background: '#2a2a2a',
+    background: '#252525',
     borderColor: state.isFocused ? '#575ECF' : 'rgba(255,255,255,0.08)',
     boxShadow: 'none',
     minHeight: 36,
@@ -55,14 +55,14 @@ const selectStyles = {
   }),
   menu: (base) => ({
     ...base,
-    background: '#2a2a2a',
+    background: '#252525',
     border: '1px solid rgba(255,255,255,0.08)',
     zIndex: 50,
   }),
   option: (base, state) => ({
     ...base,
     background: state.isSelected ? '#575ECF' : state.isFocused ? 'rgba(255,255,255,0.05)' : 'transparent',
-    color: state.isSelected ? '#fff' : '#c5c1b9',
+    color: state.isSelected ? '#fff' : '#e3e2e0',
     fontSize: 13,
     cursor: 'pointer',
   }),
@@ -71,25 +71,25 @@ const selectStyles = {
     background: 'rgba(87,94,207,0.2)',
     borderRadius: 4,
   }),
-  multiValueLabel: (base) => ({ ...base, color: '#c5c1b9', fontSize: 12 }),
+  multiValueLabel: (base) => ({ ...base, color: '#e3e2e0', fontSize: 12 }),
   multiValueRemove: (base) => ({
     ...base,
-    color: '#8a8680',
+    color: '#a6a5a1',
     ':hover': { background: 'rgba(255,255,255,0.1)', color: '#fff' },
   }),
-  singleValue: (base) => ({ ...base, color: '#c5c1b9' }),
-  placeholder: (base) => ({ ...base, color: '#8a8680', fontSize: 13 }),
-  input: (base) => ({ ...base, color: '#c5c1b9' }),
+  singleValue: (base) => ({ ...base, color: '#e3e2e0' }),
+  placeholder: (base) => ({ ...base, color: '#a6a5a1', fontSize: 13 }),
+  input: (base) => ({ ...base, color: '#e3e2e0' }),
   indicatorSeparator: () => ({ display: 'none' }),
-  dropdownIndicator: (base) => ({ ...base, color: '#8a8680', padding: '0 6px' }),
-  clearIndicator: (base) => ({ ...base, color: '#8a8680', padding: '0 4px' }),
+  dropdownIndicator: (base) => ({ ...base, color: '#a6a5a1', padding: '0 6px' }),
+  clearIndicator: (base) => ({ ...base, color: '#a6a5a1', padding: '0 4px' }),
 };
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function ChannelPills({ channels }) {
   const channelColors = useChannelColors();
-  if (!channels || channels.length === 0) return <span style={{ color: '#8a8680' }}>—</span>;
+  if (!channels || channels.length === 0) return <span style={{ color: '#a6a5a1' }}>—</span>;
   const visible = channels.slice(0, 3);
   const extra = channels.length - 3;
   return (
@@ -114,7 +114,7 @@ function ChannelPills({ channels }) {
         );
       })}
       {extra > 0 && (
-        <span style={{ fontSize: 11, color: '#8a8680' }}>+{extra} more</span>
+        <span style={{ fontSize: 11, color: '#a6a5a1' }}>+{extra} more</span>
       )}
     </div>
   );
@@ -139,7 +139,7 @@ function StatusDropdown({ currentStatus, leadId, stageNames, stages, onStatusCha
         top: '100%',
         left: 0,
         zIndex: 999,
-        background: '#242424',
+        background: '#202020',
         border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: 8,
         padding: 4,
@@ -167,7 +167,7 @@ function StatusDropdown({ currentStatus, leadId, stageNames, stages, onStatusCha
             onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
           >
             <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} />
-            <span style={{ fontSize: 12, color: isActive ? '#fff' : '#c5c1b9' }}>{s}</span>
+            <span style={{ fontSize: 12, color: isActive ? '#fff' : '#e3e2e0' }}>{s}</span>
             {isActive && <span style={{ marginLeft: 'auto', fontSize: 11, color }}>✓</span>}
           </div>
         );
@@ -213,7 +213,7 @@ function StatusBadge({ lead, stageNames, stages, onStatusChange }) {
 
 function SortIcon({ column, sortBy, sortDir }) {
   if (sortBy !== column) {
-    return <span style={{ color: '#8a8680', marginLeft: 4, fontSize: 10 }}>↕</span>;
+    return <span style={{ color: '#a6a5a1', marginLeft: 4, fontSize: 10 }}>↕</span>;
   }
   return (
     <span style={{ color: '#575ECF', marginLeft: 4, fontSize: 11 }}>
@@ -279,7 +279,7 @@ export default function PipelineTable({
   const selectedIndustry = industryOptions.find((o) => String(o.value) === String(filters.industry_id)) || null;
   const sourceOptions = [
     ...sources.map((src) => ({ value: src.id, label: src.name, color: src.color })),
-    { value: 'none', label: 'No source', color: '#555555' },
+    { value: 'none', label: 'No source', color: '#8b8a86' },
   ];
   const selectedSource = sourceOptions.find((o) => String(o.value) === String(filters.source_id)) || null;
 
@@ -328,14 +328,14 @@ export default function PipelineTable({
     textAlign: 'left',
     fontSize: 11,
     fontWeight: 600,
-    color: '#8a8680',
+    color: '#a6a5a1',
     textTransform: 'uppercase',
     letterSpacing: '0.06em',
     whiteSpace: 'nowrap',
     userSelect: 'none',
     cursor: col.sortable ? 'pointer' : 'default',
     borderBottom: '1px solid rgba(255,255,255,0.06)',
-    background: '#242424',
+    background: '#202020',
     width: col.width,
     minWidth: col.width,
   });
@@ -343,7 +343,7 @@ export default function PipelineTable({
   const tdStyle = {
     padding: '10px 12px',
     fontSize: 13,
-    color: '#c5c1b9',
+    color: '#e3e2e0',
     borderBottom: '1px solid rgba(255,255,255,0.04)',
     verticalAlign: 'middle',
   };
@@ -364,7 +364,7 @@ export default function PipelineTable({
           flexWrap: 'wrap',
           gap: 10,
           padding: '14px 16px',
-          background: '#242424',
+          background: '#202020',
           borderBottom: '1px solid rgba(255,255,255,0.06)',
           alignItems: 'center',
         }}
@@ -421,11 +421,11 @@ export default function PipelineTable({
           value={filters.date_from || ''}
           onChange={(e) => onFiltersChange?.({ ...filters, date_from: e.target.value, page: 1 })}
           style={{
-            background: '#2a2a2a',
+            background: '#252525',
             border: '1px solid rgba(255,255,255,0.08)',
             borderRadius: 6,
             padding: '6px 10px',
-            color: filters.date_from ? '#c5c1b9' : '#8a8680',
+            color: filters.date_from ? '#e3e2e0' : '#a6a5a1',
             fontSize: 13,
             outline: 'none',
             colorScheme: 'dark',
@@ -438,11 +438,11 @@ export default function PipelineTable({
           value={filters.date_to || ''}
           onChange={(e) => onFiltersChange?.({ ...filters, date_to: e.target.value, page: 1 })}
           style={{
-            background: '#2a2a2a',
+            background: '#252525',
             border: '1px solid rgba(255,255,255,0.08)',
             borderRadius: 6,
             padding: '6px 10px',
-            color: filters.date_to ? '#c5c1b9' : '#8a8680',
+            color: filters.date_to ? '#e3e2e0' : '#a6a5a1',
             fontSize: 13,
             outline: 'none',
             colorScheme: 'dark',
@@ -460,7 +460,7 @@ export default function PipelineTable({
             border: `1px solid ${filters.followup_overdue ? '#ef4444' : 'rgba(255,255,255,0.08)'}`,
             borderRadius: 6,
             padding: '6px 12px',
-            color: filters.followup_overdue ? '#ef4444' : '#8a8680',
+            color: filters.followup_overdue ? '#ef4444' : '#a6a5a1',
             fontSize: 12,
             fontWeight: 600,
             cursor: 'pointer',
@@ -480,20 +480,20 @@ export default function PipelineTable({
               border: '1px solid rgba(255,255,255,0.08)',
               borderRadius: 6,
               padding: '6px 12px',
-              color: '#8a8680',
+              color: '#a6a5a1',
               fontSize: 12,
               cursor: 'pointer',
               transition: 'color 0.15s',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#c5c1b9')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#8a8680')}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#e3e2e0')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = '#a6a5a1')}
           >
             ✕ Clear filters
           </button>
         )}
 
         {/* Result count */}
-        <span style={{ marginLeft: 'auto', fontSize: 12, color: '#8a8680' }}>
+        <span style={{ marginLeft: 'auto', fontSize: 12, color: '#a6a5a1' }}>
           {pagination.total ?? 0} result{pagination.total !== 1 ? 's' : ''}
         </span>
       </div>
@@ -526,10 +526,10 @@ export default function PipelineTable({
               <tr>
                 <td
                   colSpan={columns.length}
-                  style={{ ...tdStyle, textAlign: 'center', padding: 60, color: '#8a8680' }}
+                  style={{ ...tdStyle, textAlign: 'center', padding: 60, color: '#a6a5a1' }}
                 >
                   <div style={{ fontSize: 32, marginBottom: 12 }}>📋</div>
-                  <div style={{ fontSize: 15, marginBottom: 6, color: '#c5c1b9' }}>No leads found</div>
+                  <div style={{ fontSize: 15, marginBottom: 6, color: '#e3e2e0' }}>No leads found</div>
                   <div style={{ fontSize: 13 }}>
                     {hasActiveFilters
                       ? 'Try adjusting your filters to see more results.'
@@ -551,7 +551,7 @@ export default function PipelineTable({
                     onMouseLeave={(e) => (e.currentTarget.style.background = rowStyle(idx).background)}
                   >
                     {/* # — left edge coloured by lead source */}
-                    <td style={{ ...tdStyle, color: '#8a8680', fontSize: 12, boxShadow: lead.source_color ? `inset 3px 0 0 ${lead.source_color}` : undefined }}>{rowNum}</td>
+                    <td style={{ ...tdStyle, color: '#a6a5a1', fontSize: 12, boxShadow: lead.source_color ? `inset 3px 0 0 ${lead.source_color}` : undefined }}>{rowNum}</td>
 
                     {/* Company */}
                     <td style={{ ...tdStyle, fontWeight: 600, color: '#e8e5df' }}>
@@ -582,7 +582,7 @@ export default function PipelineTable({
                           {lead.source_name}
                         </span>
                       ) : (
-                        <span style={{ color: '#555' }}>—</span>
+                        <span style={{ color: '#8b8a86' }}>—</span>
                       )}
                     </td>
 
@@ -602,7 +602,7 @@ export default function PipelineTable({
                     </td>
 
                     {/* Job Title */}
-                    <td style={{ ...tdStyle, color: '#8a8680' }}>
+                    <td style={{ ...tdStyle, color: '#a6a5a1' }}>
                       <div
                         style={{
                           overflow: 'hidden',
@@ -617,7 +617,7 @@ export default function PipelineTable({
                     </td>
 
                     {/* Industry */}
-                    <td style={{ ...tdStyle, color: '#8a8680' }}>
+                    <td style={{ ...tdStyle, color: '#a6a5a1' }}>
                       <div
                         style={{
                           overflow: 'hidden',
@@ -632,7 +632,7 @@ export default function PipelineTable({
                     </td>
 
                     {/* Location */}
-                    <td style={{ ...tdStyle, color: '#8a8680' }}>
+                    <td style={{ ...tdStyle, color: '#a6a5a1' }}>
                       <div
                         style={{
                           overflow: 'hidden',
@@ -657,9 +657,9 @@ export default function PipelineTable({
                     </td>
 
                     {/* TPs */}
-                    <td style={{ ...tdStyle, textAlign: 'center', color: '#8a8680' }}>
+                    <td style={{ ...tdStyle, textAlign: 'center', color: '#a6a5a1' }}>
                       <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        <span style={{ color: '#c5c1b9', fontWeight: 600 }}>
+                        <span style={{ color: '#e3e2e0', fontWeight: 600 }}>
                           {lead.touchpoint_count ?? 0}
                         </span>
                         /5
@@ -670,7 +670,7 @@ export default function PipelineTable({
                     <td
                       style={{
                         ...tdStyle,
-                        color: followupColor || '#c5c1b9',
+                        color: followupColor || '#e3e2e0',
                         fontWeight: followupColor ? 600 : 400,
                       }}
                     >
@@ -678,13 +678,13 @@ export default function PipelineTable({
                     </td>
 
                     {/* Last Activity */}
-                    <td style={{ ...tdStyle, color: '#8a8680' }}>
+                    <td style={{ ...tdStyle, color: '#a6a5a1' }}>
                       {formatDate(lead.last_touchpoint_date)}
                     </td>
 
                     {/* Specialist (conditional) */}
                     {showSpecialistColumn && (
-                      <td style={{ ...tdStyle, color: '#8a8680' }}>
+                      <td style={{ ...tdStyle, color: '#a6a5a1' }}>
                         <div
                           style={{
                             overflow: 'hidden',
@@ -715,10 +715,10 @@ export default function PipelineTable({
             justifyContent: 'space-between',
             padding: '12px 16px',
             borderTop: '1px solid rgba(255,255,255,0.06)',
-            background: '#242424',
+            background: '#202020',
           }}
         >
-          <span style={{ fontSize: 12, color: '#8a8680' }}>
+          <span style={{ fontSize: 12, color: '#a6a5a1' }}>
             Page {pagination.page} of {pagination.totalPages} · {pagination.total} total
           </span>
 
@@ -731,7 +731,7 @@ export default function PipelineTable({
                 border: '1px solid rgba(255,255,255,0.08)',
                 borderRadius: 6,
                 padding: '5px 12px',
-                color: pagination.page <= 1 ? '#8a8680' : '#c5c1b9',
+                color: pagination.page <= 1 ? '#a6a5a1' : '#e3e2e0',
                 fontSize: 13,
                 cursor: pagination.page <= 1 ? 'not-allowed' : 'pointer',
                 opacity: pagination.page <= 1 ? 0.5 : 1,
@@ -756,7 +756,7 @@ export default function PipelineTable({
               }, [])
               .map((p, i) =>
                 p === '...' ? (
-                  <span key={`ellipsis-${i}`} style={{ padding: '5px 4px', color: '#8a8680', fontSize: 13 }}>
+                  <span key={`ellipsis-${i}`} style={{ padding: '5px 4px', color: '#a6a5a1', fontSize: 13 }}>
                     …
                   </span>
                 ) : (
@@ -768,7 +768,7 @@ export default function PipelineTable({
                       border: `1px solid ${p === pagination.page ? '#575ECF' : 'rgba(255,255,255,0.08)'}`,
                       borderRadius: 6,
                       padding: '5px 10px',
-                      color: p === pagination.page ? '#fff' : '#c5c1b9',
+                      color: p === pagination.page ? '#fff' : '#e3e2e0',
                       fontSize: 13,
                       cursor: 'pointer',
                       fontWeight: p === pagination.page ? 700 : 400,
@@ -788,7 +788,7 @@ export default function PipelineTable({
                 border: '1px solid rgba(255,255,255,0.08)',
                 borderRadius: 6,
                 padding: '5px 12px',
-                color: pagination.page >= pagination.totalPages ? '#8a8680' : '#c5c1b9',
+                color: pagination.page >= pagination.totalPages ? '#a6a5a1' : '#e3e2e0',
                 fontSize: 13,
                 cursor: pagination.page >= pagination.totalPages ? 'not-allowed' : 'pointer',
                 opacity: pagination.page >= pagination.totalPages ? 0.5 : 1,

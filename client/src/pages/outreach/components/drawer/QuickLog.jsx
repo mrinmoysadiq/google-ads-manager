@@ -10,7 +10,7 @@ import FollowUpPicker from '../FollowUpPicker'
 import { inputClass } from '../LeadFields'
 import DateInput from '../../../../components/DateInput'
 
-const MUTED = '#8a8680'
+const MUTED = '#a6a5a1'
 const LOGGABLE_TYPES = ['new', 'touchpoint'] // logging a touchpoint moves these leads along
 const MODES = [
   ['touchpoint', 'Touchpoint', '#14b8a6'],
@@ -176,7 +176,7 @@ function TouchpointForm({ lead, stages, slots, onLogged, onDirty, nextLeadId, on
         <FollowUpPicker value={f.next_followup_date} onChange={d => setF(v => ({ ...v, next_followup_date: d }))} inputClass={inputClass} />
       </div>
       <div className="flex items-center justify-between gap-3 pt-1">
-        <span className="text-[11px] min-w-0" style={{ color: '#666' }}>
+        <span className="text-[11px] min-w-0" style={{ color: '#8b8a86' }}>
           {moveTo ? `Moves to "${moveTo}"` : `Stays in "${lead.status}"`}
         </span>
         <SaveButtons label={`Log touchpoint ${number}`} color="#14b8a6" saving={saving} onSave={submit} hasNext={!!nextLeadId} />
@@ -309,7 +309,7 @@ export default function QuickLog({ lead, stages, slots, onLogged, onDirtyChange,
   useEffect(() => { onDirtyChange?.(anyDirty) }, [anyDirty, onDirtyChange])
   const shared = { onLogged, nextLeadId, onNext }
   return (
-    <section className="rounded-xl p-4" style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' }} aria-label="Log activity">
+    <section className="rounded-xl p-4" style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.08)' }} aria-label="Log activity">
       <div className="flex items-center gap-1 mb-3" role="tablist">
         {MODES.map(([key, label, color]) => (
           <button
@@ -329,7 +329,7 @@ export default function QuickLog({ lead, stages, slots, onLogged, onDirtyChange,
             )}
           </button>
         ))}
-        <span className="ml-auto text-[10px]" style={{ color: '#555' }} title="⌘↵ saves · ⇧⌘↵ saves and opens the next lead">⌘↵ save · ⇧⌘↵ & next</span>
+        <span className="ml-auto text-[10px]" style={{ color: '#8b8a86' }} title="⌘↵ saves · ⇧⌘↵ saves and opens the next lead">⌘↵ save · ⇧⌘↵ & next</span>
       </div>
       <div hidden={mode !== 'touchpoint'}>
         <TouchpointForm key={`tp-${lead.id}`} lead={lead} stages={stages} slots={slots} onDirty={reportTp} {...shared} />

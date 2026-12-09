@@ -10,7 +10,7 @@ export const CHANNEL_PALETTE = ['#0a66c2', '#575ECF', '#25d366', '#1877f2', '#e1
 // Shown until the list loads, so the usual channels don't flash grey
 const FALLBACK = [
   ['LinkedIn', '#0a66c2'], ['Email', '#575ECF'], ['WhatsApp', '#25d366'], ['Facebook', '#1877f2'],
-  ['Instagram', '#e1306c'], ['SMS', '#8a8680'], ['Website Form', '#06b6d4'], ['Other', '#6b7280'],
+  ['Instagram', '#e1306c'], ['SMS', '#a6a5a1'], ['Website Form', '#06b6d4'], ['Other', '#6b7280'],
 ].map(([name, color], i) => ({ id: -1 - i, name, color, active: 1 }))
 
 let channels = null

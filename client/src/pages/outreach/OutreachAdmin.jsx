@@ -41,7 +41,7 @@ import { leadTitle } from './leadDisplay';
 const selectStyles = {
   control: (base, { isFocused }) => ({
     ...base,
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#252525',
     borderColor: isFocused ? '#575ECF' : 'rgba(255,255,255,0.1)',
     boxShadow: 'none',
     '&:hover': { borderColor: '#575ECF' },
@@ -49,7 +49,7 @@ const selectStyles = {
   }),
   menu: (base) => ({
     ...base,
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#252525',
     border: '1px solid rgba(255,255,255,0.12)',
     zIndex: 50,
   }),
@@ -60,16 +60,16 @@ const selectStyles = {
       : isFocused
       ? 'rgba(87,94,207,0.15)'
       : 'transparent',
-    color: '#c5c1b9',
+    color: '#e3e2e0',
     cursor: 'pointer',
   }),
-  singleValue: (base) => ({ ...base, color: '#c5c1b9' }),
-  placeholder: (base) => ({ ...base, color: '#8a8680' }),
-  input: (base) => ({ ...base, color: '#c5c1b9' }),
+  singleValue: (base) => ({ ...base, color: '#e3e2e0' }),
+  placeholder: (base) => ({ ...base, color: '#a6a5a1' }),
+  input: (base) => ({ ...base, color: '#e3e2e0' }),
 };
 
 const inputClass =
-  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#575ECF]';
+  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#252525] border border-white/10 text-[#e3e2e0] focus:border-[#575ECF]';
 
 // ─── Small reusable primitives ────────────────────────────────────────────────
 
@@ -104,7 +104,7 @@ function Badge({ active }) {
       Active
     </span>
   ) : (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-white/5 text-[#8a8680]">
+    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-white/5 text-[#a6a5a1]">
       Inactive
     </span>
   );
@@ -115,7 +115,7 @@ function Btn({ variant = 'ghost', size = 'sm', className = '', ...props }) {
     primary:
       'bg-[#575ECF] hover:bg-[#6B72D8] text-white border-transparent',
     ghost:
-      'bg-white/5 hover:bg-white/10 text-[#c5c1b9] border-white/10',
+      'bg-white/5 hover:bg-white/10 text-[#e3e2e0] border-white/10',
     danger:
       'bg-[#ef4444]/10 hover:bg-[#ef4444]/20 text-[#ef4444] border-[#ef4444]/30',
     warning:
@@ -244,13 +244,13 @@ function SpecialistsSection({ specialists, setSpecialists }) {
   }
 
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-6">
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl p-6">
       <div className="flex items-center justify-between mb-5">
-        <h2 className="text-base font-semibold text-[#c5c1b9]">Specialists</h2>
+        <h2 className="text-base font-semibold text-[#e3e2e0]">Specialists</h2>
       </div>
 
       {specialists.length === 0 ? (
-        <p className="text-sm text-[#8a8680] py-4 text-center">
+        <p className="text-sm text-[#a6a5a1] py-4 text-center">
           No specialists yet. Add one below.
         </p>
       ) : (
@@ -258,16 +258,16 @@ function SpecialistsSection({ specialists, setSpecialists }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-white/[0.06]">
-                <th className="text-left py-2 px-3 text-xs font-medium text-[#8a8680] uppercase tracking-wide">
+                <th className="text-left py-2 px-3 text-xs font-medium text-[#a6a5a1] uppercase tracking-wide">
                   Name
                 </th>
-                <th className="text-left py-2 px-3 text-xs font-medium text-[#8a8680] uppercase tracking-wide">
+                <th className="text-left py-2 px-3 text-xs font-medium text-[#a6a5a1] uppercase tracking-wide">
                   Manager
                 </th>
-                <th className="text-left py-2 px-3 text-xs font-medium text-[#8a8680] uppercase tracking-wide">
+                <th className="text-left py-2 px-3 text-xs font-medium text-[#a6a5a1] uppercase tracking-wide">
                   Status
                 </th>
-                <th className="text-right py-2 px-3 text-xs font-medium text-[#8a8680] uppercase tracking-wide">
+                <th className="text-right py-2 px-3 text-xs font-medium text-[#a6a5a1] uppercase tracking-wide">
                   Actions
                 </th>
               </tr>
@@ -277,7 +277,7 @@ function SpecialistsSection({ specialists, setSpecialists }) {
                 editingId === specialist.id ? (
                   <tr
                     key={specialist.id}
-                    className="border-b border-white/[0.04] bg-[#2a2a2a]"
+                    className="border-b border-white/[0.04] bg-[#252525]"
                   >
                     <td className="py-2 px-3">
                       <input
@@ -355,10 +355,10 @@ function SpecialistsSection({ specialists, setSpecialists }) {
                       !specialist.active ? 'opacity-50' : ''
                     }`}
                   >
-                    <td className="py-2.5 px-3 text-[#c5c1b9] font-medium">
+                    <td className="py-2.5 px-3 text-[#e3e2e0] font-medium">
                       {specialist.name}
                     </td>
-                    <td className="py-2.5 px-3 text-[#8a8680]">
+                    <td className="py-2.5 px-3 text-[#a6a5a1]">
                       {specialist.manager_name || (
                         <span className="text-white/20 italic">—</span>
                       )}
@@ -416,12 +416,12 @@ function SpecialistsSection({ specialists, setSpecialists }) {
 
       {/* Add form */}
       <div className="mt-5 pt-5 border-t border-white/[0.06]">
-        <p className="text-xs font-medium text-[#8a8680] uppercase tracking-wide mb-3">
+        <p className="text-xs font-medium text-[#a6a5a1] uppercase tracking-wide mb-3">
           Add Specialist
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[160px]">
-            <label className="block text-xs text-[#8a8680] mb-1">Name</label>
+            <label className="block text-xs text-[#a6a5a1] mb-1">Name</label>
             <input
               className={inputClass}
               placeholder="Specialist name"
@@ -431,7 +431,7 @@ function SpecialistsSection({ specialists, setSpecialists }) {
             />
           </div>
           <div className="flex-1 min-w-[180px]">
-            <label className="block text-xs text-[#8a8680] mb-1">
+            <label className="block text-xs text-[#a6a5a1] mb-1">
               Manager (optional)
             </label>
             <Select
@@ -542,9 +542,9 @@ function IndustriesSection({ industries, setIndustries }) {
   }
 
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-6">
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h2 className="text-base font-semibold text-[#c5c1b9]">
+        <h2 className="text-base font-semibold text-[#e3e2e0]">
           Industries / Niches
         </h2>
         <div className="flex items-center gap-2">
@@ -562,7 +562,7 @@ function IndustriesSection({ industries, setIndustries }) {
       </div>
 
       {industries.length === 0 ? (
-        <p className="text-sm text-[#8a8680] py-4 text-center">
+        <p className="text-sm text-[#a6a5a1] py-4 text-center">
           No industries yet. Add one above.
         </p>
       ) : (
@@ -590,12 +590,12 @@ function IndustriesSection({ industries, setIndustries }) {
                   />
                 ) : (
                   <button
-                    className="text-sm text-[#c5c1b9] hover:text-white transition-colors text-left truncate max-w-full group"
+                    className="text-sm text-[#e3e2e0] hover:text-white transition-colors text-left truncate max-w-full group"
                     title="Click to rename"
                     onClick={() => startRename(industry)}
                   >
                     {industry.name}
-                    <span className="ml-1.5 text-[#8a8680] opacity-0 group-hover:opacity-100 transition-opacity text-xs">
+                    <span className="ml-1.5 text-[#a6a5a1] opacity-0 group-hover:opacity-100 transition-opacity text-xs">
                       ✎
                     </span>
                   </button>
@@ -638,7 +638,7 @@ function IndustriesSection({ industries, setIndustries }) {
 
 // ─── Section: Lead Sources ────────────────────────────────────────────────────
 
-const SOURCE_PALETTE = ['#3b82f6', '#1877f2', '#a855f7', '#f59e0b', '#22c55e', '#ef4444', '#06b6d4', '#ec4899', '#f97316', '#14b8a6', '#8a8680'];
+const SOURCE_PALETTE = ['#3b82f6', '#1877f2', '#a855f7', '#f59e0b', '#22c55e', '#ef4444', '#06b6d4', '#ec4899', '#f97316', '#14b8a6', '#a6a5a1'];
 
 // Colour swatch that opens the native colour picker
 function ColorSwatch({ value, onChange, title = 'Change colour' }) {
@@ -651,9 +651,9 @@ function ColorSwatch({ value, onChange, title = 'Change colour' }) {
 
 function ChannelsSection() {
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-6">
-      <h2 className="text-base font-semibold text-[#c5c1b9] mb-1">Channels</h2>
-      <p className="text-xs text-[#8a8680] mb-5">
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl p-6">
+      <h2 className="text-base font-semibold text-[#e3e2e0] mb-1">Channels</h2>
+      <p className="text-xs text-[#a6a5a1] mb-5">
         Where touchpoints and replies happen. Renaming a channel updates every touchpoint and reply logged on it;
         deleting one keeps the name on what's already logged. Also editable from the lead drawer (✎ next to Channel).
       </p>
@@ -727,9 +727,9 @@ function LeadSourcesSection() {
   };
 
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-6">
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
-        <h2 className="text-base font-semibold text-[#c5c1b9]">Lead Sources</h2>
+        <h2 className="text-base font-semibold text-[#e3e2e0]">Lead Sources</h2>
         <div className="flex items-center gap-2">
           <ColorSwatch value={addColor} onChange={setAddColor} title="Colour for the new source" />
           <input
@@ -742,7 +742,7 @@ function LeadSourcesSection() {
           <Btn variant="primary" onClick={handleAdd} disabled={!addName.trim()}>+ Add</Btn>
         </div>
       </div>
-      <p className="text-xs text-[#8a8680] mb-5">
+      <p className="text-xs text-[#a6a5a1] mb-5">
         Where leads come from. Each lead's pipeline card and table row is coloured by its source.
         Click a swatch to change the colour, a name to rename it. Sources in use can't be deleted — turn them off instead.
       </p>
@@ -750,7 +750,7 @@ function LeadSourcesSection() {
       {loading ? (
         <div className="flex justify-center py-6"><Spinner /></div>
       ) : sources.length === 0 ? (
-        <p className="text-sm text-[#8a8680] py-4 text-center">No sources yet. Add one above.</p>
+        <p className="text-sm text-[#a6a5a1] py-4 text-center">No sources yet. Add one above.</p>
       ) : (
         <ul className="divide-y divide-white/[0.04]">
           {sources.map(source => (
@@ -780,7 +780,7 @@ function LeadSourcesSection() {
                   </button>
                 )}
               </div>
-              <span className="text-xs text-[#8a8680] shrink-0">{source.lead_count} lead{source.lead_count === 1 ? '' : 's'}</span>
+              <span className="text-xs text-[#a6a5a1] shrink-0">{source.lead_count} lead{source.lead_count === 1 ? '' : 's'}</span>
               <button
                 onClick={() => update(source, { active: source.active ? 0 : 1 }, `${source.name} turned ${source.active ? 'off' : 'on'}`)}
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none ${source.active ? 'bg-[#575ECF]' : 'bg-white/10'}`}
@@ -808,10 +808,10 @@ function StageTypeSelect({ value, onChange }) {
       value={value || 'in_progress'}
       onChange={e => onChange(e.target.value)}
       title={meta?.hint}
-      className="rounded-lg px-2 py-1.5 text-xs bg-[#2a2a2a] border border-white/10 focus:outline-none focus:border-[#575ECF] cursor-pointer shrink-0"
-      style={{ color: meta?.color || '#c5c1b9' }}
+      className="rounded-lg px-2 py-1.5 text-xs bg-[#252525] border border-white/10 focus:outline-none focus:border-[#575ECF] cursor-pointer shrink-0"
+      style={{ color: meta?.color || '#e3e2e0' }}
     >
-      {STAGE_TYPES.map(t => <option key={t.value} value={t.value} style={{ color: '#c5c1b9' }}>{t.label}</option>)}
+      {STAGE_TYPES.map(t => <option key={t.value} value={t.value} style={{ color: '#e3e2e0' }}>{t.label}</option>)}
     </select>
   );
 }
@@ -847,15 +847,15 @@ function OrphanedStagesPanel({ stages, orphans, onRemapped }) {
   return (
     <div className="mb-5 rounded-lg p-4" style={{ background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.3)' }}>
       <p className="text-sm font-medium text-[#f59e0b] mb-1">⚠ Leads in stages that no longer exist</p>
-      <p className="text-xs text-[#8a8680] mb-3">
+      <p className="text-xs text-[#a6a5a1] mb-3">
         These leads don't appear in a pipeline column. Pick a stage for each group and move them.
       </p>
       <ul className="flex flex-col gap-2">
         {orphans.map((o) => (
           <li key={o.status} className="flex flex-wrap items-center gap-3">
-            <span className="text-sm text-[#c5c1b9] flex-1 min-w-[140px]">
+            <span className="text-sm text-[#e3e2e0] flex-1 min-w-[140px]">
               {o.status}
-              <span className="text-xs text-[#8a8680] ml-2">
+              <span className="text-xs text-[#a6a5a1] ml-2">
                 {o.count} lead{o.count === 1 ? '' : 's'}{o.inactive_stage ? ' · stage is inactive' : ''}
               </span>
             </span>
@@ -908,9 +908,9 @@ function DeleteStageModal({ stage, leadCount, stages, onClose, onDeleted }) {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="w-full max-w-md rounded-xl p-6 bg-[#242424] border border-white/10 shadow-2xl">
-        <h3 className="text-base font-semibold text-[#c5c1b9]">Delete "{stage.name}"</h3>
-        <p className="text-sm text-[#8a8680] mt-2">
+      <div className="w-full max-w-md rounded-xl p-6 bg-[#202020] border border-white/10 shadow-2xl">
+        <h3 className="text-base font-semibold text-[#e3e2e0]">Delete "{stage.name}"</h3>
+        <p className="text-sm text-[#a6a5a1] mt-2">
           {leadCount} lead{leadCount === 1 ? ' is' : 's are'} in this stage. Move {leadCount === 1 ? 'it' : 'them'} to:
         </p>
         <select
@@ -921,7 +921,7 @@ function DeleteStageModal({ stage, leadCount, stages, onClose, onDeleted }) {
         >
           {options.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
         </select>
-        <p className="text-xs text-[#8a8680] mt-3">
+        <p className="text-xs text-[#a6a5a1] mt-3">
           Their history and any dashboard cards using "{stage.name}" move over too, and they keep their days-in-stage.
         </p>
         <div className="flex justify-end gap-2 mt-5">
@@ -1040,10 +1040,10 @@ function PipelineStagesSection({ stages, setStages }) {
   const sorted = [...stages].sort((a, b) => a.order_index - b.order_index);
 
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-6">
-      <h2 className="text-base font-semibold text-[#c5c1b9] mb-1">Pipeline Stages</h2>
-      <p className="text-xs text-[#8a8680] mb-5">
-        Name stages however you like — each stage's <span className="text-[#c5c1b9]">type</span> decides how it behaves:
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl p-6">
+      <h2 className="text-base font-semibold text-[#e3e2e0] mb-1">Pipeline Stages</h2>
+      <p className="text-xs text-[#a6a5a1] mb-5">
+        Name stages however you like — each stage's <span className="text-[#e3e2e0]">type</span> decides how it behaves:
         touchpoint stages open the touchpoint logger (numbered in order), interested / not interested / meeting-lost
         stages ask for the lead's reply, and the dashboard metrics and overdue rules are based on types.
         Renaming moves leads along; deleting a stage in use asks where to move its leads. Use one touchpoint stage
@@ -1078,7 +1078,7 @@ function PipelineStagesSection({ stages, setStages }) {
 
       {/* Stages list */}
       {sorted.length === 0 ? (
-        <p className="text-sm text-[#8a8680] text-center py-4">No stages yet</p>
+        <p className="text-sm text-[#a6a5a1] text-center py-4">No stages yet</p>
       ) : (
         <ul className="divide-y divide-white/[0.05]">
           {sorted.map((stage, idx) => (
@@ -1088,13 +1088,13 @@ function PipelineStagesSection({ stages, setStages }) {
                 <button
                   onClick={() => handleMove(stage, 'up')}
                   disabled={idx === 0}
-                  className="text-[#8a8680] hover:text-[#c5c1b9] disabled:opacity-20 disabled:cursor-not-allowed text-xs leading-none"
+                  className="text-[#a6a5a1] hover:text-[#e3e2e0] disabled:opacity-20 disabled:cursor-not-allowed text-xs leading-none"
                   title="Move up"
                 >▲</button>
                 <button
                   onClick={() => handleMove(stage, 'down')}
                   disabled={idx === sorted.length - 1}
-                  className="text-[#8a8680] hover:text-[#c5c1b9] disabled:opacity-20 disabled:cursor-not-allowed text-xs leading-none"
+                  className="text-[#a6a5a1] hover:text-[#e3e2e0] disabled:opacity-20 disabled:cursor-not-allowed text-xs leading-none"
                   title="Move down"
                 >▼</button>
               </div>
@@ -1115,7 +1115,7 @@ function PipelineStagesSection({ stages, setStages }) {
                   />
                 ) : (
                   <span
-                    className="text-sm text-[#c5c1b9] cursor-pointer hover:text-white"
+                    className="text-sm text-[#e3e2e0] cursor-pointer hover:text-white"
                     onClick={() => { setEditingId(stage.id); setEditName(stage.name); }}
                     title="Click to rename"
                   >
@@ -1193,14 +1193,14 @@ function FieldEditorModal({ field, onClose, onSaved }) {
     }
   };
 
-  const label = (text) => <label className="block text-xs text-[#8a8680] mb-1 uppercase tracking-wide">{text}</label>;
+  const label = (text) => <label className="block text-xs text-[#a6a5a1] mb-1 uppercase tracking-wide">{text}</label>;
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 px-4" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="bg-[#242424] border border-white/10 rounded-xl p-6 w-full max-w-md max-h-[85vh] overflow-y-auto">
+      <div className="bg-[#202020] border border-white/10 rounded-xl p-6 w-full max-w-md max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-semibold text-[#c5c1b9]">{isNew ? 'New field' : `Edit "${field.label}"`}</h3>
-          <button onClick={onClose} className="text-[#8a8680] hover:text-[#c5c1b9] text-lg leading-none">✕</button>
+          <h3 className="text-base font-semibold text-[#e3e2e0]">{isNew ? 'New field' : `Edit "${field.label}"`}</h3>
+          <button onClick={onClose} className="text-[#a6a5a1] hover:text-[#e3e2e0] text-lg leading-none">✕</button>
         </div>
 
         <div className="flex flex-col gap-4">
@@ -1212,14 +1212,14 @@ function FieldEditorModal({ field, onClose, onSaved }) {
           <div>
             {label('Type')}
             {isBuiltin ? (
-              <p className="text-sm text-[#8a8680]">{fieldTypeLabel(field.field_type)} <span className="text-xs">(built-in — type is fixed)</span></p>
+              <p className="text-sm text-[#a6a5a1]">{fieldTypeLabel(field.field_type)} <span className="text-xs">(built-in — type is fixed)</span></p>
             ) : (
               <select className={inputClass} value={form.field_type} onChange={e => setForm(f => ({ ...f, field_type: e.target.value }))}>
                 {CUSTOM_FIELD_TYPES.map(t => <option key={t.value} value={t.value}>{t.icon}  {t.label}</option>)}
               </select>
             )}
             {!isNew && !isBuiltin && field.value_count > 0 && (
-              <p className="text-xs text-[#8a8680] mt-1">{field.value_count} lead(s) have a value — only switches between text-like types are allowed.</p>
+              <p className="text-xs text-[#a6a5a1] mt-1">{field.value_count} lead(s) have a value — only switches between text-like types are allowed.</p>
             )}
           </div>
 
@@ -1235,7 +1235,7 @@ function FieldEditorModal({ field, onClose, onSaved }) {
                 {form.options.map(o => (
                   <span key={o} className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs bg-[#575ECF]/20 text-[#a5aaee]">
                     {o}
-                    <button type="button" onClick={() => setForm(f => ({ ...f, options: f.options.filter(x => x !== o) }))} className="text-[#8a8680] hover:text-[#ef4444]">×</button>
+                    <button type="button" onClick={() => setForm(f => ({ ...f, options: f.options.filter(x => x !== o) }))} className="text-[#a6a5a1] hover:text-[#ef4444]">×</button>
                   </span>
                 ))}
               </div>
@@ -1256,13 +1256,13 @@ function FieldEditorModal({ field, onClose, onSaved }) {
               <div className="inline-flex rounded-lg border border-white/10 overflow-hidden">
                 {['half', 'full'].map(w => (
                   <button key={w} type="button" onClick={() => setForm(f => ({ ...f, width: w }))}
-                    className={`px-3 py-1.5 text-xs ${form.width === w ? 'bg-[#575ECF] text-white' : 'text-[#8a8680] hover:bg-white/5'}`}>
+                    className={`px-3 py-1.5 text-xs ${form.width === w ? 'bg-[#575ECF] text-white' : 'text-[#a6a5a1] hover:bg-white/5'}`}>
                     {w === 'half' ? 'Half' : 'Full'}
                   </button>
                 ))}
               </div>
             </div>
-            <label className={`flex items-center gap-2 text-sm text-[#c5c1b9] ${field?.locked ? 'opacity-50' : 'cursor-pointer'}`}>
+            <label className={`flex items-center gap-2 text-sm text-[#e3e2e0] ${field?.locked ? 'opacity-50' : 'cursor-pointer'}`}>
               <input type="checkbox" checked={form.required} disabled={field?.locked}
                 onChange={e => setForm(f => ({ ...f, required: e.target.checked }))} className="accent-[#575ECF]" />
               Required
@@ -1345,12 +1345,12 @@ function LeadFieldsSection() {
   };
 
   return (
-    <div id="fields" className="bg-[#242424] border border-white/[0.08] rounded-xl p-6 scroll-mt-20">
+    <div id="fields" className="bg-[#202020] border border-white/[0.08] rounded-xl p-6 scroll-mt-20">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
-        <h2 className="text-base font-semibold text-[#c5c1b9]">Lead Fields</h2>
+        <h2 className="text-base font-semibold text-[#e3e2e0]">Lead Fields</h2>
         <Btn variant="primary" onClick={() => setEditing(null)}>+ Add field</Btn>
       </div>
-      <p className="text-xs text-[#8a8680] mb-5">
+      <p className="text-xs text-[#a6a5a1] mb-5">
         This list is the lead form, top to bottom, for everyone. Drag to reorder. Built-in fields can be renamed or hidden;
         custom fields can be archived (their values are kept) and restored.
       </p>
@@ -1367,17 +1367,17 @@ function LeadFieldsSection() {
               onDragOver={e => e.preventDefault()}
               onDrop={() => dropOn(f.id)}
               onDragEnd={() => setDragId(null)}
-              className={`flex flex-wrap items-center gap-3 rounded-lg px-3 py-2 bg-[#2a2a2a] border ${dragId === f.id ? 'border-[#575ECF]' : 'border-transparent'} ${!f.active ? 'opacity-50' : ''}`}
+              className={`flex flex-wrap items-center gap-3 rounded-lg px-3 py-2 bg-[#252525] border ${dragId === f.id ? 'border-[#575ECF]' : 'border-transparent'} ${!f.active ? 'opacity-50' : ''}`}
             >
-              <span className="cursor-grab text-[#555] select-none" title="Drag to reorder">⋮⋮</span>
+              <span className="cursor-grab text-[#8b8a86] select-none" title="Drag to reorder">⋮⋮</span>
               <div className="flex flex-col">
-                <button onClick={() => move(idx, -1)} disabled={idx === 0} className="text-[#8a8680] hover:text-[#c5c1b9] disabled:opacity-20 text-[10px] leading-none" title="Move up">▲</button>
-                <button onClick={() => move(idx, 1)} disabled={idx === visible.length - 1} className="text-[#8a8680] hover:text-[#c5c1b9] disabled:opacity-20 text-[10px] leading-none" title="Move down">▼</button>
+                <button onClick={() => move(idx, -1)} disabled={idx === 0} className="text-[#a6a5a1] hover:text-[#e3e2e0] disabled:opacity-20 text-[10px] leading-none" title="Move up">▲</button>
+                <button onClick={() => move(idx, 1)} disabled={idx === visible.length - 1} className="text-[#a6a5a1] hover:text-[#e3e2e0] disabled:opacity-20 text-[10px] leading-none" title="Move down">▼</button>
               </div>
               <div className="flex-1 min-w-[140px]">
-                <span className="text-sm text-[#c5c1b9] font-medium">{f.label}</span>
+                <span className="text-sm text-[#e3e2e0] font-medium">{f.label}</span>
                 {f.required && <span className="text-[#ef4444] text-sm"> *</span>}
-                <span className="block text-[11px] text-[#8a8680]">
+                <span className="block text-[11px] text-[#a6a5a1]">
                   {fieldTypeLabel(f.field_type)} · {f.width === 'full' ? 'Full width' : 'Half width'}
                   {f.is_builtin ? ' · Built-in' : ''}{!f.active ? ' · Hidden' : ''}
                 </span>
@@ -1398,13 +1398,13 @@ function LeadFieldsSection() {
 
       {archived.length > 0 && (
         <div className="mt-6">
-          <p className="text-xs font-medium text-[#8a8680] uppercase tracking-wide mb-2">Archived</p>
+          <p className="text-xs font-medium text-[#a6a5a1] uppercase tracking-wide mb-2">Archived</p>
           <ul className="flex flex-col gap-1.5">
             {archived.map(f => (
               <li key={f.id} className="flex flex-wrap items-center gap-3 rounded-lg px-3 py-2 bg-[#1e1e1e]">
                 <div className="flex-1 min-w-[140px]">
-                  <span className="text-sm text-[#8a8680]">{f.label}</span>
-                  <span className="block text-[11px] text-[#555]">{fieldTypeLabel(f.field_type)} · {f.value_count || 0} lead(s) with a value</span>
+                  <span className="text-sm text-[#a6a5a1]">{f.label}</span>
+                  <span className="block text-[11px] text-[#8b8a86]">{fieldTypeLabel(f.field_type)} · {f.value_count || 0} lead(s) with a value</span>
                 </div>
                 <Btn variant="ghost" onClick={() => patch(f, { active: 1 }, `"${f.label}" restored`)}>Restore</Btn>
                 <Btn variant="danger" onClick={() => deleteForever(f)}>Delete forever</Btn>
@@ -1450,12 +1450,12 @@ function SettingsSection({ settings, setSettings }) {
   };
 
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-6">
-      <h2 className="text-base font-semibold text-[#c5c1b9] mb-5">Settings</h2>
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl p-6">
+      <h2 className="text-base font-semibold text-[#e3e2e0] mb-5">Settings</h2>
       <div className="flex items-center gap-4">
         <div className="flex-1">
-          <label className="block text-sm text-[#8a8680] mb-1">Max touchpoints per lead</label>
-          <p className="text-xs text-[#555] mb-2">Controls how many touchpoint sections appear per lead (1–20)</p>
+          <label className="block text-sm text-[#a6a5a1] mb-1">Max touchpoints per lead</label>
+          <p className="text-xs text-[#8b8a86] mb-2">Controls how many touchpoint sections appear per lead (1–20)</p>
           <input
             type="number"
             min="1"
@@ -1510,18 +1510,18 @@ function LeadsTrashSection() {
   };
 
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl overflow-hidden">
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl overflow-hidden">
       <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', background: '#1e1e1e' }}>
         <div>
-          <h2 className="text-sm font-semibold text-[#c5c1b9]">🗑 Leads Trash</h2>
-          <p className="text-xs text-[#8a8680] mt-0.5">Deleted leads are permanently removed after 7 days.</p>
+          <h2 className="text-sm font-semibold text-[#e3e2e0]">🗑 Leads Trash</h2>
+          <p className="text-xs text-[#a6a5a1] mt-0.5">Deleted leads are permanently removed after 7 days.</p>
         </div>
-        <span className="text-xs font-medium px-2 py-1 rounded-full" style={{ background: leads.length ? 'rgba(239,68,68,0.1)' : 'rgba(255,255,255,0.05)', color: leads.length ? '#ef4444' : '#555' }}>{leads.length} item{leads.length !== 1 ? 's' : ''}</span>
+        <span className="text-xs font-medium px-2 py-1 rounded-full" style={{ background: leads.length ? 'rgba(239,68,68,0.1)' : 'rgba(255,255,255,0.05)', color: leads.length ? '#ef4444' : '#8b8a86' }}>{leads.length} item{leads.length !== 1 ? 's' : ''}</span>
       </div>
       {loading ? (
-        <div className="px-6 py-6 text-sm text-[#8a8680]">Loading…</div>
+        <div className="px-6 py-6 text-sm text-[#a6a5a1]">Loading…</div>
       ) : leads.length === 0 ? (
-        <div className="px-6 py-8 text-sm text-center text-[#555]">No deleted leads</div>
+        <div className="px-6 py-8 text-sm text-center text-[#8b8a86]">No deleted leads</div>
       ) : (
         <div>
           {leads.map(lead => {
@@ -1529,8 +1529,8 @@ function LeadsTrashSection() {
             return (
               <div key={lead.id} className="flex items-center gap-4 px-6 py-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p className="text-sm font-medium text-[#c5c1b9]">{leadTitle(lead)}</p>
-                  <p className="text-xs text-[#8a8680]">{lead.contact_name || ''}{lead.specialist_name ? ` · ${lead.specialist_name}` : ''} · {lead.status}</p>
+                  <p className="text-sm font-medium text-[#e3e2e0]">{leadTitle(lead)}</p>
+                  <p className="text-xs text-[#a6a5a1]">{lead.contact_name || ''}{lead.specialist_name ? ` · ${lead.specialist_name}` : ''} · {lead.status}</p>
                 </div>
                 <span className="text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: days <= 2 ? 'rgba(239,68,68,0.12)' : 'rgba(245,158,11,0.1)', color: days <= 2 ? '#ef4444' : '#f59e0b' }}>{days === 0 ? 'Expiring today' : `${days}d left`}</span>
                 <button onClick={() => restore(lead)} className="text-xs font-medium px-3 py-1.5 rounded-lg transition-all" style={{ background: 'rgba(87,94,207,0.12)', border: '1px solid rgba(87,94,207,0.3)', color: '#a5aaee' }} onMouseEnter={e => e.currentTarget.style.background = 'rgba(87,94,207,0.2)'} onMouseLeave={e => e.currentTarget.style.background = 'rgba(87,94,207,0.12)'}>Restore</button>
@@ -1581,26 +1581,26 @@ export default function OutreachAdmin() {
   }, [loading]);
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b] text-[#c5c1b9]">
+    <div className="min-h-screen bg-[#191919] text-[#e3e2e0]">
       <div className="max-w-4xl mx-auto px-6 py-8">
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-sm text-[#8a8680] mb-6">
+        <nav className="flex items-center gap-2 text-sm text-[#a6a5a1] mb-6">
           <Link
             to="/outreach/pipeline"
-            className="hover:text-[#c5c1b9] transition-colors"
+            className="hover:text-[#e3e2e0] transition-colors"
           >
             Cold Reach Out
           </Link>
           <span className="text-white/20">/</span>
-          <span className="text-[#c5c1b9] font-medium">Admin</span>
+          <span className="text-[#e3e2e0] font-medium">Admin</span>
         </nav>
 
         {/* Page header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-[#c5c1b9] tracking-tight">
+          <h1 className="text-2xl font-bold text-[#e3e2e0] tracking-tight">
             Outreach Admin
           </h1>
-          <p className="text-sm text-[#8a8680] mt-1">
+          <p className="text-sm text-[#a6a5a1] mt-1">
             Manage specialists, industries, lead sources, pipeline stages, lead fields and settings.
           </p>
         </div>
@@ -1609,10 +1609,10 @@ export default function OutreachAdmin() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3">
             <Spinner />
-            <p className="text-sm text-[#8a8680]">Loading admin data…</p>
+            <p className="text-sm text-[#a6a5a1]">Loading admin data…</p>
           </div>
         ) : loadError ? (
-          <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-8 text-center">
+          <div className="bg-[#202020] border border-white/[0.08] rounded-xl p-8 text-center">
             <p className="text-sm text-[#ef4444] mb-4">{loadError}</p>
             <Btn variant="ghost" size="md" onClick={fetchData}>
               Retry

@@ -7,38 +7,38 @@ import ImagePasteZone from '../../../components/ImagePasteZone'
 // ─── Shared styles ────────────────────────────────────────────────────────────
 
 export const inputClass =
-  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#575ECF] transition-colors'
+  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#252525] border border-white/10 text-[#e3e2e0] focus:border-[#575ECF] transition-colors'
 
 export const selectStyles = {
   control: (base, { isFocused }) => ({
     ...base,
-    backgroundColor: '#2a2a2a',
+    backgroundColor: '#252525',
     borderColor: isFocused ? '#575ECF' : 'rgba(255,255,255,0.1)',
     boxShadow: 'none',
     minHeight: '36px',
     fontSize: '13px',
     '&:hover': { borderColor: isFocused ? '#575ECF' : 'rgba(255,255,255,0.2)' },
   }),
-  menu: (base) => ({ ...base, backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.1)', zIndex: 100 }),
+  menu: (base) => ({ ...base, backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.1)', zIndex: 100 }),
   menuPortal: (base) => ({ ...base, zIndex: 9999 }),
   menuList: (base) => ({ ...base, padding: '4px' }),
   option: (base, { isFocused, isSelected }) => ({
     ...base,
     backgroundColor: isSelected ? '#575ECF' : isFocused ? 'rgba(87,94,207,0.15)' : 'transparent',
-    color: '#c5c1b9',
+    color: '#e3e2e0',
     fontSize: '13px',
     borderRadius: '6px',
     cursor: 'pointer',
   }),
-  singleValue: (base) => ({ ...base, color: '#c5c1b9' }),
-  placeholder: (base) => ({ ...base, color: '#8a8680' }),
-  input: (base) => ({ ...base, color: '#c5c1b9' }),
+  singleValue: (base) => ({ ...base, color: '#e3e2e0' }),
+  placeholder: (base) => ({ ...base, color: '#a6a5a1' }),
+  input: (base) => ({ ...base, color: '#e3e2e0' }),
   indicatorSeparator: () => ({ display: 'none' }),
-  dropdownIndicator: (base) => ({ ...base, color: '#8a8680', padding: '0 8px' }),
-  clearIndicator: (base) => ({ ...base, color: '#8a8680' }),
+  dropdownIndicator: (base) => ({ ...base, color: '#a6a5a1', padding: '0 8px' }),
+  clearIndicator: (base) => ({ ...base, color: '#a6a5a1' }),
   multiValue: (base) => ({ ...base, backgroundColor: 'rgba(87,94,207,0.25)', borderRadius: '4px' }),
-  multiValueLabel: (base) => ({ ...base, color: '#c5c1b9', fontSize: '12px', padding: '1px 4px' }),
-  multiValueRemove: (base) => ({ ...base, color: '#8a8680', borderRadius: '0 4px 4px 0', ':hover': { backgroundColor: 'rgba(239,68,68,0.2)', color: '#ef4444' } }),
+  multiValueLabel: (base) => ({ ...base, color: '#e3e2e0', fontSize: '12px', padding: '1px 4px' }),
+  multiValueRemove: (base) => ({ ...base, color: '#a6a5a1', borderRadius: '0 4px 4px 0', ':hover': { backgroundColor: 'rgba(239,68,68,0.2)', color: '#ef4444' } }),
 }
 
 // Types an admin can pick for a custom field (built-ins have their own fixed types)
@@ -370,7 +370,7 @@ export function FieldGrid({
             onResizeHeight={onResizeHeight ? h => onResizeHeight(field, h) : undefined}
           />
           {field.help_text && (
-            <p style={{ color: '#666', fontSize: '11px', margin: '4px 0 0' }}>{field.help_text}</p>
+            <p style={{ color: '#8b8a86', fontSize: '11px', margin: '4px 0 0' }}>{field.help_text}</p>
           )}
         </div>
       ))}
@@ -381,9 +381,9 @@ export function FieldGrid({
 export function GroupHeading({ title, filled, total, children }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '10px' }}>
-      <h4 style={{ color: '#8a8680', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', margin: 0 }}>{title}</h4>
+      <h4 style={{ color: '#a6a5a1', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', margin: 0 }}>{title}</h4>
       {total > 0 && filled !== undefined && (
-        <span style={{ color: filled === total ? '#22c55e' : '#555', fontSize: '11px' }}>{filled}/{total}</span>
+        <span style={{ color: filled === total ? '#22c55e' : '#8b8a86', fontSize: '11px' }}>{filled}/{total}</span>
       )}
       <span style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.06)', alignSelf: 'center' }} />
       {children}

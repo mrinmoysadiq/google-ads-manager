@@ -6,7 +6,7 @@ export default function ModuleCard({ href, icon, title, description, accentColor
       to={href}
       className="group block rounded-2xl p-8 transition-all duration-200 relative overflow-hidden"
       style={{
-        backgroundColor: '#242424',
+        backgroundColor: '#202020',
         border: '1px solid rgba(255,255,255,0.08)',
       }}
       onMouseEnter={e => {
@@ -38,12 +38,12 @@ export default function ModuleCard({ href, icon, title, description, accentColor
       </div>
 
       {/* Title */}
-      <h2 className="text-xl font-bold text-[#c5c1b9] mb-3 group-hover:text-white transition-colors">
+      <h2 className="text-xl font-bold text-[#e3e2e0] mb-3 group-hover:text-white transition-colors">
         {title}
       </h2>
 
       {/* Description */}
-      <p className="text-[#8a8680] text-sm leading-relaxed mb-6">
+      <p className="text-[#a6a5a1] text-sm leading-relaxed mb-6">
         {description}
       </p>
 
@@ -54,7 +54,7 @@ export default function ModuleCard({ href, icon, title, description, accentColor
             <span
               key={tag}
               className="text-xs px-2.5 py-1 rounded-full font-medium"
-              style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#8a8680' }}
+              style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: '#a6a5a1' }}
             >
               {tag}
             </span>

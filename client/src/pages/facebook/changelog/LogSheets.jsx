@@ -14,7 +14,7 @@ const Pill = ({ color, children }) => (
 )
 
 // Stable colour per name, for client tiles and people.
-const HUES = ['#337ea9', '#337ea9', '#448361', '#cb912f', '#c14c8a', '#9065b0', '#448361', '#d9730d', '#d44c47', '#337ea9']
+const HUES = ['#529cca', '#529cca', '#529e72', '#ca9849', '#d15796', '#9d68d3', '#529e72', '#c77d48', '#df5452', '#529cca']
 const hueOf = (name = '') => HUES[[...name].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7) % HUES.length]
 
 const ClientTag = ({ name }) => (
@@ -88,7 +88,7 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'what_changed', label: 'Update', width: 340, type: 'longtext', placeholder: 'Type the update…', sticky: !showAccount,
       render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500 }}>{r.what_changed}</span> },
-    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#5f5e5b' }}>{r.why_changed}</span> },
+    { key: 'why_changed', label: 'Why', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#a6a5a1' }}>{r.why_changed}</span> },
     { key: 'date', label: 'Date', width: 118, type: 'date', render: r => <DateCell value={r.date} /> },
     { key: 'media_buyer', label: 'By', width: 150, type: 'select', options: peopleOptions(buyers, me), render: r => <Person name={r.media_buyer} /> },
     { key: 'changes_made_to', label: 'Type', width: 186, type: 'select', options: CHANGE_TYPES.map(t => ({ value: t.value, label: t.value })),
@@ -96,8 +96,8 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
     { key: 'change_level', label: 'Level', width: 120, type: 'select', options: LEVELS.map(l => ({ value: l.value, label: l.short })),
       render: r => <Pill color={levelMeta(r.change_level).color}>{levelMeta(r.change_level).short}</Pill> },
     nameCol('campaign_name', 'Campaign', 260, C.text),
-    nameCol('ad_set_name', 'Ad set', 240, '#57564f'),
-    nameCol('ad_name', 'Ad', 230, '#5f5e5b'),
+    nameCol('ad_set_name', 'Ad set', 240, '#c3c2be'),
+    nameCol('ad_name', 'Ad', 230, '#a6a5a1'),
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [showAccount, accounts, buyers, me, names.items])
   const columns = useMemo(() => layoutColumns(defs, layout.cols), [defs, layout.cols])
@@ -135,11 +135,12 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
   const defs = useMemo(() => [
     ...(showAccount ? [accountCol(accounts)] : []),
     { key: 'title', label: 'Action item', width: 340, type: 'longtext', placeholder: 'What does the client want?',
-      render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500, textDecorationLine: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(55,53,47,0.16)' }}>{r.title}</span> },
+      render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontWeight: 500, textDecorationLine: r.status === 'done' ? 'line-through' : 'none', textDecorationColor: 'rgba(255,255,255,0.168)' }}>{r.title}</span> },
     { key: 'added_date', label: 'Added', width: 120, type: 'date', render: r => <DateCell value={r.added_date} /> },
     { key: 'due_date', label: 'Due', width: 160, type: 'date',
       render: r => { const d = dueInfo(r); return <span style={{ color: d?.color || C.text, fontWeight: d?.late ? 600 : 400 }}>{d?.label}</span> } },
-    { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#5f5e5b' }}>{r.details}</span> },
+    { key: 'details', label: 'Notes', width: 260, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#a6a5a1' }}>{r.details}</span> },
+    { key: 'why', label: 'Why', width: 240, type: 'longtext', render: r => <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#a6a5a1' }}>{r.why}</span> },
     { key: 'requested_date', label: 'Requested', width: 120, type: 'date', render: r => <DateCell value={r.requested_date} /> },
     { key: 'status', label: 'Status', width: 140, type: 'select', defaultHidden: true, options: STATUSES.map(s => ({ value: s.value, label: s.label })),
       render: r => { const s = STATUSES.find(x => x.value === r.status); return s ? <Pill color={s.color}>{s.label}</Pill> : null } },

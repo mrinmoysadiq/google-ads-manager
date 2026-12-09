@@ -1035,6 +1035,13 @@ function initializeDatabase() {
     try { db.exec(`ALTER TABLE ${t} ADD COLUMN added_date TEXT`); } catch (e) { /* already exists */ }
     db.exec(`UPDATE ${t} SET added_date = substr(created_at, 1, 10) WHERE added_date IS NULL AND created_at IS NOT NULL`);
   });
+  // Action items: why the client wants it. Shared with the change the item logs when it's done (see facebook.js / google.js).
+  ['fb_action_items', 'gads_action_items'].forEach(t => {
+    try { db.exec(`ALTER TABLE ${t} ADD COLUMN why TEXT`); } catch (e) { /* already exists */ }
+  });
+  // Items done before the Why existed take it from the change they logged.
+  db.exec("UPDATE fb_action_items SET why = (SELECT why_changed FROM fb_change_log c WHERE c.id = fb_action_items.change_log_id) WHERE why IS NULL AND change_log_id IS NOT NULL");
+  db.exec("UPDATE gads_action_items SET why = (SELECT why_changed FROM gads_change_log c WHERE c.id = gads_action_items.change_log_id) WHERE why IS NULL AND change_log_id IS NOT NULL");
   // The read-only "Added" column (created_at) became the editable added_date.
   db.exec("UPDATE OR IGNORE sheet_columns SET key = 'added_date' WHERE sheet = 'actions' AND key = 'created_at'");
   db.exec("DELETE FROM sheet_columns WHERE sheet = 'actions' AND key = 'created_at'");

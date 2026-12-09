@@ -60,7 +60,7 @@ export default function ChecklistWrapper() {
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
           </svg>
-          <p className="text-[#5f5e5b] text-sm">Loading session...</p>
+          <p className="text-[#a6a5a1] text-sm">Loading session...</p>
         </div>
       </div>
     )

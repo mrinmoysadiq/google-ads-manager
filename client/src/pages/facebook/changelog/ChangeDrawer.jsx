@@ -162,8 +162,8 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
 
   return (
     <>
-      <div onClick={requestClose} style={{ position: 'fixed', inset: 0, background: 'rgba(15,15,15,0.099)', zIndex: 1000 }} />
-      <aside style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(560px, 100vw)', background: C.card, borderLeft: `1px solid ${C.borderStrong}`, zIndex: 1001, display: 'flex', flexDirection: 'column', boxShadow: '-16px 0 48px rgba(15,15,15,0.099)' }}>
+      <div onClick={requestClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.247)', zIndex: 1000 }} />
+      <aside style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(560px, 100vw)', background: C.card, borderLeft: `1px solid ${C.borderStrong}`, zIndex: 1001, display: 'flex', flexDirection: 'column', boxShadow: '-16px 0 48px rgba(0,0,0,0.247)' }}>
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: `1px solid ${C.border}` }}>
           <div>
             <h2 style={{ margin: 0, color: C.text, fontSize: 19, fontWeight: 650 }}>{title}</h2>
@@ -177,7 +177,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
 
         <div style={{ flex: 1, overflowY: 'auto', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 24 }}>
           {isComplete && (
-            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(68,131,97,0.08)', border: '1px solid rgba(68,131,97,0.25)' }}>
+            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(82,158,114,0.08)', border: '1px solid rgba(82,158,114,0.25)' }}>
               <p style={{ margin: 0, color: C.muted, fontSize: 13 }}>Action item</p>
               <p style={{ margin: '3px 0 0', color: C.text, fontSize: 15, fontWeight: 600 }}>{actionItem.title}</p>
               {actionItem.requested_by && <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 13.5 }}>Requested by {actionItem.requested_by}</p>}
@@ -295,13 +295,13 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
           </button>
         </div>
 
-        <footer style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 24px', borderTop: `1px solid ${C.border}`, background: 'rgba(15,15,15,0.033)' }}>
-          {isEdit && onDelete && <button onClick={() => { onClose(); onDelete(entry) }} style={{ ...btn.ghost, color: '#d44c47' }}>Delete</button>}
+        <footer style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 24px', borderTop: `1px solid ${C.border}`, background: 'rgba(0,0,0,0.083)' }}>
+          {isEdit && onDelete && <button onClick={() => { onClose(); onDelete(entry) }} style={{ ...btn.ghost, color: '#df5452' }}>Delete</button>}
           <span style={{ color: C.faint, fontSize: 13, marginRight: 'auto', whiteSpace: 'nowrap', ...(isComplete ? { visibility: 'hidden' } : {}) }} title={isEdit ? 'Ctrl/⌘ + Enter saves' : 'Ctrl/⌘ + Enter saves · add Shift to save & log another'}>⌘↵ to save</span>
           <button onClick={requestClose} style={btn.ghost}>Cancel</button>
           {!isEdit && !isComplete && <button onClick={() => save(true)} disabled={saving} style={btn.ghost}>Save & another</button>}
           {isComplete && <button onClick={doneWithoutLog} disabled={saving} style={btn.ghost} title="Close the item without adding a change">Done, don’t log</button>}
-          <button onClick={() => save(false)} disabled={saving} style={{ ...btn.primary, opacity: saving ? 0.6 : 1, ...(isComplete ? { background: '#448361' } : {}) }}>
+          <button onClick={() => save(false)} disabled={saving} style={{ ...btn.primary, opacity: saving ? 0.6 : 1, ...(isComplete ? { background: '#529e72' } : {}) }}>
             {saving ? 'Saving…' : isComplete ? 'Mark done & log' : isEdit ? 'Save changes' : 'Log change'}
           </button>
         </footer>
@@ -311,5 +311,5 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
   )
 }
 
-const errStyle = { color: '#d44c47', fontSize: 13.5, margin: '5px 0 0' }
+const errStyle = { color: '#df5452', fontSize: 13.5, margin: '5px 0 0' }
 const customizeBtn = { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 7, border: 'none', background: 'none', padding: '2px 0', color: C.faint, fontSize: 13, fontWeight: 500, cursor: 'pointer' }

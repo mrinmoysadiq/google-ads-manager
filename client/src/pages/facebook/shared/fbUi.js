@@ -1,40 +1,43 @@
 // Shared look + vocab for the Meta Ads module.
 
-// Notion-style light theme: white page, warm-grey text, hairline borders, pastel tags.
+// Notion-style dark theme: #191919 page, soft white text, hairline borders, muted tags.
 export const C = {
-  page: '#ffffff',
-  card: '#ffffff',
-  raised: '#f7f7f5',
-  panel: '#fbfbfa',
-  hover: 'rgba(55,53,47,0.06)',
-  text: '#37352f',
-  muted: '#5f5e5b',
-  faint: '#87857f',
-  border: 'rgba(55,53,47,0.09)',
-  borderStrong: 'rgba(55,53,47,0.16)',
+  page: '#191919',
+  card: '#202020',
+  raised: '#252525',
+  panel: '#232323',
+  hover: 'rgba(255,255,255,0.055)',
+  text: '#e3e2e0',
+  muted: '#a6a5a1',
+  faint: '#8b8a86',
+  border: 'rgba(255,255,255,0.094)',
+  borderStrong: 'rgba(255,255,255,0.16)',
   shadow: '0 0 0 transparent', // safe to combine with other shadows
   // Popovers / drawers / modals.
-  shadowLg: 'rgba(15,15,15,0.05) 0 0 0 1px, rgba(15,15,15,0.1) 0 3px 6px, rgba(15,15,15,0.2) 0 9px 24px',
-  surface: '#ffffff',
+  shadowLg: 'rgba(255,255,255,0.094) 0 0 0 1px, rgba(0,0,0,0.3) 0 3px 6px, rgba(0,0,0,0.5) 0 9px 24px',
+  surface: '#252525',
   accent: '#2383e2',
-  accentSoft: 'rgba(35,131,226,0.1)',
-  accentText: '#2383e2',
+  accentSoft: 'rgba(35,131,226,0.16)',
+  accentText: '#529cca',
   meta: '#1877f2',
-  success: '#448361',
-  warning: '#cb912f',
-  danger: '#d44c47',
+  success: '#529e72',
+  warning: '#ca9849',
+  danger: '#df5452',
   serif: 'Lyon-Text, Georgia, ui-serif, "Times New Roman", serif',
 }
 
-// Notion tag colours: [text, background]. Use `tagStyle(color)` for pills.
+// Notion dark tag colours: [text, background]. Use `tagStyle(color)` for pills.
+const TAG_TEXT = '#e8e7e4'
 export const TAGS = {
-  gray: ['#32302c', '#e3e2e0'], brown: ['#442a1e', '#eee0da'], orange: ['#49290e', '#fadec9'], yellow: ['#402c1b', '#fdecc8'],
-  green: ['#1c3829', '#dbeddb'], blue: ['#183347', '#d3e5ef'], purple: ['#412454', '#e8deee'], pink: ['#4c2337', '#f5e0e9'], red: ['#5d1715', '#ffe2dd'],
+  gray: [TAG_TEXT, '#373737'], brown: [TAG_TEXT, '#603b2c'], orange: [TAG_TEXT, '#854c1d'], yellow: [TAG_TEXT, '#89632a'],
+  green: [TAG_TEXT, '#2b593f'], blue: [TAG_TEXT, '#28456c'], purple: [TAG_TEXT, '#492f64'], pink: [TAG_TEXT, '#69314c'], red: [TAG_TEXT, '#6e3630'],
 }
-// Map any hex used across the modules to the nearest Notion tag colour.
+// Map any hex used across the modules (current or stored in the DB from older palettes) to the nearest Notion tag colour.
 const TAG_OF = {
-  '#448361': 'green', '#d44c47': 'red', '#c4403b': 'red', '#cb912f': 'yellow', '#d9730d': 'orange', '#9065b0': 'purple', '#c14c8a': 'pink',
-  '#337ea9': 'blue', '#2383e2': 'blue', '#1877f2': 'blue', '#4285f4': 'blue', '#5f5e5b': 'gray', '#87857f': 'gray', '#9f6b53': 'brown',
+  '#448361': 'green', '#529e72': 'green', '#d44c47': 'red', '#df5452': 'red', '#c4403b': 'red', '#e5605b': 'red', '#cb912f': 'yellow', '#ca9849': 'yellow',
+  '#d9730d': 'orange', '#c77d48': 'orange', '#9065b0': 'purple', '#9d68d3': 'purple', '#c14c8a': 'pink', '#d15796': 'pink',
+  '#337ea9': 'blue', '#529cca': 'blue', '#2383e2': 'blue', '#1877f2': 'blue', '#4285f4': 'blue', '#5f5e5b': 'gray', '#a6a5a1': 'gray',
+  '#87857f': 'gray', '#8b8a86': 'gray', '#9f6b53': 'brown', '#ba856f': 'brown',
 }
 export const tagName = color => TAG_OF[String(color || '').toLowerCase()] || 'gray'
 export const tagStyle = (color, extra = {}) => {
@@ -44,29 +47,29 @@ export const tagStyle = (color, extra = {}) => {
 
 // Change levels, from broadest to narrowest. `fields` = which name inputs make sense at that level.
 export const LEVELS = [
-  { value: 'Account Level', short: 'Account', color: '#d44c47', fields: [] },
-  { value: 'Campaign Level', short: 'Campaign', color: '#337ea9', fields: ['campaign_name'] },
-  { value: 'Ad Set Level', short: 'Ad set', color: '#9065b0', fields: ['campaign_name', 'ad_set_name'] },
-  { value: 'Ad Level', short: 'Ad', color: '#cb912f', fields: ['campaign_name', 'ad_set_name', 'ad_name'] },
+  { value: 'Account Level', short: 'Account', color: '#df5452', fields: [] },
+  { value: 'Campaign Level', short: 'Campaign', color: '#529cca', fields: ['campaign_name'] },
+  { value: 'Ad Set Level', short: 'Ad set', color: '#9d68d3', fields: ['campaign_name', 'ad_set_name'] },
+  { value: 'Ad Level', short: 'Ad', color: '#ca9849', fields: ['campaign_name', 'ad_set_name', 'ad_name'] },
 ]
 export const levelMeta = (value) =>
   LEVELS.find(l => l.value === value) || { value, short: value || '—', color: C.muted, fields: ['campaign_name', 'ad_set_name', 'ad_name'] }
 
 export const CHANGE_TYPES = [
-  { value: 'Budget', icon: '$', color: '#448361' },
-  { value: 'Ads / Creatives', icon: '▣', color: '#cb912f' },
-  { value: 'Audience / Targeting', icon: '◎', color: '#337ea9' },
-  { value: 'Bidding / Optimization', icon: '⇡', color: '#c14c8a' },
-  { value: 'Campaign Settings', icon: '⚙', color: '#337ea9' },
-  { value: 'Ad Set Settings', icon: '⚙', color: '#9065b0' },
-  { value: 'Placements', icon: '▦', color: '#448361' },
-  { value: 'Schedule', icon: '◷', color: '#d9730d' },
-  { value: 'Landing Page', icon: '⌂', color: '#337ea9' },
-  { value: 'Other', icon: '…', color: '#5f5e5b' },
+  { value: 'Budget', icon: '$', color: '#529e72' },
+  { value: 'Ads / Creatives', icon: '▣', color: '#ca9849' },
+  { value: 'Audience / Targeting', icon: '◎', color: '#529cca' },
+  { value: 'Bidding / Optimization', icon: '⇡', color: '#d15796' },
+  { value: 'Campaign Settings', icon: '⚙', color: '#529cca' },
+  { value: 'Ad Set Settings', icon: '⚙', color: '#9d68d3' },
+  { value: 'Placements', icon: '▦', color: '#529e72' },
+  { value: 'Schedule', icon: '◷', color: '#c77d48' },
+  { value: 'Landing Page', icon: '⌂', color: '#529cca' },
+  { value: 'Other', icon: '…', color: '#a6a5a1' },
 ]
 export const typeMeta = (value) => CHANGE_TYPES.find(t => t.value === value) || { value, icon: '…', color: C.muted }
 
-export const FOLDER_COLORS = ['#2383e2', '#1877f2', '#448361', '#cb912f', '#d44c47', '#c14c8a', '#448361', '#9065b0', '#d9730d', '#5f5e5b']
+export const FOLDER_COLORS = ['#2383e2', '#1877f2', '#529e72', '#ca9849', '#df5452', '#d15796', '#529e72', '#9d68d3', '#c77d48', '#a6a5a1']
 export const folderColor = (f) => f?.color || f?.folder_color || C.accent
 
 // Account options grouped by folder for react-select. Accounts outside any folder come last.
@@ -87,16 +90,16 @@ export function groupAccountOptions(accounts, folders = []) {
 export const selectStyles = ({ error = false, compact = false } = {}) => ({
   control: (base, state) => ({
     ...base,
-    backgroundColor: '#ffffff',
-    borderColor: error ? 'rgba(212,76,71,0.6)' : state.isFocused ? 'rgba(35,131,226,0.6)' : C.borderStrong,
+    backgroundColor: 'rgba(255,255,255,0.055)',
+    borderColor: error ? 'rgba(223,84,82,0.6)' : state.isFocused ? 'rgba(35,131,226,0.6)' : C.borderStrong,
     boxShadow: state.isFocused ? '0 0 0 2px rgba(35,131,226,0.2)' : 'none',
-    '&:hover': { borderColor: state.isFocused ? 'rgba(35,131,226,0.6)' : 'rgba(55,53,47,0.24)' },
+    '&:hover': { borderColor: state.isFocused ? 'rgba(35,131,226,0.6)' : 'rgba(255,255,255,0.25)' },
     borderRadius: 6,
     minHeight: compact ? 32 : 36,
     fontSize: 14,
     cursor: 'pointer',
   }),
-  menu: (base) => ({ ...base, backgroundColor: '#ffffff', border: 'none', borderRadius: 8, overflow: 'hidden', zIndex: 60, boxShadow: C.shadowLg }),
+  menu: (base) => ({ ...base, backgroundColor: C.surface, border: 'none', borderRadius: 8, overflow: 'hidden', zIndex: 60, boxShadow: C.shadowLg }),
   menuPortal: (base) => ({ ...base, zIndex: 1300 }),
   menuList: (base) => ({ ...base, padding: 4, maxHeight: 320 }),
   group: (base) => ({ ...base, padding: '4px 0' }),
@@ -110,11 +113,11 @@ export const selectStyles = ({ error = false, compact = false } = {}) => ({
     borderRadius: 4,
     padding: '6px 8px',
     cursor: 'pointer',
-    '&:active': { backgroundColor: 'rgba(55,53,47,0.09)' },
+    '&:active': { backgroundColor: 'rgba(255,255,255,0.094)' },
   }),
   singleValue: (base) => ({ ...base, color: C.text }),
-  multiValue: (base) => ({ ...base, backgroundColor: '#e3e2e0', borderRadius: 3 }),
-  multiValueLabel: (base) => ({ ...base, color: '#32302c' }),
+  multiValue: (base) => ({ ...base, backgroundColor: '#373737', borderRadius: 3 }),
+  multiValueLabel: (base) => ({ ...base, color: '#e8e7e4' }),
   placeholder: (base) => ({ ...base, color: C.faint }),
   input: (base) => ({ ...base, color: C.text }),
   indicatorSeparator: () => ({ display: 'none' }),
@@ -126,8 +129,8 @@ export const selectStyles = ({ error = false, compact = false } = {}) => ({
 export const inputStyle = (error = false) => ({
   width: '100%',
   boxSizing: 'border-box',
-  background: '#ffffff',
-  border: `1px solid ${error ? 'rgba(212,76,71,0.6)' : C.borderStrong}`,
+  background: 'rgba(255,255,255,0.055)',
+  border: `1px solid ${error ? 'rgba(223,84,82,0.6)' : C.borderStrong}`,
   borderRadius: 6,
   padding: '7px 10px',
   boxShadow: 'none',
@@ -142,9 +145,9 @@ export const labelStyle = { display: 'block', color: C.muted, fontSize: 13, font
 
 // Notion buttons: flat, 6px corners, no gradients.
 export const btn = {
-  primary: { background: '#2383e2', color: '#fff', border: '1px solid #2383e2', borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'inset 0 -1px 0 rgba(15,15,15,0.1), 0 1px 2px rgba(15,15,15,0.1)' },
-  ghost: { background: '#ffffff', color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'none' },
-  danger: { background: '#ffffff', color: '#d44c47', border: '1px solid rgba(212,76,71,0.35)', borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'none' },
+  primary: { background: '#2383e2', color: '#fff', border: '1px solid #2383e2', borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'inset 0 -1px 0 rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.3)' },
+  ghost: { background: 'transparent', color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'none' },
+  danger: { background: 'transparent', color: '#df5452', border: '1px solid rgba(223,84,82,0.4)', borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: 500, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', boxShadow: 'none' },
   icon: { background: 'transparent', color: C.faint, border: 'none', borderRadius: 4, width: 28, height: 28, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 }
 

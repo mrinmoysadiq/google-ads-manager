@@ -10,7 +10,7 @@ import {
 import { fmtDateLong } from '../../../utils/dates'
 
 const inputClass =
-  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#0a66c2]'
+  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#252525] border border-white/10 text-[#e3e2e0] focus:border-[#0a66c2]'
 
 function Spinner() {
   return (
@@ -23,7 +23,7 @@ function Spinner() {
 
 function Badge({ active }) {
   return (
-    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full" style={{ backgroundColor: active ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.06)', color: active ? '#22c55e' : '#8a8680' }}>
+    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full" style={{ backgroundColor: active ? 'rgba(34,197,94,0.15)' : 'rgba(255,255,255,0.06)', color: active ? '#22c55e' : '#a6a5a1' }}>
       {active ? 'Active' : 'Inactive'}
     </span>
   )
@@ -35,7 +35,7 @@ function Btn({ variant = 'ghost', size = 'sm', className = '', ...props }) {
     ? 'bg-[#0a66c2] text-white hover:bg-[#0e7cd8]'
     : variant === 'danger'
       ? 'text-[#ef4444] border border-[#ef4444]/30 hover:bg-[#ef4444]/10'
-      : 'text-[#8a8680] border border-white/10 hover:text-[#c5c1b9] hover:border-white/20'
+      : 'text-[#a6a5a1] border border-white/10 hover:text-[#e3e2e0] hover:border-white/20'
   return <button className={`rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${sizeClass} ${variantClass} ${className}`} {...props} />
 }
 
@@ -103,9 +103,9 @@ function PipelineStagesSection({ stages, setStages }) {
   const sorted = [...stages].sort((a, b) => a.order_index - b.order_index)
 
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-6">
-      <h2 className="text-base font-semibold text-[#c5c1b9] mb-1">LinkedIn Pipeline Stages</h2>
-      <p className="text-xs text-[#8a8680] mb-5">Manage the stages in your LinkedIn outreach pipeline. Stages in use cannot be deleted.</p>
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl p-6">
+      <h2 className="text-base font-semibold text-[#e3e2e0] mb-1">LinkedIn Pipeline Stages</h2>
+      <p className="text-xs text-[#a6a5a1] mb-5">Manage the stages in your LinkedIn outreach pipeline. Stages in use cannot be deleted.</p>
 
       <div className="flex gap-2 mb-5">
         <input className={inputClass} value={newName} onChange={e => setNewName(e.target.value)} placeholder="New stage name…" onKeyDown={e => { if (e.key === 'Enter') handleAdd() }} />
@@ -113,14 +113,14 @@ function PipelineStagesSection({ stages, setStages }) {
       </div>
 
       {sorted.length === 0 ? (
-        <p className="text-sm text-[#8a8680] text-center py-4">No stages yet</p>
+        <p className="text-sm text-[#a6a5a1] text-center py-4">No stages yet</p>
       ) : (
         <ul className="divide-y divide-white/[0.05]">
           {sorted.map((stage, idx) => (
             <li key={stage.id} className={`flex items-center gap-3 py-3 ${!stage.active ? 'opacity-50' : ''}`}>
               <div className="flex flex-col gap-0.5">
-                <button onClick={() => handleMove(stage, 'up')} disabled={idx === 0} className="text-[#8a8680] hover:text-[#c5c1b9] disabled:opacity-20 disabled:cursor-not-allowed text-xs leading-none" title="Move up">▲</button>
-                <button onClick={() => handleMove(stage, 'down')} disabled={idx === sorted.length - 1} className="text-[#8a8680] hover:text-[#c5c1b9] disabled:opacity-20 disabled:cursor-not-allowed text-xs leading-none" title="Move down">▼</button>
+                <button onClick={() => handleMove(stage, 'up')} disabled={idx === 0} className="text-[#a6a5a1] hover:text-[#e3e2e0] disabled:opacity-20 disabled:cursor-not-allowed text-xs leading-none" title="Move up">▲</button>
+                <button onClick={() => handleMove(stage, 'down')} disabled={idx === sorted.length - 1} className="text-[#a6a5a1] hover:text-[#e3e2e0] disabled:opacity-20 disabled:cursor-not-allowed text-xs leading-none" title="Move down">▼</button>
               </div>
 
               <div className="flex-1 min-w-0">
@@ -128,7 +128,7 @@ function PipelineStagesSection({ stages, setStages }) {
                   <input autoFocus className={inputClass + ' py-1'} value={editName} onChange={e => setEditName(e.target.value)} onBlur={() => handleEditSave(stage)}
                     onKeyDown={e => { if (e.key === 'Enter') handleEditSave(stage); if (e.key === 'Escape') setEditingId(null) }} />
                 ) : (
-                  <span className="text-sm text-[#c5c1b9] cursor-pointer hover:text-white" onClick={() => { setEditingId(stage.id); setEditName(stage.name) }} title="Click to rename">
+                  <span className="text-sm text-[#e3e2e0] cursor-pointer hover:text-white" onClick={() => { setEditingId(stage.id); setEditName(stage.name) }} title="Click to rename">
                     {stage.name}
                   </span>
                 )}
@@ -187,20 +187,20 @@ function SettingsSection({ settings, setSettings }) {
   }
 
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-6">
-      <h2 className="text-base font-semibold text-[#c5c1b9] mb-5">Settings</h2>
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl p-6">
+      <h2 className="text-base font-semibold text-[#e3e2e0] mb-5">Settings</h2>
       <div className="flex flex-col gap-5">
         <div className="flex items-center gap-4">
           <div className="flex-1">
-            <label className="block text-sm text-[#8a8680] mb-1">Warm-up threshold</label>
-            <p className="text-xs text-[#555] mb-2">Number of logged engagements before a lead is flagged "warmed up" (1–50)</p>
+            <label className="block text-sm text-[#a6a5a1] mb-1">Warm-up threshold</label>
+            <p className="text-xs text-[#8b8a86] mb-2">Number of logged engagements before a lead is flagged "warmed up" (1–50)</p>
             <input type="number" min="1" max="50" className={inputClass} value={warmupThreshold} onChange={e => setWarmupThreshold(e.target.value)} style={{ maxWidth: '120px' }} />
           </div>
         </div>
         <div className="flex items-center gap-4">
           <div className="flex-1">
-            <label className="block text-sm text-[#8a8680] mb-1">Engagement reminder (days)</label>
-            <p className="text-xs text-[#555] mb-2">Leads with no like/comment logged in this many days show up under "Due for Engagement" (1–365)</p>
+            <label className="block text-sm text-[#a6a5a1] mb-1">Engagement reminder (days)</label>
+            <p className="text-xs text-[#8b8a86] mb-2">Leads with no like/comment logged in this many days show up under "Due for Engagement" (1–365)</p>
             <input type="number" min="1" max="365" className={inputClass} value={reminderDays} onChange={e => setReminderDays(e.target.value)} style={{ maxWidth: '120px' }} />
           </div>
         </div>
@@ -246,18 +246,18 @@ function LeadsTrashSection() {
   }
 
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl overflow-hidden">
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl overflow-hidden">
       <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', background: '#1e1e1e' }}>
         <div>
-          <h2 className="text-sm font-semibold text-[#c5c1b9]">Leads Trash</h2>
-          <p className="text-xs text-[#8a8680] mt-0.5">Deleted leads are permanently removed after 7 days.</p>
+          <h2 className="text-sm font-semibold text-[#e3e2e0]">Leads Trash</h2>
+          <p className="text-xs text-[#a6a5a1] mt-0.5">Deleted leads are permanently removed after 7 days.</p>
         </div>
-        <span className="text-xs font-medium px-2 py-1 rounded-full" style={{ background: leads.length ? 'rgba(239,68,68,0.1)' : 'rgba(255,255,255,0.05)', color: leads.length ? '#ef4444' : '#555' }}>{leads.length} item{leads.length !== 1 ? 's' : ''}</span>
+        <span className="text-xs font-medium px-2 py-1 rounded-full" style={{ background: leads.length ? 'rgba(239,68,68,0.1)' : 'rgba(255,255,255,0.05)', color: leads.length ? '#ef4444' : '#8b8a86' }}>{leads.length} item{leads.length !== 1 ? 's' : ''}</span>
       </div>
       {loading ? (
-        <div className="px-6 py-6 text-sm text-[#8a8680]">Loading…</div>
+        <div className="px-6 py-6 text-sm text-[#a6a5a1]">Loading…</div>
       ) : leads.length === 0 ? (
-        <div className="px-6 py-8 text-sm text-center text-[#555]">No deleted leads</div>
+        <div className="px-6 py-8 text-sm text-center text-[#8b8a86]">No deleted leads</div>
       ) : (
         <div>
           {leads.map(lead => {
@@ -265,8 +265,8 @@ function LeadsTrashSection() {
             return (
               <div key={lead.id} className="flex items-center gap-4 px-6 py-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p className="text-sm font-medium text-[#c5c1b9]">{lead.lead_name}</p>
-                  <p className="text-xs text-[#8a8680]">{lead.company_name || ''}{lead.specialist_name ? ` · ${lead.specialist_name}` : ''} · {lead.status}</p>
+                  <p className="text-sm font-medium text-[#e3e2e0]">{lead.lead_name}</p>
+                  <p className="text-xs text-[#a6a5a1]">{lead.company_name || ''}{lead.specialist_name ? ` · ${lead.specialist_name}` : ''} · {lead.status}</p>
                 </div>
                 <span className="text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: days <= 2 ? 'rgba(239,68,68,0.12)' : 'rgba(245,158,11,0.1)', color: days <= 2 ? '#ef4444' : '#f59e0b' }}>{days === 0 ? 'Expiring today' : `${days}d left`}</span>
                 <button onClick={() => restore(lead)} className="text-xs font-medium px-3 py-1.5 rounded-lg transition-all" style={{ background: 'rgba(10,102,194,0.12)', border: '1px solid rgba(10,102,194,0.3)', color: '#5aa8e8' }}>Restore</button>
@@ -293,26 +293,26 @@ function DuplicateLeadsSection() {
   const totalCount = groups.reduce((sum, g) => sum + g.leads.length, 0)
 
   return (
-    <div className="bg-[#242424] border border-white/[0.08] rounded-xl overflow-hidden">
+    <div className="bg-[#202020] border border-white/[0.08] rounded-xl overflow-hidden">
       <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', background: '#1e1e1e' }}>
         <div>
-          <h2 className="text-sm font-semibold text-[#c5c1b9]">Duplicate Leads</h2>
-          <p className="text-xs text-[#8a8680] mt-0.5">Leads that share the same LinkedIn profile URL under the same specialist.</p>
+          <h2 className="text-sm font-semibold text-[#e3e2e0]">Duplicate Leads</h2>
+          <p className="text-xs text-[#a6a5a1] mt-0.5">Leads that share the same LinkedIn profile URL under the same specialist.</p>
         </div>
-        <span className="text-xs font-medium px-2 py-1 rounded-full" style={{ background: groups.length ? 'rgba(245,158,11,0.1)' : 'rgba(255,255,255,0.05)', color: groups.length ? '#f59e0b' : '#555' }}>
+        <span className="text-xs font-medium px-2 py-1 rounded-full" style={{ background: groups.length ? 'rgba(245,158,11,0.1)' : 'rgba(255,255,255,0.05)', color: groups.length ? '#f59e0b' : '#8b8a86' }}>
           {groups.length} group{groups.length !== 1 ? 's' : ''} · {totalCount} lead{totalCount !== 1 ? 's' : ''}
         </span>
       </div>
       {loading ? (
-        <div className="px-6 py-6 text-sm text-[#8a8680]">Loading…</div>
+        <div className="px-6 py-6 text-sm text-[#a6a5a1]">Loading…</div>
       ) : groups.length === 0 ? (
-        <div className="px-6 py-8 text-sm text-center text-[#555]">No duplicate leads found</div>
+        <div className="px-6 py-8 text-sm text-center text-[#8b8a86]">No duplicate leads found</div>
       ) : (
         <div className="divide-y divide-white/[0.05]">
           {groups.map((g, i) => (
             <div key={i} className="px-6 py-4">
               <div className="flex items-center justify-between gap-3 mb-2">
-                <p className="text-xs font-medium text-[#8a8680]">{g.specialist_name}</p>
+                <p className="text-xs font-medium text-[#a6a5a1]">{g.specialist_name}</p>
                 <a href={g.linkedin_profile_url} target="_blank" rel="noopener noreferrer" className="text-xs truncate max-w-[60%]" style={{ color: '#0a66c2' }}>
                   {g.linkedin_profile_url} ↗
                 </a>
@@ -320,8 +320,8 @@ function DuplicateLeadsSection() {
               <div className="flex flex-col gap-1.5">
                 {g.leads.map(lead => (
                   <div key={lead.id} className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-[#c5c1b9]">{lead.lead_name}</span>
-                    <span className="text-xs text-[#8a8680]">{lead.status} · added {fmtDateLong(lead.created_at)}</span>
+                    <span className="text-[#e3e2e0]">{lead.lead_name}</span>
+                    <span className="text-xs text-[#a6a5a1]">{lead.status} · added {fmtDateLong(lead.created_at)}</span>
                   </div>
                 ))}
               </div>
@@ -357,17 +357,17 @@ export default function LinkedInAdmin() {
   useEffect(() => { fetchData() }, [fetchData])
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b] text-[#c5c1b9]">
+    <div className="min-h-screen bg-[#191919] text-[#e3e2e0]">
       <div className="max-w-4xl mx-auto px-6 py-8">
-        <nav className="flex items-center gap-2 text-sm text-[#8a8680] mb-6">
-          <Link to="/outreach/linkedin" className="hover:text-[#c5c1b9] transition-colors">LinkedIn Tracker</Link>
+        <nav className="flex items-center gap-2 text-sm text-[#a6a5a1] mb-6">
+          <Link to="/outreach/linkedin" className="hover:text-[#e3e2e0] transition-colors">LinkedIn Tracker</Link>
           <span className="text-white/20">/</span>
-          <span className="text-[#c5c1b9] font-medium">Admin</span>
+          <span className="text-[#e3e2e0] font-medium">Admin</span>
         </nav>
 
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-[#c5c1b9] tracking-tight">LinkedIn Tracker Admin</h1>
-          <p className="text-sm text-[#8a8680] mt-1">
+          <h1 className="text-2xl font-bold text-[#e3e2e0] tracking-tight">LinkedIn Tracker Admin</h1>
+          <p className="text-sm text-[#a6a5a1] mt-1">
             Manage LinkedIn pipeline stages and engagement settings. Specialists and industries are shared with{' '}
             <Link to="/outreach/admin" className="text-[#0a66c2] hover:underline">Outreach Admin</Link>.
           </p>
@@ -376,10 +376,10 @@ export default function LinkedInAdmin() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3">
             <Spinner />
-            <p className="text-sm text-[#8a8680]">Loading admin data…</p>
+            <p className="text-sm text-[#a6a5a1]">Loading admin data…</p>
           </div>
         ) : loadError ? (
-          <div className="bg-[#242424] border border-white/[0.08] rounded-xl p-8 text-center">
+          <div className="bg-[#202020] border border-white/[0.08] rounded-xl p-8 text-center">
             <p className="text-sm text-[#ef4444] mb-4">{loadError}</p>
             <Btn variant="ghost" size="md" onClick={fetchData}>Retry</Btn>
           </div>

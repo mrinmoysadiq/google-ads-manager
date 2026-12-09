@@ -922,6 +922,8 @@ router.patch('/change-log/:id', (req, res) => {
     `).run(...changeValues(next), entry.id);
     rememberNames(next);
     applyCustom('meta', 'changes', entry.id, req.body.custom_fields);
+    // Keep the Why of the action item that logged this change in step.
+    if ('why_changed' in req.body) db.prepare('UPDATE fb_action_items SET why = ? WHERE change_log_id = ?').run(next.why_changed ?? null, entry.id);
     res.json(changeRow(entry.id));
   } catch (err) {
     console.error(err);
@@ -969,7 +971,7 @@ router.get('/change-log/export', (req, res) => {
 
 const ACTION_STATUSES = ['todo', 'in_progress', 'done'];
 const ACTION_PRIORITIES = ['low', 'normal', 'high'];
-const ACTION_FIELDS = ['ad_account', 'title', 'details', 'requested_by', 'requested_date', 'due_date', 'priority', 'assignee', 'added_date'];
+const ACTION_FIELDS = ['ad_account', 'title', 'details', 'requested_by', 'requested_date', 'due_date', 'priority', 'assignee', 'added_date', 'why'];
 
 const ACTION_SELECT = `
   SELECT ai.*, a.id AS account_id, a.folder_id, f.name AS folder_name, f.color AS folder_color,
@@ -1002,8 +1004,8 @@ router.get('/action-items', (req, res) => {
     if (assignee) { conds.push('ai.assignee = ?'); params.push(assignee); }
     if (search) {
       const like = `%${search}%`;
-      conds.push('(ai.title LIKE ? OR ai.details LIKE ? OR ai.ad_account LIKE ? OR ai.requested_by LIKE ? OR ai.assignee LIKE ?)');
-      params.push(like, like, like, like, like);
+      conds.push('(ai.title LIKE ? OR ai.details LIKE ? OR ai.why LIKE ? OR ai.ad_account LIKE ? OR ai.requested_by LIKE ? OR ai.assignee LIKE ?)');
+      params.push(like, like, like, like, like, like);
     }
     const where = conds.length ? 'WHERE ' + conds.join(' AND ') : '';
     const rows = db.prepare(`${ACTION_SELECT} ${where}
@@ -1026,11 +1028,11 @@ router.post('/action-items', (req, res) => {
     const status = ACTION_STATUSES.includes(req.body.status) && req.body.status !== 'done' ? req.body.status : 'todo';
     const user = getRequestUser(req);
     const r = db.prepare(`
-      INSERT INTO fb_action_items (ad_account, title, details, requested_by, requested_date, due_date, priority, assignee, status, created_by, added_date)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO fb_action_items (ad_account, title, details, requested_by, requested_date, due_date, priority, assignee, status, created_by, added_date, why)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(a.ad_account ?? null, a.title, a.details ?? null, a.requested_by ?? null, a.requested_date ?? null,
       a.due_date ?? null, a.priority || 'normal', a.assignee ?? null, status, user?.name || null,
-      a.added_date || new Date().toISOString().slice(0, 10));
+      a.added_date || new Date().toISOString().slice(0, 10), a.why ?? null);
     applyCustom('meta', 'actions', r.lastInsertRowid, req.body.custom_fields);
     res.status(201).json(actionRow(r.lastInsertRowid));
   } catch (err) {
@@ -1059,13 +1061,15 @@ router.patch('/action-items/:id', (req, res) => {
     db.transaction(() => {
       db.prepare(`
         UPDATE fb_action_items SET ad_account = ?, title = ?, details = ?, requested_by = ?, requested_date = ?, due_date = ?,
-          priority = ?, assignee = ?, added_date = ?, status = ?, updated_at = CURRENT_TIMESTAMP,
+          priority = ?, assignee = ?, added_date = ?, why = ?, status = ?, updated_at = CURRENT_TIMESTAMP,
           completed_at = CASE WHEN ? THEN NULL ELSE completed_at END,
           completed_by = CASE WHEN ? THEN NULL ELSE completed_by END,
           change_log_id = CASE WHEN ? THEN NULL ELSE change_log_id END
         WHERE id = ?
       `).run(...ACTION_FIELDS.map(k => next[k] ?? null), status, reopened ? 1 : 0, reopened ? 1 : 0, reopened ? 1 : 0, item.id);
       if (removedChangeId) db.prepare('DELETE FROM fb_change_log WHERE id = ?').run(removedChangeId);
+      // The item and the change it logged share one Why.
+      else if ('why' in req.body && (next.why ?? null) !== (item.why ?? null) && item.change_log_id) db.prepare('UPDATE fb_change_log SET why_changed = ? WHERE id = ?').run(next.why ?? null, item.change_log_id);
       applyCustom('meta', 'actions', item.id, req.body.custom_fields);
     })();
     res.json({ ...actionRow(item.id), removed_change_id: removedChangeId || null });
@@ -1085,6 +1089,7 @@ router.post('/action-items/:id/complete', (req, res) => {
       let changeId = item.change_log_id && db.prepare('SELECT id FROM fb_change_log WHERE id = ?').get(item.change_log_id) ? item.change_log_id : null;
       if (req.body.change) {
         const c = { ad_account: item.ad_account, ...cleanChange(req.body.change) };
+        if (!('why_changed' in req.body.change)) c.why_changed = item.why ?? null;
         if (!c.date) { const e = new Error('date is required'); e.status = 400; throw e; }
         if (!c.what_changed) { const e = new Error('Add the update'); e.status = 400; throw e; }
         if (changeId) {
@@ -1099,6 +1104,7 @@ router.post('/action-items/:id/complete', (req, res) => {
         }
         rememberNames(c);
         applyCustom('meta', 'changes', changeId, req.body.change.custom_fields);
+        db.prepare('UPDATE fb_action_items SET why = ? WHERE id = ?').run(c.why_changed ?? null, item.id);
       }
       db.prepare(`UPDATE fb_action_items SET status = 'done', change_log_id = ?, completed_at = CURRENT_TIMESTAMP,
         completed_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(changeId, user?.name || null, item.id);

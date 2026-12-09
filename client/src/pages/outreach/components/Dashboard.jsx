@@ -16,11 +16,11 @@ import DateInput from '../../../components/DateInput'
 
 const PRESET_COLORS = [
   '#575ECF', '#3b82f6', '#a855f7', '#f59e0b', '#22c55e',
-  '#ef4444', '#06b6d4', '#8a8680', '#ec4899', '#f97316',
+  '#ef4444', '#06b6d4', '#a6a5a1', '#ec4899', '#f97316',
 ];
 
 const FUNNEL_STAGES = [
-  { key: 'total_contacted', label: 'Contacted', color: '#8a8680' },
+  { key: 'total_contacted', label: 'Contacted', color: '#a6a5a1' },
   { key: 'responded',       label: 'Responded', color: '#3b82f6' },
   { key: 'interested',      label: 'Interested', color: '#a855f7' },
   { key: 'appointments_booked', label: 'Booked', color: '#f59e0b' },
@@ -197,7 +197,7 @@ function ActivityLeadsDrawer({ title, subtitle, leads, stages, loading, onClose,
       {/* Panel */}
       <div style={{
         width: 520, maxWidth: '92vw',
-        backgroundColor: '#1b1b1b',
+        backgroundColor: '#191919',
         borderLeft: '1px solid rgba(255,255,255,0.1)',
         display: 'flex', flexDirection: 'column',
         height: '100vh', overflowY: 'hidden',
@@ -212,13 +212,13 @@ function ActivityLeadsDrawer({ title, subtitle, leads, stages, loading, onClose,
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <h3 style={{ color: '#ffffff', margin: '0 0 4px', fontSize: '1rem', fontWeight: 700 }}>{title}</h3>
-              {subtitle && <p style={{ color: '#8a8680', margin: 0, fontSize: '0.78rem' }}>{subtitle}</p>}
+              {subtitle && <p style={{ color: '#a6a5a1', margin: 0, fontSize: '0.78rem' }}>{subtitle}</p>}
             </div>
             <button
               onClick={onClose}
               style={{
                 background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: 8,
-                color: '#8a8680', cursor: 'pointer', width: 30, height: 30,
+                color: '#a6a5a1', cursor: 'pointer', width: 30, height: 30,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: '1rem', flexShrink: 0, marginLeft: 12,
               }}
@@ -234,7 +234,7 @@ function ActivityLeadsDrawer({ title, subtitle, leads, stages, loading, onClose,
         {/* List */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '8px 12px' }}>
           {loading ? <Spinner /> : leads.length === 0 ? (
-            <p style={{ textAlign: 'center', color: '#8a8680', padding: '40px 0', fontSize: '0.88rem' }}>
+            <p style={{ textAlign: 'center', color: '#a6a5a1', padding: '40px 0', fontSize: '0.88rem' }}>
               No leads found for this period
             </p>
           ) : leads.map((lead, idx) => (
@@ -261,17 +261,17 @@ function ActivityLeadsDrawer({ title, subtitle, leads, stages, loading, onClose,
 
               {/* Row 2: contact + move arrow (if stage move) */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <span style={{ color: '#8a8680', fontSize: '0.78rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ color: '#a6a5a1', fontSize: '0.78rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {lead.contact_name || '—'}
                   {lead.specialist_name && (
                     <span style={{ marginLeft: 8, color: 'rgba(138,134,128,0.6)' }}>· {lead.specialist_name}</span>
                   )}
                 </span>
                 {lead.new_status ? (
-                  <span style={{ fontSize: '0.72rem', color: '#8a8680', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  <span style={{ fontSize: '0.72rem', color: '#a6a5a1', whiteSpace: 'nowrap', flexShrink: 0 }}>
                     <span style={{ color: 'rgba(138,134,128,0.5)' }}>{lead.old_status || '—'}</span>
                     {' → '}
-                    <span style={{ color: '#c5c1b9', fontWeight: 600 }}>{lead.new_status}</span>
+                    <span style={{ color: '#e3e2e0', fontWeight: 600 }}>{lead.new_status}</span>
                   </span>
                 ) : null}
               </div>
@@ -296,7 +296,7 @@ function MetricCard({ label, value, sub, color, onEdit }) {
     <div
       className="rounded-xl p-5"
       style={{
-        backgroundColor: '#242424',
+        backgroundColor: '#202020',
         border: `1px solid ${hovered ? (color || '#575ECF') : 'rgba(255,255,255,0.08)'}`,
         position: 'relative',
         transition: 'border-color 0.15s',
@@ -312,7 +312,7 @@ function MetricCard({ label, value, sub, color, onEdit }) {
             title="Edit card"
             style={{
               background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: 5,
-              color: '#c5c1b9', cursor: 'pointer', width: 24, height: 24,
+              color: '#e3e2e0', cursor: 'pointer', width: 24, height: 24,
               display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem',
             }}
           >✏️</button>
@@ -328,7 +328,7 @@ function MetricCard({ label, value, sub, color, onEdit }) {
       }} />
 
       <p style={{
-        color: '#8a8680', fontSize: '0.65rem', textTransform: 'uppercase',
+        color: '#a6a5a1', fontSize: '0.65rem', textTransform: 'uppercase',
         letterSpacing: '0.1em', marginBottom: 8, fontWeight: 600,
         paddingTop: 4,
       }}>
@@ -337,7 +337,7 @@ function MetricCard({ label, value, sub, color, onEdit }) {
       <p style={{ color: '#ffffff', fontSize: '1.875rem', fontWeight: 700, lineHeight: 1, marginBottom: 4 }}>
         {value ?? '—'}
       </p>
-      {sub && <p style={{ color: '#8a8680', fontSize: '0.72rem', marginTop: 4 }}>{sub}</p>}
+      {sub && <p style={{ color: '#a6a5a1', fontSize: '0.72rem', marginTop: 4 }}>{sub}</p>}
     </div>
   );
 }
@@ -418,13 +418,13 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
     width: '100%', maxWidth: 560,
     maxHeight: '90vh', overflowY: 'auto',
     padding: 28,
-    color: '#c5c1b9',
+    color: '#e3e2e0',
   };
-  const label = { display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#8a8680', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.07em' };
+  const label = { display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#a6a5a1', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.07em' };
   const input = {
     width: '100%', boxSizing: 'border-box',
-    backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)',
-    borderRadius: 8, color: '#c5c1b9', padding: '8px 12px', fontSize: '0.9rem',
+    backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)',
+    borderRadius: 8, color: '#e3e2e0', padding: '8px 12px', fontSize: '0.9rem',
   };
   const section = { marginBottom: 20 };
 
@@ -436,7 +436,7 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
           <h2 style={{ color: '#fff', fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>
             {isEdit ? 'Edit Metric Card' : 'Add Metric Card'}
           </h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#8a8680', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#a6a5a1', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
         </div>
 
         {/* Label */}
@@ -458,7 +458,7 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
                   fontSize: '0.85rem', border: '1px solid',
                   borderColor: form.card_type === val ? '#575ECF' : 'rgba(255,255,255,0.12)',
                   backgroundColor: form.card_type === val ? 'rgba(87,94,207,0.15)' : 'transparent',
-                  color: form.card_type === val ? '#575ECF' : '#8a8680',
+                  color: form.card_type === val ? '#575ECF' : '#a6a5a1',
                 }}
               >{lbl}</button>
             ))}
@@ -474,7 +474,7 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
             </span>
           </label>
           <div style={{
-            backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)',
+            backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.08)',
             borderRadius: 8, padding: '10px 12px',
             display: 'flex', flexWrap: 'wrap', gap: 6,
             maxHeight: 160, overflowY: 'auto',
@@ -490,7 +490,7 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
                     cursor: 'pointer', border: '1px solid',
                     borderColor: active ? form.color : 'rgba(255,255,255,0.1)',
                     backgroundColor: active ? `${form.color}22` : 'transparent',
-                    color: active ? form.color : '#8a8680',
+                    color: active ? form.color : '#a6a5a1',
                     fontWeight: active ? 600 : 400,
                     transition: 'all 0.12s',
                   }}
@@ -514,14 +514,14 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
                     fontSize: '0.82rem', border: '1px solid',
                     borderColor: form.denominator_type === val ? '#575ECF' : 'rgba(255,255,255,0.12)',
                     backgroundColor: form.denominator_type === val ? 'rgba(87,94,207,0.15)' : 'transparent',
-                    color: form.denominator_type === val ? '#575ECF' : '#8a8680',
+                    color: form.denominator_type === val ? '#575ECF' : '#a6a5a1',
                   }}
                 >{lbl}</button>
               ))}
             </div>
             {form.denominator_type === 'custom' && (
               <div style={{
-                backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)',
+                backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.08)',
                 borderRadius: 8, padding: '10px 12px',
                 display: 'flex', flexWrap: 'wrap', gap: 6,
                 maxHeight: 140, overflowY: 'auto',
@@ -537,7 +537,7 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
                         cursor: 'pointer', border: '1px solid',
                         borderColor: active ? '#f59e0b' : 'rgba(255,255,255,0.1)',
                         backgroundColor: active ? 'rgba(245,158,11,0.12)' : 'transparent',
-                        color: active ? '#f59e0b' : '#8a8680',
+                        color: active ? '#f59e0b' : '#a6a5a1',
                         fontWeight: active ? 600 : 400,
                         transition: 'all 0.12s',
                       }}
@@ -577,8 +577,8 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
 
         {/* Formula preview */}
         <div style={{
-          backgroundColor: '#242424', borderRadius: 8, padding: '10px 14px',
-          fontSize: '0.78rem', color: '#8a8680', marginBottom: 20,
+          backgroundColor: '#202020', borderRadius: 8, padding: '10px 14px',
+          fontSize: '0.78rem', color: '#a6a5a1', marginBottom: 20,
           border: '1px solid rgba(255,255,255,0.06)',
         }}>
           <span style={{ color: form.color, fontWeight: 600 }}>Formula: </span>
@@ -618,7 +618,7 @@ function CardModal({ card, allStatuses, onClose, onSave, onDelete }) {
               style={{
                 padding: '8px 20px', borderRadius: 8,
                 border: '1px solid rgba(255,255,255,0.12)',
-                backgroundColor: 'transparent', color: '#8a8680',
+                backgroundColor: 'transparent', color: '#a6a5a1',
                 cursor: 'pointer', fontSize: '0.875rem',
               }}
             >Cancel</button>
@@ -827,12 +827,12 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
   const sortedChannels = [...byChannel].sort((a, b) => (b.count || 0) - (a.count || 0));
   const maxChannelCount = sortedChannels.length > 0 ? sortedChannels[0].count : 1;
 
-  const cardStyle  = { backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.08)' };
-  const mutedText  = { color: '#8a8680' };
-  const primaryText = { color: '#c5c1b9' };
+  const cardStyle  = { backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.08)' };
+  const mutedText  = { color: '#a6a5a1' };
+  const primaryText = { color: '#e3e2e0' };
 
   return (
-    <div style={{ color: '#c5c1b9' }}>
+    <div style={{ color: '#e3e2e0' }}>
 
       {/* ── Top bar: date range + exports ─────────────────────────────── */}
       <div style={{
@@ -851,27 +851,27 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
                 fontSize: '0.8rem', fontWeight: 500, cursor: 'pointer',
                 transition: 'all 0.15s',
                 backgroundColor: dateRange === opt.value ? '#575ECF' : 'transparent',
-                color: dateRange === opt.value ? '#ffffff' : '#8a8680',
+                color: dateRange === opt.value ? '#ffffff' : '#a6a5a1',
               }}
             >{opt.label}</button>
           ))}
           {dateRange === 'custom' && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <DateInput value={customFrom} onChange={e => setCustomFrom(e.target.value)}
-                style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '4px 8px', fontSize: '0.8rem' }} />
+                style={{ backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#e3e2e0', padding: '4px 8px', fontSize: '0.8rem' }} />
               <span style={mutedText}>–</span>
               <DateInput value={customTo} onChange={e => setCustomTo(e.target.value)}
-                style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '4px 8px', fontSize: '0.8rem' }} />
+                style={{ backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#e3e2e0', padding: '4px 8px', fontSize: '0.8rem' }} />
             </div>
           )}
         </div>
 
         {/* Export buttons */}
         <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={handleExportCsv} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.12)', backgroundColor: 'transparent', color: '#c5c1b9', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button onClick={handleExportCsv} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.12)', backgroundColor: 'transparent', color: '#e3e2e0', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
             ↓ Export CSV
           </button>
-          <button onClick={handleExportPdf} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.12)', backgroundColor: 'transparent', color: '#c5c1b9', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button onClick={handleExportPdf} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.12)', backgroundColor: 'transparent', color: '#e3e2e0', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
             ↗ Export PDF
           </button>
         </div>
@@ -882,7 +882,7 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
           {/* ── Custom Metric Cards ───────────────────────────────────── */}
           <div style={{ marginBottom: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <p style={{ color: '#8a8680', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600, margin: 0 }}>
+              <p style={{ color: '#a6a5a1', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600, margin: 0 }}>
                 Metrics
               </p>
               {isAdmin() && <button
@@ -901,7 +901,7 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
               <div style={{
                 textAlign: 'center', padding: '32px 0',
                 border: '1px dashed rgba(255,255,255,0.1)', borderRadius: 12,
-                color: '#8a8680', fontSize: '0.85rem',
+                color: '#a6a5a1', fontSize: '0.85rem',
               }}>
                 No metric cards yet.{' '}
                 {isAdmin() && <button
@@ -1050,7 +1050,7 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
                       return (
                         <tr key={src.name} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                           <td style={{ padding: '8px 12px' }}>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#c5c1b9' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#e3e2e0' }}>
                               <span style={{ width: 8, height: 8, borderRadius: 999, backgroundColor: src.color, flexShrink: 0 }} />
                               {src.name}
                             </span>
@@ -1076,7 +1076,7 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
               display: 'flex', flexWrap: 'wrap', alignItems: 'center',
               justifyContent: 'space-between', gap: 12, marginBottom: 16,
             }}>
-              <h3 style={{ color: '#c5c1b9', fontWeight: 700, fontSize: '1rem', margin: 0 }}>
+              <h3 style={{ color: '#e3e2e0', fontWeight: 700, fontSize: '1rem', margin: 0 }}>
                 Daily Activity
               </h3>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
@@ -1090,17 +1090,17 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
                       fontSize: '0.78rem', fontWeight: 500, cursor: 'pointer',
                       transition: 'all 0.15s',
                       backgroundColor: actDateRange === opt.value ? '#575ECF' : 'transparent',
-                      color: actDateRange === opt.value ? '#ffffff' : '#8a8680',
+                      color: actDateRange === opt.value ? '#ffffff' : '#a6a5a1',
                     }}
                   >{opt.label}</button>
                 ))}
                 {actDateRange === 'custom' && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <DateInput value={actCustomFrom} onChange={e => setActCustomFrom(e.target.value)}
-                      style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '3px 8px', fontSize: '0.78rem' }} />
-                    <span style={{ color: '#8a8680' }}>–</span>
+                      style={{ backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#e3e2e0', padding: '3px 8px', fontSize: '0.78rem' }} />
+                    <span style={{ color: '#a6a5a1' }}>–</span>
                     <DateInput value={actCustomTo} onChange={e => setActCustomTo(e.target.value)}
-                      style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#c5c1b9', padding: '3px 8px', fontSize: '0.78rem' }} />
+                      style={{ backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 6, color: '#e3e2e0', padding: '3px 8px', fontSize: '0.78rem' }} />
                   </div>
                 )}
               </div>
@@ -1116,12 +1116,12 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
                     { label: 'Leads Worked On',   value: activity.stage_moves_by_stage.reduce((s, r) => s + r.leads_count, 0), color: '#f59e0b' },
                   ].map(({ label, value, color }) => (
                     <div key={label} className="rounded-xl p-5" style={{
-                      backgroundColor: '#242424',
+                      backgroundColor: '#202020',
                       border: '1px solid rgba(255,255,255,0.08)',
                       position: 'relative',
                     }}>
                       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, borderRadius: '12px 12px 0 0', backgroundColor: color, opacity: 0.7 }} />
-                      <p style={{ color: '#8a8680', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8, fontWeight: 600, paddingTop: 4 }}>{label}</p>
+                      <p style={{ color: '#a6a5a1', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8, fontWeight: 600, paddingTop: 4 }}>{label}</p>
                       <p style={{ color: '#ffffff', fontSize: '1.875rem', fontWeight: 700, lineHeight: 1 }}>{value}</p>
                     </div>
                   ))}
@@ -1139,7 +1139,7 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
                       <p style={{ ...mutedText, fontSize: '0.85rem', textAlign: 'center', padding: '20px 0' }}>No stage movements in this period</p>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 60px 60px', gap: 8, padding: '4px 8px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#8a8680', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 60px 60px', gap: 8, padding: '4px 8px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#a6a5a1', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
                           <span>Stage</span>
                           <span style={{ textAlign: 'right' }}>Leads</span>
                           <span style={{ textAlign: 'right' }}>Moves</span>
@@ -1149,14 +1149,14 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
                             onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)')}
                             onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
                           >
-                            <span style={{ color: '#c5c1b9', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.stage}</span>
+                            <span style={{ color: '#e3e2e0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.stage}</span>
                             <span
                               onClick={() => openActivityLeads(
                                 `Moved to "${row.stage}"`,
                                 `${row.leads_count} lead${row.leads_count !== 1 ? 's' : ''} — distinct`,
                                 { filter_type: 'stage_moves', stage: row.stage, distinct_leads: '1' }
                               )}
-                              style={{ color: '#8a8680', textAlign: 'right', cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}
+                              style={{ color: '#a6a5a1', textAlign: 'right', cursor: 'pointer', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}
                               title="Click to see leads"
                             >{row.leads_count}</span>
                             <span
@@ -1183,7 +1183,7 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
                       <p style={{ ...mutedText, fontSize: '0.85rem', textAlign: 'center', padding: '20px 0' }}>No activity in this period</p>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 70px 70px 70px', gap: 8, padding: '4px 8px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#8a8680', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 70px 70px 70px', gap: 8, padding: '4px 8px', fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#a6a5a1', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
                           <span>Specialist</span>
                           <span style={{ textAlign: 'right' }}>New</span>
                           <span style={{ textAlign: 'right' }}>Worked</span>
@@ -1194,7 +1194,7 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
                             onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)')}
                             onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
                           >
-                            <span style={{ color: '#c5c1b9', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sp.name}</span>
+                            <span style={{ color: '#e3e2e0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sp.name}</span>
                             <span
                               onClick={() => sp.new_leads > 0 && openActivityLeads(
                                 `New leads — ${sp.name}`,
@@ -1249,7 +1249,7 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
               <p style={{ ...mutedText, fontSize: '0.85rem', textAlign: 'center', padding: '24px 0' }}>No overdue follow-ups 🎉</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.5fr 1fr', gap: 12, padding: '4px 10px', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#8a8680', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.5fr 1fr', gap: 12, padding: '4px 10px', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.07em', color: '#a6a5a1', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 4 }}>
                   <span>Company</span><span>Contact</span><span>Specialist</span><span style={{ textAlign: 'right' }}>Overdue</span>
                 </div>
                 {overdueLeads.map(lead => {
@@ -1266,7 +1266,7 @@ export default function Dashboard({ specialistId, specialists, onLeadClick, refr
                       <span style={{ color: '#575ECF', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{leadTitle({ ...lead, company_name: lead.company_name || lead.company })}</span>
                       <span style={{ ...mutedText, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{lead.contact_name || lead.contact || '—'}</span>
                       <span style={{ ...mutedText, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{specialistName}</span>
-                      <span style={{ textAlign: 'right', fontWeight: 600, color: days >= 7 ? '#ef4444' : days >= 3 ? '#f59e0b' : '#c5c1b9', whiteSpace: 'nowrap' }}>
+                      <span style={{ textAlign: 'right', fontWeight: 600, color: days >= 7 ? '#ef4444' : days >= 3 ? '#f59e0b' : '#e3e2e0', whiteSpace: 'nowrap' }}>
                         {days != null ? `${days}d` : '—'}
                       </span>
                     </div>

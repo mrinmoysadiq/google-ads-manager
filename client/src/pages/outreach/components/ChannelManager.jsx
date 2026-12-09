@@ -145,7 +145,7 @@ export function ChannelList() {
               )}
             </div>
             {channel.usage_count !== undefined && (
-              <span className="text-xs shrink-0" style={{ color: '#8a8680' }}>
+              <span className="text-xs shrink-0" style={{ color: '#a6a5a1' }}>
                 {channel.usage_count} use{channel.usage_count === 1 ? '' : 's'}
               </span>
             )}
@@ -164,7 +164,7 @@ export function ChannelList() {
         ))}
       </ul>
       {!admin && (
-        <p className="text-xs mt-3" style={{ color: '#8a8680' }}>Only admins can rename or delete channels.</p>
+        <p className="text-xs mt-3" style={{ color: '#a6a5a1' }}>Only admins can rename or delete channels.</p>
       )}
     </div>
   )
@@ -187,14 +187,14 @@ export default function ChannelManagerModal({ onClose }) {
         role="dialog"
         aria-label="Manage channels"
         className="w-full rounded-xl flex flex-col"
-        style={{ maxWidth: 440, maxHeight: '80vh', backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 24px 64px rgba(0,0,0,0.5)' }}
+        style={{ maxWidth: 440, maxHeight: '80vh', backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 24px 64px rgba(0,0,0,0.5)' }}
       >
         <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
           <div>
-            <h3 className="text-base font-semibold" style={{ color: '#c5c1b9' }}>Channels</h3>
-            <p className="text-xs mt-0.5" style={{ color: '#8a8680' }}>Where touchpoints and replies happen. Click a name to rename it, a swatch to recolour it.</p>
+            <h3 className="text-base font-semibold" style={{ color: '#e3e2e0' }}>Channels</h3>
+            <p className="text-xs mt-0.5" style={{ color: '#a6a5a1' }}>Where touchpoints and replies happen. Click a name to rename it, a swatch to recolour it.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-lg leading-none" style={{ color: '#8a8680' }}>✕</button>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-lg leading-none" style={{ color: '#a6a5a1' }}>✕</button>
         </div>
         <div className="px-5 py-4 overflow-y-auto">
           <ChannelList />

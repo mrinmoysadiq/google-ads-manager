@@ -18,7 +18,7 @@ function UtilCard({ href, icon, title, description, accentColor, accentAlpha }) 
       to={href}
       className="group flex items-center gap-4 rounded-2xl px-6 py-4 transition-all duration-200"
       style={{
-        backgroundColor: '#242424',
+        backgroundColor: '#202020',
         border: '1px solid rgba(255,255,255,0.08)',
       }}
       onMouseEnter={e => {
@@ -39,8 +39,8 @@ function UtilCard({ href, icon, title, description, accentColor, accentAlpha }) 
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-[#c5c1b9] group-hover:text-white transition-colors">{title}</div>
-        <div className="text-xs text-[#8a8680] mt-0.5">{description}</div>
+        <div className="text-sm font-semibold text-[#e3e2e0] group-hover:text-white transition-colors">{title}</div>
+        <div className="text-xs text-[#a6a5a1] mt-0.5">{description}</div>
       </div>
       <svg className="w-4 h-4 flex-shrink-0 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke={accentColor} strokeWidth={2.5}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -52,14 +52,14 @@ function UtilCard({ href, icon, title, description, accentColor, accentAlpha }) 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function ModuleHome() {
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-[#1b1b1b] flex flex-col items-center justify-center px-4 py-16">
+    <div className="min-h-[calc(100vh-64px)] bg-[#191919] flex flex-col items-center justify-center px-4 py-16">
 
       {/* Brand hero */}
       <div className="text-center mb-14">
         <div className="flex justify-center mb-5">
           <InfinixLogoLarge />
         </div>
-        <p className="text-[#8a8680] text-base tracking-wide">
+        <p className="text-[#a6a5a1] text-base tracking-wide">
           Your digital marketing operations platform
         </p>
       </div>
@@ -133,7 +133,7 @@ export default function ModuleHome() {
       </div>
 
       {/* Footer note */}
-      <p className="mt-10 text-xs text-[#8a8680]/50 tracking-wide">
+      <p className="mt-10 text-xs text-[#a6a5a1]/50 tracking-wide">
         More modules coming soon
       </p>
     </div>

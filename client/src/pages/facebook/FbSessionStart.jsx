@@ -12,24 +12,24 @@ import DateInput from '../../components/DateInput'
 
 const selectStyles = {
   control: (base, { isFocused }) => ({
-    ...base, backgroundColor: '#ffffff',
-    borderColor: isFocused ? 'rgba(35,131,226,0.6)' : 'rgba(55,53,47,0.16)',
+    ...base, backgroundColor: '#202020',
+    borderColor: isFocused ? 'rgba(35,131,226,0.6)' : 'rgba(255,255,255,0.168)',
     boxShadow: 'none', minHeight: '44px', fontSize: '14px',
     '&:hover': { borderColor: '#2383e2' },
   }),
-  menu: (base) => ({ ...base, backgroundColor: '#ffffff', border: 'none', boxShadow: 'rgba(15,15,15,0.05) 0 0 0 1px, rgba(15,15,15,0.1) 0 3px 6px, rgba(15,15,15,0.2) 0 9px 24px', zIndex: 100 }),
+  menu: (base) => ({ ...base, backgroundColor: '#252525', border: 'none', boxShadow: 'rgba(0,0,0,0.125) 0 0 0 1px, rgba(0,0,0,0.25) 0 3px 6px, rgba(0,0,0,0.5) 0 9px 24px', zIndex: 100 }),
   option: (base, { isSelected, isFocused }) => ({
     ...base,
-    backgroundColor: isSelected ? 'rgba(35,131,226,0.1)' : isFocused ? 'rgba(55,53,47,0.06)' : 'transparent',
-    color: '#37352f', cursor: 'pointer',
+    backgroundColor: isSelected ? 'rgba(35,131,226,0.1)' : isFocused ? 'rgba(255,255,255,0.063)' : 'transparent',
+    color: '#e3e2e0', cursor: 'pointer',
   }),
-  singleValue: (base) => ({ ...base, color: '#37352f' }),
-  placeholder: (base) => ({ ...base, color: '#5f5e5b' }),
-  input: (base) => ({ ...base, color: '#37352f' }),
+  singleValue: (base) => ({ ...base, color: '#e3e2e0' }),
+  placeholder: (base) => ({ ...base, color: '#a6a5a1' }),
+  input: (base) => ({ ...base, color: '#e3e2e0' }),
   indicatorSeparator: () => ({ display: 'none' }),
 }
 
-const inputClass = 'w-full rounded-lg px-4 py-3 text-[15px] focus:outline-none bg-[#f7f7f5] border border-[#e9e9e7] text-[#37352f] focus:border-[#2383e2] transition-colors'
+const inputClass = 'w-full rounded-lg px-4 py-3 text-[15px] focus:outline-none bg-[#252525] border border-[#2f2f2f] text-[#e3e2e0] focus:border-[#2383e2] transition-colors'
 
 export default function FbSessionStart() {
   const navigate = useNavigate()
@@ -99,8 +99,8 @@ export default function FbSessionStart() {
       <div className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
           {/* Card */}
-          <div className="bg-[#ffffff] border border-[rgba(55,53,47,0.104)] rounded-lg p-8">
-            <h1 className="text-[28px] font-bold text-[#37352f] tracking-tight mb-7">Start daily checklist</h1>
+          <div className="bg-[#202020] border border-[rgba(255,255,255,0.109)] rounded-lg p-8">
+            <h1 className="text-[28px] font-bold text-[#e3e2e0] tracking-tight mb-7">Start daily checklist</h1>
 
             {loading ? (
               <div className="flex justify-center py-8">
@@ -112,7 +112,7 @@ export default function FbSessionStart() {
             ) : (
               <div className="space-y-5">
                 <div>
-                  <label className="block text-[13px] font-medium text-[#5f5e5b] mb-2">Media Buyer</label>
+                  <label className="block text-[13px] font-medium text-[#a6a5a1] mb-2">Media Buyer</label>
                   <Select
                     styles={selectStyles}
                     options={buyerOptions}
@@ -124,7 +124,7 @@ export default function FbSessionStart() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium text-[#5f5e5b] mb-2">Date</label>
+                  <label className="block text-[13px] font-medium text-[#a6a5a1] mb-2">Date</label>
                   <DateInput
                     className={inputClass}
                     value={date}
@@ -132,7 +132,7 @@ export default function FbSessionStart() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[13px] font-medium text-[#5f5e5b] mb-2">Ad Account</label>
+                  <label className="block text-[13px] font-medium text-[#a6a5a1] mb-2">Ad Account</label>
                   <AccountSelect
                     value={account?.value || null}
                     onChange={name => setAccount(name ? { value: name, label: name } : null)}
@@ -146,7 +146,7 @@ export default function FbSessionStart() {
                 <button
                   onClick={handleStart}
                   disabled={!canStart}
-                  className="w-full py-3 rounded-lg text-[15px] font-semibold text-[#37352f] transition-all mt-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full py-3 rounded-lg text-[15px] font-semibold text-[#e3e2e0] transition-all mt-2 disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{ backgroundColor: canStart ? '#2383e2' : '#2383e2' }}
                   onMouseEnter={e => { if (canStart) e.currentTarget.style.backgroundColor = '#2383e2' }}
                   onMouseLeave={e => { e.currentTarget.style.backgroundColor = '#2383e2' }}

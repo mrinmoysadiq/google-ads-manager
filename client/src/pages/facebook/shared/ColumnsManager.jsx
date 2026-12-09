@@ -108,7 +108,7 @@ export default function ColumnsManager({ module, sheet, title = 'Columns', onClo
                 onDragEnd={() => { setDragId(null); setOverId(null); setGrabId(null) }}
                 onDragOver={e => { e.preventDefault(); if (overId !== col.id) setOverId(col.id) }}
                 onDrop={e => { e.preventDefault(); drop(col.id); setDragId(null); setOverId(null) }}
-                style={{ borderRadius: 9, padding: '4px 6px', background: dragId === col.id ? 'rgba(55,53,47,0.027)' : 'transparent', opacity: dragId === col.id ? 0.5 : 1,
+                style={{ borderRadius: 9, padding: '4px 6px', background: dragId === col.id ? 'rgba(255,255,255,0.028)' : 'transparent', opacity: dragId === col.id ? 0.5 : 1,
                   boxShadow: overId === col.id && dragId && dragId !== col.id ? `inset 0 2px 0 ${C.accent}` : 'none' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span title="Drag to reorder" onMouseDown={() => setGrabId(col.id)} onMouseUp={() => setGrabId(null)} style={{ cursor: 'grab', color: C.faint, display: 'inline-flex', flexDirection: 'column', alignItems: 'center', width: 22 }}>
@@ -119,7 +119,7 @@ export default function ColumnsManager({ module, sheet, title = 'Columns', onClo
                   <LabelInput col={col} onSave={label => update(col.id, { label }).catch(() => {})} />
                   {!col.is_builtin && (
                     <button type="button" onClick={() => col.type === 'select' && setOpenOpts(o => o === col.id ? null : col.id)}
-                      style={{ border: 'none', background: 'rgba(55,53,47,0.045)', color: C.muted, borderRadius: 6, padding: '3px 8px', fontSize: 13, cursor: col.type === 'select' ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+                      style={{ border: 'none', background: 'rgba(255,255,255,0.047)', color: C.muted, borderRadius: 6, padding: '3px 8px', fontSize: 13, cursor: col.type === 'select' ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
                       {typeLabel(col.type)}{col.type === 'select' ? ` · ${(col.options || []).length} ▾` : ''}
                     </button>
                   )}
@@ -133,7 +133,7 @@ export default function ColumnsManager({ module, sheet, title = 'Columns', onClo
                   </span>
                   <span style={{ width: 28, display: 'inline-flex', justifyContent: 'center' }}>
                     {!col.is_builtin && (
-                      <button type="button" onClick={() => del(col)} aria-label={`Delete ${col.label}`} title="Delete column" style={{ ...btn.icon, width: 26, height: 26, color: '#d44c47' }}>
+                      <button type="button" onClick={() => del(col)} aria-label={`Delete ${col.label}`} title="Delete column" style={{ ...btn.icon, width: 26, height: 26, color: '#df5452' }}>
                         <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" /></svg>
                       </button>
                     )}

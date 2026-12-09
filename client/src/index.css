@@ -9,10 +9,10 @@
 }
 
 body {
-  background-color: #131315;
+  background-color: #191919;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01';
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: #c5c1b9;
+  color: #d9d8d5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -26,11 +26,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.14);
   border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #444;
+  background: rgba(255,255,255,0.25);
 }
 
 /* Dark date/text/number inputs */
@@ -42,7 +42,7 @@ input[type="date"], input[type="text"], input[type="number"], textarea {
 .react-select__control {
   border-color: rgba(255,255,255,0.12) !important;
   box-shadow: none !important;
-  background-color: #2a2a2a !important;
+  background-color: #252525 !important;
 }
 .react-select__control:hover {
   border-color: #575ECF !important;
@@ -52,15 +52,15 @@ input[type="date"], input[type="text"], input[type="number"], textarea {
   box-shadow: 0 0 0 1px #575ECF !important;
 }
 .react-select__menu {
-  background-color: #2a2a2a !important;
+  background-color: #252525 !important;
   border: 1px solid rgba(255,255,255,0.12) !important;
 }
 .react-select__option {
-  background-color: #2a2a2a !important;
+  background-color: #252525 !important;
   color: #c5c1b9 !important;
 }
 .react-select__option--is-focused {
-  background-color: #333 !important;
+  background-color: #2f2f2f !important;
 }
 .react-select__option--is-selected {
   background-color: #575ECF !important;
@@ -96,7 +96,7 @@ button:not(:disabled):active { transform: translateY(0.5px); filter: brightness(
 
 /* Cards that lift on hover (links / clickable tiles) */
 .pm-lift { transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s ease, border-color .2s ease, background .2s ease !important; }
-.pm-lift:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.16) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 4px rgba(0,0,0,0.3), 0 22px 44px -18px rgba(0,0,0,0.85) !important; }
+.pm-lift:hover { border-color: rgba(255,255,255,0.16) !important; background-color: #252525 !important; box-shadow: none !important; }
 .pm-lift:hover .pm-arrow { opacity: 1; transform: translateX(0); }
 .pm-arrow { opacity: 0; transform: translateX(-6px); transition: opacity .2s ease, transform .2s ease; }
 
@@ -105,7 +105,9 @@ button:not(:disabled):active { transform: translateY(0.5px); filter: brightness(
 @media (prefers-reduced-motion: reduce) { .pm-enter, .pm-lift { animation: none !important; transition: none !important; } .pm-lift:hover { transform: none; } }
 
 /* Soft module-coloured light at the top of a module page (set --glow on the element). */
-.pm-ambient {
+/* Notion dark has no glows: kept as a no-op so pages that render it stay valid. */
+.pm-ambient { display: none; }
+.pm-ambient-unused {
   position: absolute; left: 0; right: 0; top: 0; height: 640px; z-index: -1; pointer-events: none;
   background:
     radial-gradient(55% 440px at 10% -40px, color-mix(in srgb, var(--glow, #575ECF) 17%, transparent), transparent 72%),
@@ -121,54 +123,42 @@ button:not(:disabled):active { transform: translateY(0.5px); filter: brightness(
 /* SheetGrid column resize handle */
 .sg-resize:hover, .sg-resize:active { background: linear-gradient(90deg, transparent 2px, rgba(87,94,207,0.85) 2px, rgba(87,94,207,0.85) 4px, transparent 4px); }
 
-/* ── Notion-style light theme (Meta, Google, Tracking — body.theme-light, set in App.jsx) ── */
-body.theme-light { background-color: #ffffff; color: #37352f; }
-body.theme-light ::-webkit-scrollbar-thumb { background: rgba(55,53,47,0.18); }
-body.theme-light ::-webkit-scrollbar-thumb:hover { background: rgba(55,53,47,0.32); }
-body.theme-light input[type="date"], body.theme-light input[type="text"], body.theme-light input[type="number"], body.theme-light textarea { color-scheme: light; }
-body.theme-light ::selection { background: rgba(35,131,226,0.28); color: inherit; }
-body.theme-light h1, body.theme-light h2, body.theme-light h3 { letter-spacing: -0.01em; }
-body.theme-light :focus-visible { outline: 2px solid rgba(35,131,226,0.55); }
-body.theme-light input:focus, body.theme-light textarea:focus, body.theme-light select:focus {
-  border-color: rgba(35,131,226,0.6) !important;
-  box-shadow: 0 0 0 2px rgba(35,131,226,0.2) !important;
+/* ── Notion-style dark pages (Meta, Google, Tracking — body.theme-notion, set in App.jsx) ── */
+body.theme-notion { color: #e3e2e0; }
+body.theme-notion ::selection { background: rgba(35,131,226,0.4); color: inherit; }
+body.theme-notion h1, body.theme-notion h2, body.theme-notion h3 { letter-spacing: -0.01em; }
+body.theme-notion :focus-visible { outline: 2px solid rgba(35,131,226,0.6); }
+body.theme-notion input:focus, body.theme-notion textarea:focus, body.theme-notion select:focus {
+  border-color: rgba(35,131,226,0.7) !important;
+  box-shadow: 0 0 0 2px rgba(35,131,226,0.25) !important;
 }
-body.theme-light button:not(:disabled):hover { filter: brightness(0.97); }
-body.theme-light button:not(:disabled):active { transform: none; filter: brightness(0.93); }
-body.theme-light .pm-lift:hover { transform: none; border-color: rgba(55,53,47,0.16) !important; background: #fbfbfa !important; box-shadow: none !important; }
-body.theme-light .pm-enter { animation: none; }
-body.theme-light .dt-input:focus-within { border-color: rgba(35,131,226,0.6) !important; box-shadow: 0 0 0 2px rgba(35,131,226,0.2) !important; }
-body.theme-light .sg-resize:hover, body.theme-light .sg-resize:active { background: linear-gradient(90deg, transparent 2px, rgba(35,131,226,0.8) 2px, rgba(35,131,226,0.8) 4px, transparent 4px); }
+body.theme-notion button:not(:disabled):hover { filter: brightness(1.12); }
+body.theme-notion button:not(:disabled):active { transform: none; filter: brightness(0.95); }
+body.theme-notion .pm-enter { animation: none; }
+body.theme-notion .dt-input:focus-within { border-color: rgba(35,131,226,0.7) !important; box-shadow: 0 0 0 2px rgba(35,131,226,0.25) !important; }
+body.theme-notion .sg-resize:hover, body.theme-notion .sg-resize:active { background: linear-gradient(90deg, transparent 2px, rgba(35,131,226,0.85) 2px, rgba(35,131,226,0.85) 4px, transparent 4px); }
 
 /* react-select instances that only use the classNamePrefix */
-body.theme-light .react-select__control { background-color: #fff !important; border-color: rgba(55,53,47,0.16) !important; }
-body.theme-light .react-select__control--is-focused { border-color: rgba(35,131,226,0.6) !important; box-shadow: 0 0 0 2px rgba(35,131,226,0.2) !important; }
-body.theme-light .react-select__menu { background-color: #fff !important; border: none !important; box-shadow: rgba(15,15,15,0.05) 0 0 0 1px, rgba(15,15,15,0.1) 0 3px 6px, rgba(15,15,15,0.2) 0 9px 24px !important; }
-body.theme-light .react-select__option { background-color: transparent !important; color: #37352f !important; }
-body.theme-light .react-select__option--is-focused { background-color: rgba(55,53,47,0.06) !important; }
-body.theme-light .react-select__option--is-selected { background-color: rgba(35,131,226,0.1) !important; color: #37352f !important; }
-body.theme-light .react-select__single-value, body.theme-light .react-select__input { color: #37352f !important; }
-body.theme-light .react-select__placeholder { color: #9b9a97 !important; }
+body.theme-notion .react-select__control { background-color: rgba(255,255,255,0.055) !important; border-color: rgba(255,255,255,0.16) !important; }
+body.theme-notion .react-select__control--is-focused { border-color: rgba(35,131,226,0.7) !important; box-shadow: 0 0 0 2px rgba(35,131,226,0.25) !important; }
+body.theme-notion .react-select__menu { background-color: #252525 !important; border: none !important; box-shadow: rgba(255,255,255,0.094) 0 0 0 1px, rgba(0,0,0,0.3) 0 3px 6px, rgba(0,0,0,0.5) 0 9px 24px !important; }
+body.theme-notion .react-select__option { background-color: transparent !important; color: #e3e2e0 !important; }
+body.theme-notion .react-select__option--is-focused { background-color: rgba(255,255,255,0.055) !important; }
+body.theme-notion .react-select__option--is-selected { background-color: rgba(35,131,226,0.2) !important; color: #e3e2e0 !important; }
+body.theme-notion .react-select__single-value, body.theme-notion .react-select__input { color: #e3e2e0 !important; }
+body.theme-notion .react-select__placeholder { color: #8b8a86 !important; }
 
-/* App navbar on light pages */
-.app-nav.light .text-\[\#c5c1b9\] { color: #37352f !important; }
-.app-nav.light .text-\[\#8a8680\] { color: #787774 !important; }
-.app-nav.light .hover\:text-\[\#c5c1b9\]:hover { color: #37352f !important; }
-.app-nav.light .hover\:bg-white\/5:hover { background-color: rgba(55,53,47,0.06) !important; }
 .dt-input input { color-scheme: dark; }
-body.theme-light .dt-input input { color-scheme: light; }
-.mc-tab:hover { background: rgba(55,53,47,0.06); }
+.mc-tab:hover { background: rgba(255,255,255,0.055); }
 /* Notion page titles */
-body.theme-light h1 { font-family: Lyon-Text, Georgia, ui-serif, "Times New Roman", serif; }
+body.theme-notion h1 { font-family: Lyon-Text, Georgia, ui-serif, "Times New Roman", serif; }
 /* Tracking history / overview hover affordances */
-.trk-hover:hover { background: rgba(55,53,47,0.06) !important; }
-.trk-cell:hover { filter: none !important; box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(35,131,226,0.45) !important; }
-.trk-row:hover td { background: #fbfbfa; }
+.trk-hover:hover { background: rgba(255,255,255,0.055) !important; }
+.trk-cell:hover { filter: none !important; box-shadow: 0 0 0 2px #202020, 0 0 0 4px rgba(35,131,226,0.6) !important; }
+.trk-row:hover td { background: #232323; }
 
-/* Readability on light pages: crisper text rendering, no tiny Tailwind text, darker placeholders */
-body.theme-light { -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
-body.theme-light main .text-xs, body.theme-light main .text-\[12px\] { font-size: 13px; line-height: 18px; }
-body.theme-light main .text-\[10px\], body.theme-light main .text-\[11px\] { font-size: 12px; }
-body.theme-light main .text-\[13px\] { font-size: 13.5px; }
-body.theme-light ::placeholder { color: #8a8884; opacity: 1; }
-body.theme-light .text-\[\#9b9a97\], body.theme-light .text-\[\#87857f\] { color: #807e79 !important; }
+/* Readability on Notion pages: no tiny Tailwind text, readable placeholders */
+body.theme-notion main .text-xs, body.theme-notion main .text-\[12px\] { font-size: 13px; line-height: 18px; }
+body.theme-notion main .text-\[10px\], body.theme-notion main .text-\[11px\] { font-size: 12px; }
+body.theme-notion main .text-\[13px\] { font-size: 13.5px; }
+body.theme-notion ::placeholder { color: #7f7e7a; opacity: 1; }

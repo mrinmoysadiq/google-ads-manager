@@ -4,47 +4,47 @@ import { C as BASE } from '../facebook/shared/fbUi'
 
 export { btn, inputStyle, labelStyle, selectStyles, tagStyle, TAGS } from '../facebook/shared/fbUi'
 
-// Notion palette: blue for "in progress", green for "working", red for "broken", yellow for "open / late".
+// Notion dark palette: blue for "in progress", green for "working", red for "broken", yellow for "open / late".
 export const C = {
   ...BASE,
   brand: '#2383e2',
-  brandSoft: 'rgba(35,131,226,0.07)',
-  brandLine: 'rgba(35,131,226,0.35)',
-  brandFaint: 'rgba(35,131,226,0.04)',
-  working: '#448361',
-  workingText: '#448361',
-  workingSoft: '#edf3ec',
-  workingLine: 'rgba(68,131,97,0.3)',
-  broken: '#d44c47',
-  brokenText: '#d44c47',
-  brokenSoft: '#fdebec',
-  brokenLine: 'rgba(212,76,71,0.3)',
-  open: '#cb912f',
-  openText: '#b07a1f',
-  openSoft: '#fbf3db',
-  openLine: 'rgba(203,145,47,0.35)',
-  pending: '#87857f',
-  hair: 'rgba(55,53,47,0.09)',
+  brandSoft: 'rgba(35,131,226,0.14)',
+  brandLine: 'rgba(35,131,226,0.5)',
+  brandFaint: 'rgba(35,131,226,0.07)',
+  working: '#529e72',
+  workingText: '#6cc08e',
+  workingSoft: '#1f2c24',
+  workingLine: 'rgba(82,158,114,0.4)',
+  broken: '#df5452',
+  brokenText: '#ef7a74',
+  brokenSoft: '#352222',
+  brokenLine: 'rgba(223,84,82,0.4)',
+  open: '#ca9849',
+  openText: '#dcae62',
+  openSoft: '#332b1c',
+  openLine: 'rgba(202,152,73,0.45)',
+  pending: '#8b8a86',
+  hair: 'rgba(255,255,255,0.094)',
 }
 
 // Small grey label above a heading or a figure.
-export const eyebrow = { color: '#87857f', fontSize: 13, fontWeight: 500 }
+export const eyebrow = { color: '#8b8a86', fontSize: 13, fontWeight: 500 }
 // Page heading: Notion's serif page title.
 export const h1Style = { margin: '4px 0 0', color: C.text, fontFamily: C.serif, fontSize: 32, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.2 }
 // Card surface shared by every tracking page.
-export const card = { background: '#ffffff', border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: 'none' }
+export const card = { background: '#202020', border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: 'none' }
 
 // Status buttons: flat green "Working" and an outlined red "Broken".
 const sb = { display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: 'none' }
 export const statusBtn = {
-  working: { ...sb, background: '#448361', color: '#fff', border: '1px solid #448361' },
-  broken: { ...sb, background: '#fff', color: '#d44c47', border: '1px solid rgba(212,76,71,0.35)' },
+  working: { ...sb, background: '#2f7a4f', color: '#fff', border: '1px solid #2f7a4f' },
+  broken: { ...sb, background: 'transparent', color: '#ef7a74', border: '1px solid rgba(223,84,82,0.45)' },
 }
 
 export const PLATFORMS = {
-  site: { label: 'Website', short: 'Site', color: '#9065b0' },
-  google: { label: 'Google Ads', short: 'Google', color: '#cb912f' },
-  meta: { label: 'Meta', short: 'Meta', color: '#337ea9' },
+  site: { label: 'Website', short: 'Site', color: '#9d68d3' },
+  google: { label: 'Google Ads', short: 'Google', color: '#ca9849' },
+  meta: { label: 'Meta', short: 'Meta', color: '#529cca' },
 }
 export const platformMeta = p => PLATFORMS[p] || PLATFORMS.site
 

@@ -212,13 +212,13 @@ function ClientsSection({ clients, accounts, onEdit, onToggle, onAdded, onUpdate
 
 const linkMissing = { background: 'none', border: `1px dashed ${C.borderStrong}`, borderRadius: 7, color: C.muted, fontSize: 13, padding: '3px 9px', cursor: 'pointer' }
 const th = { textAlign: 'left', padding: '10px 18px', color: C.muted, fontSize: 13, fontWeight: 400, borderBottom: `1px solid ${C.border}` }
-const td = { padding: '11px 18px', borderBottom: `1px solid ${C.border}`, color: '#57564f', fontSize: 14, verticalAlign: 'top' }
+const td = { padding: '11px 18px', borderBottom: `1px solid ${C.border}`, color: '#c3c2be', fontSize: 14, verticalAlign: 'top' }
 
 function Toggle({ on, onClick, label }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} title={label} onClick={onClick}
-      style={{ width: 30, height: 18, borderRadius: 9, border: 'none', padding: 2, cursor: 'pointer', background: on ? '#2383e2' : 'rgba(135,131,120,0.3)', display: 'inline-flex', justifyContent: on ? 'flex-end' : 'flex-start', transition: 'background .2s, border-color .2s', boxSizing: 'border-box' }}>
-      <span style={{ width: 14, height: 14, borderRadius: '50%', background: '#fff', boxShadow: '0 1px 2px rgba(15,15,15,0.2)' }} />
+      style={{ width: 30, height: 18, borderRadius: 9, border: 'none', padding: 2, cursor: 'pointer', background: on ? '#2383e2' : 'rgba(155,155,155,0.3)', display: 'inline-flex', justifyContent: on ? 'flex-end' : 'flex-start', transition: 'background .2s, border-color .2s', boxSizing: 'border-box' }}>
+      <span style={{ width: 14, height: 14, borderRadius: '50%', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,0.5)' }} />
     </button>
   )
 }
@@ -501,7 +501,7 @@ function CleanupSection({ clients }) {
         <div style={{ display: 'inline-flex', padding: 3, borderRadius: 10, border: `1px solid ${C.borderStrong}`, gap: 2 }}>
           {RANGES.map(([k, l]) => (
             <button key={k} type="button" onClick={() => setRange(k)} aria-pressed={range === k}
-              style={{ padding: '6px 12px', borderRadius: 7, border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer', background: range === k ? 'rgba(55,53,47,0.072)' : 'transparent', color: range === k ? C.text : C.muted }}>{l}</button>
+              style={{ padding: '6px 12px', borderRadius: 7, border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer', background: range === k ? 'rgba(255,255,255,0.076)' : 'transparent', color: range === k ? C.text : C.muted }}>{l}</button>
           ))}
         </div>
         {range === 'custom' && (

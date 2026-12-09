@@ -184,19 +184,19 @@ export default function Profile() {
     ? <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
     : <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
 
-  const inp = 'w-full bg-[#1b1b1b] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-[#c5c1b9] outline-none focus:border-[#575ECF] placeholder-[#8a8680]/50 transition-colors'
+  const inp = 'w-full bg-[#191919] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-[#e3e2e0] outline-none focus:border-[#575ECF] placeholder-[#a6a5a1]/50 transition-colors'
   const displayName = user?.name || name || (tokenPayload?.username ? `@${tokenPayload.username}` : 'Your Account')
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b] px-4 py-12">
+    <div className="min-h-screen bg-[#191919] px-4 py-12">
       <div className="w-full max-w-lg mx-auto space-y-5">
 
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">
-          <button onClick={() => navigate(-1)} className="text-[#8a8680] hover:text-[#c5c1b9] transition-colors">
+          <button onClick={() => navigate(-1)} className="text-[#a6a5a1] hover:text-[#e3e2e0] transition-colors">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
           </button>
-          <h1 className="text-lg font-bold text-[#c5c1b9]">My Profile</h1>
+          <h1 className="text-lg font-bold text-[#e3e2e0]">My Profile</h1>
           {loading && <div className="w-4 h-4 border-2 border-[#575ECF] border-t-transparent rounded-full animate-spin ml-1" />}
         </div>
 
@@ -209,7 +209,7 @@ export default function Profile() {
         )}
 
         {/* Avatar + identity */}
-        <div className="bg-[#242424] border border-white/8 rounded-2xl p-6">
+        <div className="bg-[#202020] border border-white/8 rounded-2xl p-6">
           <div className="flex items-center gap-5">
             <div className="relative flex-shrink-0">
               <div className="cursor-pointer group relative" onClick={() => avatarInputRef.current?.click()} title="Click to change photo">
@@ -221,34 +221,34 @@ export default function Profile() {
               <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-base font-bold text-[#c5c1b9] truncate">{displayName}</p>
-              <p className="text-sm text-[#8a8680] truncate">@{user?.username || tokenPayload?.username || '—'}</p>
+              <p className="text-base font-bold text-[#e3e2e0] truncate">{displayName}</p>
+              <p className="text-sm text-[#a6a5a1] truncate">@{user?.username || tokenPayload?.username || '—'}</p>
               <span className="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full mt-1.5"
-                style={{ backgroundColor: isAdmin ? '#575ECF20' : 'rgba(255,255,255,0.06)', color: isAdmin ? '#818cf8' : '#8a8680' }}>
+                style={{ backgroundColor: isAdmin ? '#575ECF20' : 'rgba(255,255,255,0.06)', color: isAdmin ? '#818cf8' : '#a6a5a1' }}>
                 {isAdmin ? 'Admin' : 'Team Member'}
               </span>
               <div className="flex items-center gap-2 mt-2">
                 <button onClick={() => avatarInputRef.current?.click()} className="text-xs text-[#575ECF] hover:underline">Upload photo</button>
-                {avatarPreview && <><span className="text-[#8a8680]/40">·</span><button onClick={removeAvatar} className="text-xs text-[#8a8680] hover:text-[#ef4444]">Remove</button></>}
+                {avatarPreview && <><span className="text-[#a6a5a1]/40">·</span><button onClick={removeAvatar} className="text-xs text-[#a6a5a1] hover:text-[#ef4444]">Remove</button></>}
               </div>
             </div>
           </div>
         </div>
 
         {/* Edit profile */}
-        <div className="bg-[#242424] border border-white/8 rounded-2xl p-6">
-          <h2 className="text-sm font-semibold text-[#c5c1b9] mb-4">Edit Profile</h2>
+        <div className="bg-[#202020] border border-white/8 rounded-2xl p-6">
+          <h2 className="text-sm font-semibold text-[#e3e2e0] mb-4">Edit Profile</h2>
           <form onSubmit={saveProfile} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#8a8680] mb-1.5">Full Name</label>
+              <label className="block text-xs font-medium text-[#a6a5a1] mb-1.5">Full Name</label>
               <input className={inp} value={name} onChange={e => setName(e.target.value)} placeholder="Your full name" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#8a8680] mb-1.5">Username</label>
+              <label className="block text-xs font-medium text-[#a6a5a1] mb-1.5">Username</label>
               <input className={inp} value={user?.username || tokenPayload?.username || ''} readOnly style={{ opacity: 0.5, cursor: 'not-allowed' }} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#8a8680] mb-1.5">Designation</label>
+              <label className="block text-xs font-medium text-[#a6a5a1] mb-1.5">Designation</label>
               <input className={inp} value={designation} onChange={e => setDesignation(e.target.value)} placeholder="e.g. Digital Marketing Specialist" />
             </div>
             <button type="submit" disabled={saving}
@@ -261,22 +261,22 @@ export default function Profile() {
 
         {/* Change password — admins only */}
         {isAdmin && (
-          <div className="bg-[#242424] border border-white/8 rounded-2xl p-6">
-            <h2 className="text-sm font-semibold text-[#c5c1b9] mb-1">Change Password</h2>
-            <p className="text-xs text-[#8a8680] mb-4">Admin only — use User Management to reset passwords for team members.</p>
+          <div className="bg-[#202020] border border-white/8 rounded-2xl p-6">
+            <h2 className="text-sm font-semibold text-[#e3e2e0] mb-1">Change Password</h2>
+            <p className="text-xs text-[#a6a5a1] mb-4">Admin only — use User Management to reset passwords for team members.</p>
             <form onSubmit={savePassword} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#8a8680] mb-1.5">New Password</label>
+                <label className="block text-xs font-medium text-[#a6a5a1] mb-1.5">New Password</label>
                 <div className="relative">
                   <input className={inp + ' pr-10'} type={showNewPw ? 'text' : 'password'} value={newPw} onChange={e => setNewPw(e.target.value)} placeholder="Min. 6 characters" />
-                  <button type="button" onClick={() => setShowNewPw(p => !p)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a8680] hover:text-[#c5c1b9]">{eyeIcon(showNewPw)}</button>
+                  <button type="button" onClick={() => setShowNewPw(p => !p)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a6a5a1] hover:text-[#e3e2e0]">{eyeIcon(showNewPw)}</button>
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#8a8680] mb-1.5">Confirm New Password</label>
+                <label className="block text-xs font-medium text-[#a6a5a1] mb-1.5">Confirm New Password</label>
                 <div className="relative">
                   <input className={inp + ' pr-10'} type={showConfirmPw ? 'text' : 'password'} value={confirmPw} onChange={e => setConfirmPw(e.target.value)} placeholder="Repeat new password" />
-                  <button type="button" onClick={() => setShowConfirmPw(p => !p)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a8680] hover:text-[#c5c1b9]">{eyeIcon(showConfirmPw)}</button>
+                  <button type="button" onClick={() => setShowConfirmPw(p => !p)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a6a5a1] hover:text-[#e3e2e0]">{eyeIcon(showConfirmPw)}</button>
                 </div>
               </div>
               <button type="submit" disabled={savingPw}
@@ -289,9 +289,9 @@ export default function Profile() {
         )}
 
         {/* Connect to Claude (MCP connector) */}
-        <div className="bg-[#242424] border border-white/8 rounded-2xl p-6">
-          <h2 className="text-sm font-semibold text-[#c5c1b9] mb-1">Connect to Claude</h2>
-          <p className="text-xs text-[#8a8680] mb-4">
+        <div className="bg-[#202020] border border-white/8 rounded-2xl p-6">
+          <h2 className="text-sm font-semibold text-[#e3e2e0] mb-1">Connect to Claude</h2>
+          <p className="text-xs text-[#a6a5a1] mb-4">
             Let Claude search, add and update your Outreach CRM leads. Create a link, then in the Claude app go to
             Settings → Connectors → Add custom connector and paste it as the URL. Claude acts as you and sees only the leads you can see.
           </p>
@@ -309,15 +309,15 @@ export default function Profile() {
           {mcpTokens.length > 0 && (
             <div className="space-y-2 mb-4">
               {mcpTokens.map(t => (
-                <div key={t.id} className="flex items-center justify-between rounded-xl px-3 py-2" style={{ backgroundColor: '#2a2a2a' }}>
+                <div key={t.id} className="flex items-center justify-between rounded-xl px-3 py-2" style={{ backgroundColor: '#252525' }}>
                   <div className="min-w-0">
-                    <p className="text-sm text-[#c5c1b9] truncate">{t.label || 'Claude'}</p>
-                    <p className="text-xs text-[#8a8680]">
+                    <p className="text-sm text-[#e3e2e0] truncate">{t.label || 'Claude'}</p>
+                    <p className="text-xs text-[#a6a5a1]">
                       Created {fmtDate(new Date(t.created_at.replace(' ', 'T') + (t.created_at.includes('Z') ? '' : 'Z')).toISOString())}
                       {' · '}{t.last_used_at ? `last used ${fmtDateTime(new Date(t.last_used_at.replace(' ', 'T') + 'Z').toISOString())}` : 'never used'}
                     </p>
                   </div>
-                  <button onClick={() => revokeConnector(t.id)} className="text-xs text-[#8a8680] hover:text-[#ef4444] flex-shrink-0 ml-3">Revoke</button>
+                  <button onClick={() => revokeConnector(t.id)} className="text-xs text-[#a6a5a1] hover:text-[#ef4444] flex-shrink-0 ml-3">Revoke</button>
                 </div>
               ))}
             </div>

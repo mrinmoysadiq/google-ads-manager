@@ -117,38 +117,38 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
   }
 
   const inputClass = (key) =>
-    `w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors bg-[#f7f7f5] text-[#37352f] focus:border-[#2383e2] border ${
-      errors[key] ? 'border-[#d44c47]' : 'border-[#e9e9e7]'
+    `w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors bg-[#252525] text-[#e3e2e0] focus:border-[#2383e2] border ${
+      errors[key] ? 'border-[#df5452]' : 'border-[#2f2f2f]'
     }`
 
-  const labelClass = 'block text-sm font-semibold text-[#5f5e5b] mb-1.5'
+  const labelClass = 'block text-sm font-semibold text-[#a6a5a1] mb-1.5'
 
   return (
     <div className="space-y-6">
       {/* Slide header */}
-      <div className="rounded-lg p-6" style={{ backgroundColor: '#ffffff', border: '1px solid rgba(55,53,47,0.072)' }}>
+      <div className="rounded-lg p-6" style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.076)' }}>
         <div className="flex items-center justify-between mb-1">
-          <h2 className="text-xl font-bold text-[#37352f]">Daily Performance Review</h2>
+          <h2 className="text-xl font-bold text-[#e3e2e0]">Daily Performance Review</h2>
           <AutoSaveIndicator saveStatus={saveStatus} />
         </div>
-        <p className="text-[#5f5e5b] text-sm">Enter today's performance metrics and observations.</p>
+        <p className="text-[#a6a5a1] text-sm">Enter today's performance metrics and observations.</p>
       </div>
 
       {/* Last Action Box */}
       <LastActionBox account={session.account_name} section={SECTION_NAME} />
 
       {/* Performance Metrics */}
-      <div className="rounded-lg p-6" style={{ backgroundColor: '#ffffff', border: '1px solid rgba(55,53,47,0.072)' }}>
-        <h3 className="text-base font-semibold text-[#37352f] mb-5">Performance Metrics</h3>
+      <div className="rounded-lg p-6" style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.076)' }}>
+        <h3 className="text-base font-semibold text-[#e3e2e0] mb-5">Performance Metrics</h3>
 
         <div className="space-y-5">
           {/* Yesterday Spend */}
           <div>
             <label className={labelClass}>
-              Spend Yesterday (USD) <span className="text-[#d44c47] ml-0.5">*</span>
+              Spend Yesterday (USD) <span className="text-[#df5452] ml-0.5">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5f5e5b] text-sm">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a6a5a1] text-sm">$</span>
               <input
                 type="number"
                 step="0.01"
@@ -159,17 +159,17 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
                 className={inputClass('spend_yesterday') + ' pl-7'}
               />
             </div>
-            {errors.spend_yesterday && <p className="text-[#d44c47] text-xs mt-1">This field is required.</p>}
+            {errors.spend_yesterday && <p className="text-[#df5452] text-xs mt-1">This field is required.</p>}
           </div>
 
           {/* Yesterday — 3 columns */}
           <div>
             <label className={labelClass}>
-              Yesterday <span className="text-[#d44c47] ml-0.5">*</span>
+              Yesterday <span className="text-[#df5452] ml-0.5">*</span>
             </label>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs text-[#5f5e5b] mb-1">Conversions</label>
+                <label className="block text-xs text-[#a6a5a1] mb-1">Conversions</label>
                 <input
                   type="number"
                   min="0"
@@ -178,10 +178,10 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
                   onChange={e => handleField('conversions_yesterday', e.target.value)}
                   className={inputClass('conversions_yesterday')}
                 />
-                {errors.conversions_yesterday && <p className="text-[#d44c47] text-xs mt-1">Required</p>}
+                {errors.conversions_yesterday && <p className="text-[#df5452] text-xs mt-1">Required</p>}
               </div>
               <div>
-                <label className="block text-xs text-[#5f5e5b] mb-1">Conversion Rate (%)</label>
+                <label className="block text-xs text-[#a6a5a1] mb-1">Conversion Rate (%)</label>
                 <div className="relative">
                   <input
                     type="number"
@@ -193,14 +193,14 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
                     onChange={e => handleField('conversion_rate_yesterday', e.target.value)}
                     className={inputClass('conversion_rate_yesterday') + ' pr-7'}
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5f5e5b] text-sm">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a6a5a1] text-sm">%</span>
                 </div>
-                {errors.conversion_rate_yesterday && <p className="text-[#d44c47] text-xs mt-1">Required</p>}
+                {errors.conversion_rate_yesterday && <p className="text-[#df5452] text-xs mt-1">Required</p>}
               </div>
               <div>
-                <label className="block text-xs text-[#5f5e5b] mb-1">Cost Per Result ($)</label>
+                <label className="block text-xs text-[#a6a5a1] mb-1">Cost Per Result ($)</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5f5e5b] text-sm">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a6a5a1] text-sm">$</span>
                   <input
                     type="number"
                     step="0.01"
@@ -211,7 +211,7 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
                     className={inputClass('cpr_yesterday') + ' pl-7'}
                   />
                 </div>
-                {errors.cpr_yesterday && <p className="text-[#d44c47] text-xs mt-1">Required</p>}
+                {errors.cpr_yesterday && <p className="text-[#df5452] text-xs mt-1">Required</p>}
               </div>
             </div>
           </div>
@@ -219,11 +219,11 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
           {/* 7-day — 3 columns */}
           <div>
             <label className={labelClass}>
-              Last 7 Days <span className="text-[#d44c47] ml-0.5">*</span>
+              Last 7 Days <span className="text-[#df5452] ml-0.5">*</span>
             </label>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs text-[#5f5e5b] mb-1">Conversions</label>
+                <label className="block text-xs text-[#a6a5a1] mb-1">Conversions</label>
                 <input
                   type="number"
                   min="0"
@@ -232,10 +232,10 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
                   onChange={e => handleField('conversions_7d', e.target.value)}
                   className={inputClass('conversions_7d')}
                 />
-                {errors.conversions_7d && <p className="text-[#d44c47] text-xs mt-1">Required</p>}
+                {errors.conversions_7d && <p className="text-[#df5452] text-xs mt-1">Required</p>}
               </div>
               <div>
-                <label className="block text-xs text-[#5f5e5b] mb-1">Conversion Rate (%)</label>
+                <label className="block text-xs text-[#a6a5a1] mb-1">Conversion Rate (%)</label>
                 <div className="relative">
                   <input
                     type="number"
@@ -247,14 +247,14 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
                     onChange={e => handleField('conversion_rate_7d', e.target.value)}
                     className={inputClass('conversion_rate_7d') + ' pr-7'}
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5f5e5b] text-sm">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a6a5a1] text-sm">%</span>
                 </div>
-                {errors.conversion_rate_7d && <p className="text-[#d44c47] text-xs mt-1">Required</p>}
+                {errors.conversion_rate_7d && <p className="text-[#df5452] text-xs mt-1">Required</p>}
               </div>
               <div>
-                <label className="block text-xs text-[#5f5e5b] mb-1">Cost Per Result ($)</label>
+                <label className="block text-xs text-[#a6a5a1] mb-1">Cost Per Result ($)</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5f5e5b] text-sm">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a6a5a1] text-sm">$</span>
                   <input
                     type="number"
                     step="0.01"
@@ -265,7 +265,7 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
                     className={inputClass('cpr_7d') + ' pl-7'}
                   />
                 </div>
-                {errors.cpr_7d && <p className="text-[#d44c47] text-xs mt-1">Required</p>}
+                {errors.cpr_7d && <p className="text-[#df5452] text-xs mt-1">Required</p>}
               </div>
             </div>
           </div>
@@ -273,11 +273,11 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
           {/* 14-day — 3 columns */}
           <div>
             <label className={labelClass}>
-              Last 14 Days <span className="text-[#d44c47] ml-0.5">*</span>
+              Last 14 Days <span className="text-[#df5452] ml-0.5">*</span>
             </label>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs text-[#5f5e5b] mb-1">Conversions</label>
+                <label className="block text-xs text-[#a6a5a1] mb-1">Conversions</label>
                 <input
                   type="number"
                   min="0"
@@ -286,10 +286,10 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
                   onChange={e => handleField('conversions_14d', e.target.value)}
                   className={inputClass('conversions_14d')}
                 />
-                {errors.conversions_14d && <p className="text-[#d44c47] text-xs mt-1">Required</p>}
+                {errors.conversions_14d && <p className="text-[#df5452] text-xs mt-1">Required</p>}
               </div>
               <div>
-                <label className="block text-xs text-[#5f5e5b] mb-1">Conversion Rate (%)</label>
+                <label className="block text-xs text-[#a6a5a1] mb-1">Conversion Rate (%)</label>
                 <div className="relative">
                   <input
                     type="number"
@@ -301,14 +301,14 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
                     onChange={e => handleField('conversion_rate_14d', e.target.value)}
                     className={inputClass('conversion_rate_14d') + ' pr-7'}
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5f5e5b] text-sm">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a6a5a1] text-sm">%</span>
                 </div>
-                {errors.conversion_rate_14d && <p className="text-[#d44c47] text-xs mt-1">Required</p>}
+                {errors.conversion_rate_14d && <p className="text-[#df5452] text-xs mt-1">Required</p>}
               </div>
               <div>
-                <label className="block text-xs text-[#5f5e5b] mb-1">Cost Per Result ($)</label>
+                <label className="block text-xs text-[#a6a5a1] mb-1">Cost Per Result ($)</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5f5e5b] text-sm">$</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a6a5a1] text-sm">$</span>
                   <input
                     type="number"
                     step="0.01"
@@ -319,20 +319,20 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
                     className={inputClass('cpr_14d') + ' pl-7'}
                   />
                 </div>
-                {errors.cpr_14d && <p className="text-[#d44c47] text-xs mt-1">Required</p>}
+                {errors.cpr_14d && <p className="text-[#df5452] text-xs mt-1">Required</p>}
               </div>
             </div>
           </div>
 
           {/* Observations */}
           <div>
-            <label className={labelClass}>Observations <span className="text-[#5f5e5b] font-normal">(optional)</span></label>
+            <label className={labelClass}>Observations <span className="text-[#a6a5a1] font-normal">(optional)</span></label>
             <textarea
               rows={3}
               placeholder="Note any trends, anomalies, or performance observations..."
               value={fields.observations}
               onChange={e => handleField('observations', e.target.value)}
-              className="w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors bg-[#f7f7f5] border border-[#e9e9e7] text-[#37352f] focus:border-[#2383e2] resize-none"
+              className="w-full rounded-lg px-3 py-2.5 text-sm focus:outline-none transition-colors bg-[#252525] border border-[#2f2f2f] text-[#e3e2e0] focus:border-[#2383e2] resize-none"
             />
           </div>
         </div>
@@ -347,17 +347,17 @@ export default function Slide1({ session, sessionId, onNext, onBack, isFirstSlid
             isFirstSlide ? 'cursor-not-allowed' : ''
           }`}
           style={isFirstSlide
-            ? { backgroundColor: '#f7f7f5', color: '#87857f', border: '1px solid rgba(55,53,47,0.045)' }
-            : { backgroundColor: '#f7f7f5', color: '#37352f', border: '1px solid rgba(55,53,47,0.09)' }
+            ? { backgroundColor: '#252525', color: '#8b8a86', border: '1px solid rgba(255,255,255,0.047)' }
+            : { backgroundColor: '#252525', color: '#e3e2e0', border: '1px solid rgba(255,255,255,0.095)' }
           }
           onMouseEnter={e => { if (!isFirstSlide) e.currentTarget.style.borderColor = '#2383e2' }}
-          onMouseLeave={e => { if (!isFirstSlide) e.currentTarget.style.borderColor = 'rgba(55,53,47,0.09)' }}
+          onMouseLeave={e => { if (!isFirstSlide) e.currentTarget.style.borderColor = 'rgba(255,255,255,0.095)' }}
         >
           ← Back
         </button>
         <button
           onClick={handleNext}
-          className="px-8 py-2.5 text-[#37352f] rounded-lg font-medium text-sm transition-all"
+          className="px-8 py-2.5 text-[#e3e2e0] rounded-lg font-medium text-sm transition-all"
           style={{ backgroundColor: '#2383e2' }}
           onMouseEnter={e => e.currentTarget.style.backgroundColor = '#2383e2'}
           onMouseLeave={e => e.currentTarget.style.backgroundColor = '#2383e2'}

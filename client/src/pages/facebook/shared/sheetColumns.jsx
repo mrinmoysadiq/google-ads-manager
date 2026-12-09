@@ -88,7 +88,7 @@ export const customPatch = (row, key, value) => ({ custom_fields: { ...customOf(
 
 // ── sheet columns ───────────────────────────────────────────────────────────
 const DEFAULT_W = { text: 180, longtext: 260, number: 120, date: 130, select: 170, check: 100 }
-const HUES = ['#337ea9', '#337ea9', '#448361', '#cb912f', '#c14c8a', '#9065b0', '#448361', '#d9730d']
+const HUES = ['#529cca', '#529cca', '#529e72', '#ca9849', '#d15796', '#9d68d3', '#529e72', '#c77d48']
 const hue = (s = '') => HUES[[...s].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7) % HUES.length]
 
 export function OptionTag({ value }) {
@@ -102,7 +102,7 @@ function customSheetCol(col) {
   const base = { key: col.key, label: col.label, width: col.width || DEFAULT_W[col.type] || 180, custom: true }
   switch (col.type) {
     case 'number': return { ...base, type: 'text', numeric: true, render: r => <span style={{ fontVariantNumeric: 'tabular-nums' }}>{r[col.key]}</span> }
-    case 'date': return { ...base, type: 'date', render: r => <span style={{ color: '#5f5e5b' }}>{fmtDate(r[col.key])}</span> }
+    case 'date': return { ...base, type: 'date', render: r => <span style={{ color: '#a6a5a1' }}>{fmtDate(r[col.key])}</span> }
     case 'select': return { ...base, type: 'select', options: (col.options || []).map(v => ({ value: v, label: v })), render: r => <OptionTag value={r[col.key]} /> }
     case 'check': return { ...base, type: 'check' }
     case 'longtext': return { ...base, type: 'longtext' }

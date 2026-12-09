@@ -15,6 +15,7 @@ const blank = (seed = {}) => ({
   ad_account: seed.ad_account || null,
   title: '',
   details: '',
+  why: '',
   requested_by: '',
   added_date: todayLocal(),
   requested_date: todayLocal(),
@@ -29,6 +30,7 @@ const fromItem = i => ({
   ad_account: i.ad_account,
   title: i.title || '',
   details: i.details || '',
+  why: i.why || '',
   requested_by: i.requested_by || '',
   added_date: i.added_date || i.created_at?.slice(0, 10) || '',
   requested_date: i.requested_date || '',
@@ -46,7 +48,7 @@ function Segmented({ options, value, onChange }) {
         const on = value === o.value
         return (
           <button key={o.value} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.value)}
-            style={{ border: 'none', borderRadius: 6, padding: '8px 4px', fontSize: 14, fontWeight: on ? 600 : 500, cursor: 'pointer', background: on ? 'rgba(55,53,47,0.09)' : 'transparent', color: on ? (o.color && o.value !== 'normal' && o.value !== 'todo' ? o.color : C.text) : C.muted }}>
+            style={{ border: 'none', borderRadius: 6, padding: '8px 4px', fontSize: 14, fontWeight: on ? 600 : 500, cursor: 'pointer', background: on ? 'rgba(255,255,255,0.095)' : 'transparent', color: on ? (o.color && o.value !== 'normal' && o.value !== 'todo' ? o.color : C.text) : C.muted }}>
             {o.label}
           </button>
         )
@@ -138,8 +140,8 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
 
   return (
     <>
-      <div onClick={requestClose} style={{ position: 'fixed', inset: 0, background: 'rgba(15,15,15,0.099)', zIndex: 1000 }} />
-      <aside style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(560px, 100vw)', background: C.card, borderLeft: `1px solid ${C.borderStrong}`, zIndex: 1001, display: 'flex', flexDirection: 'column', boxShadow: '-16px 0 48px rgba(15,15,15,0.099)' }}>
+      <div onClick={requestClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.247)', zIndex: 1000 }} />
+      <aside style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(560px, 100vw)', background: C.card, borderLeft: `1px solid ${C.borderStrong}`, zIndex: 1001, display: 'flex', flexDirection: 'column', boxShadow: '-16px 0 48px rgba(0,0,0,0.247)' }}>
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 24px', borderBottom: `1px solid ${C.border}` }}>
           <div>
             <h2 style={{ margin: 0, color: C.text, fontSize: 19, fontWeight: 650 }}>{isEdit ? 'Action item' : 'New action item'}</h2>
@@ -152,9 +154,9 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
 
         <div style={{ flex: 1, overflowY: 'auto', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 22 }}>
           {isDone && (
-            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(68,131,97,0.08)', border: '1px solid rgba(68,131,97,0.25)', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'rgba(82,158,114,0.08)', border: '1px solid rgba(82,158,114,0.25)', display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, color: '#448361', fontSize: 14.5, fontWeight: 600 }}>Done{item.completed_at ? ` · ${fmtDate(item.completed_at.slice(0, 10))}` : ''}{item.completed_by ? ` by ${item.completed_by}` : ''}</p>
+                <p style={{ margin: 0, color: '#529e72', fontSize: 14.5, fontWeight: 600 }}>Done{item.completed_at ? ` · ${fmtDate(item.completed_at.slice(0, 10))}` : ''}{item.completed_by ? ` by ${item.completed_by}` : ''}</p>
                 <p style={{ margin: '3px 0 0', color: C.muted, fontSize: 13.5 }}>{item.change_log_id ? `Logged as a change${item.change_date ? ` on ${fmtDate(item.change_date)}` : ''}` : 'Closed without a change-log entry'}</p>
               </div>
               <button onClick={reopen} disabled={saving} style={btn.ghost}>Reopen</button>
@@ -171,13 +173,22 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
             <label style={labelStyle}>{L.label('title', 'What does the client want?')}</label>
             <input value={form.title} onChange={e => set('title', e.target.value)} autoFocus={!isEdit && !!form.ad_account}
               placeholder="e.g. Pause the summer promo campaign" style={inputStyle(!!error)} />
-            {error && <p style={{ color: '#d44c47', fontSize: 13.5, margin: '5px 0 0' }}>{error}</p>}
+            {error && <p style={{ color: '#df5452', fontSize: 13.5, margin: '5px 0 0' }}>{error}</p>}
           </div>
 
           {L.shows('details') && <div>
             <label style={labelStyle}>{L.label('details', 'Details')} <span style={{ color: C.faint }}>(optional)</span></label>
             <textarea rows={4} value={form.details} onChange={e => set('details', e.target.value)}
               placeholder="Details" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
+          </div>}
+
+          {L.shows('why') && <div>
+            <label style={labelStyle}>{L.label('why', 'Why')} <span style={{ color: C.faint }}>(optional)</span></label>
+            <textarea rows={2} value={form.why} onChange={e => set('why', e.target.value)}
+              placeholder="Why does the client want this?" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
+            <p style={{ margin: '4px 0 0', color: C.faint, fontSize: 12.5 }}>
+              {isDone && item.change_log_id ? 'Linked to the change log: editing it here also changes the logged change’s Why.' : 'Becomes the Why of the change logged when this is marked done.'}
+            </p>
           </div>}
 
           {(L.shows('added_date') || L.shows('requested_date') || L.shows('due_date')) && (
@@ -232,12 +243,12 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
           </button>
         </div>
 
-        <footer style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 24px', borderTop: `1px solid ${C.border}`, background: 'rgba(15,15,15,0.033)', flexWrap: 'wrap' }}>
+        <footer style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 24px', borderTop: `1px solid ${C.border}`, background: 'rgba(0,0,0,0.083)', flexWrap: 'wrap' }}>
           {isEdit
-            ? <button onClick={remove} style={{ ...btn.ghost, color: '#d44c47', marginRight: 'auto' }}>Delete</button>
+            ? <button onClick={remove} style={{ ...btn.ghost, color: '#df5452', marginRight: 'auto' }}>Delete</button>
             : <span style={{ marginRight: 'auto' }} />}
           {!isEdit && <button onClick={() => save(true)} disabled={saving} style={btn.ghost}>Save & add another</button>}
-          {isEdit && !isDone && <button onClick={markDone} disabled={saving} style={{ ...btn.ghost, color: '#448361' }}>✓ Mark done</button>}
+          {isEdit && !isDone && <button onClick={markDone} disabled={saving} style={{ ...btn.ghost, color: '#529e72' }}>✓ Mark done</button>}
           <button onClick={() => save(false)} disabled={saving || (isEdit && !dirty)} style={{ ...btn.primary, opacity: saving || (isEdit && !dirty) ? 0.55 : 1 }}>
             {saving ? 'Saving…' : isEdit ? 'Save' : 'Add action item'}
           </button>

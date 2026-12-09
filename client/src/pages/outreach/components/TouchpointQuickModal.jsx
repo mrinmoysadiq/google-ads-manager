@@ -7,7 +7,7 @@ import toast from 'react-hot-toast'
 import DateInput from '../../../components/DateInput'
 
 const inputClass =
-  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#2a2a2a] border border-white/10 text-[#c5c1b9] focus:border-[#575ECF] transition-colors'
+  'w-full rounded-lg px-3 py-2 text-sm focus:outline-none bg-[#252525] border border-white/10 text-[#e3e2e0] focus:border-[#575ECF] transition-colors'
 
 const DEFAULT_FOLLOWUP_DAYS = 3
 
@@ -37,7 +37,7 @@ export default function TouchpointQuickModal({ touchpointNumber, initialData, on
     marginBottom: '4px',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
-    color: hasError ? '#ef4444' : '#8a8680',
+    color: hasError ? '#ef4444' : '#a6a5a1',
   })
 
   const handleSave = async () => {
@@ -76,7 +76,7 @@ export default function TouchpointQuickModal({ touchpointNumber, initialData, on
     >
       <div
         style={{
-          backgroundColor: '#242424',
+          backgroundColor: '#202020',
           border: '1px solid rgba(255,255,255,0.1)',
           borderRadius: '14px',
           padding: '28px 28px 24px',
@@ -90,16 +90,16 @@ export default function TouchpointQuickModal({ touchpointNumber, initialData, on
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '20px' }}>
           <div>
-            <h3 style={{ color: '#c5c1b9', fontSize: '16px', fontWeight: 700, margin: 0 }}>
+            <h3 style={{ color: '#e3e2e0', fontSize: '16px', fontWeight: 700, margin: 0 }}>
               Log Touchpoint {touchpointNumber}
             </h3>
-            <p style={{ color: '#8a8680', fontSize: '12px', marginTop: '4px' }}>
+            <p style={{ color: '#a6a5a1', fontSize: '12px', marginTop: '4px' }}>
               Fill in the details — this will be saved to the touchpoint and the stage will update.
             </p>
           </div>
           <button
             onClick={onClose}
-            style={{ background: 'none', border: 'none', color: '#8a8680', fontSize: '20px', cursor: 'pointer', lineHeight: 1, padding: '2px 6px', flexShrink: 0 }}
+            style={{ background: 'none', border: 'none', color: '#a6a5a1', fontSize: '20px', cursor: 'pointer', lineHeight: 1, padding: '2px 6px', flexShrink: 0 }}
           >✕</button>
         </div>
 
@@ -131,7 +131,7 @@ export default function TouchpointQuickModal({ touchpointNumber, initialData, on
           {/* Message — this or Notes is required */}
           <div>
             <label style={labelStyle(errors.message_body)}>
-              Message <span style={{ color: '#555', fontSize: '10px', textTransform: 'none', letterSpacing: 0 }}>(or a note below)</span>
+              Message <span style={{ color: '#8b8a86', fontSize: '10px', textTransform: 'none', letterSpacing: 0 }}>(or a note below)</span>
             </label>
             <textarea
               className={inputClass}
@@ -149,7 +149,7 @@ export default function TouchpointQuickModal({ touchpointNumber, initialData, on
           {/* Loom URL — optional */}
           <div>
             <label style={labelStyle(false)}>
-              Loom URL <span style={{ color: '#555', fontSize: '10px', textTransform: 'none', letterSpacing: 0 }}>(optional)</span>
+              Loom URL <span style={{ color: '#8b8a86', fontSize: '10px', textTransform: 'none', letterSpacing: 0 }}>(optional)</span>
             </label>
             <input
               type="text"
@@ -195,7 +195,7 @@ export default function TouchpointQuickModal({ touchpointNumber, initialData, on
             onClick={onClose}
             style={{
               backgroundColor: 'rgba(255,255,255,0.06)',
-              color: '#8a8680',
+              color: '#a6a5a1',
               border: '1px solid rgba(255,255,255,0.08)',
               borderRadius: '7px',
               padding: '9px 20px',

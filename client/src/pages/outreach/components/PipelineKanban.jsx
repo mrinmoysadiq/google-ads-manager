@@ -29,7 +29,7 @@ function writeLS(key, value) {
 
 function SkeletonCard() {
   return (
-    <div className="rounded-lg p-3 animate-pulse" style={{ backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.06)' }}>
+    <div className="rounded-lg p-3 animate-pulse" style={{ backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.06)' }}>
       <div className="h-3 rounded mb-2" style={{ backgroundColor: '#333', width: '70%' }} />
       <div className="h-2.5 rounded mb-3" style={{ backgroundColor: '#2d2d2d', width: '50%' }} />
       <div className="h-2 rounded" style={{ backgroundColor: '#2d2d2d', width: '40%' }} />
@@ -66,16 +66,16 @@ function SortMenu({ sort, setSort }) {
       >
         <SortIcon />
         Sort: {current.label}
-        <span style={{ color: '#8a8680' }}>▾</span>
+        <span style={{ color: '#a6a5a1' }}>▾</span>
       </button>
       {open && (
         <div
           role="menu"
           aria-label="Sort cards"
           className="absolute left-0 top-full mt-1.5 z-[60] w-72 rounded-xl p-1"
-          style={{ backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 16px 40px rgba(0,0,0,0.5)' }}
+          style={{ backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 16px 40px rgba(0,0,0,0.5)' }}
         >
-          <p className="text-[10px] uppercase tracking-wide font-semibold px-2.5 pt-2 pb-1" style={{ color: '#8a8680' }}>Order cards in each column by</p>
+          <p className="text-[10px] uppercase tracking-wide font-semibold px-2.5 pt-2 pb-1" style={{ color: '#a6a5a1' }}>Order cards in each column by</p>
           {SORTS.map(s => {
             const active = s.key === sort
             return (
@@ -91,7 +91,7 @@ function SortMenu({ sort, setSort }) {
                 <span className="w-3 shrink-0 text-xs mt-px" style={{ color: '#575ECF' }}>{active ? '✓' : ''}</span>
                 <span className="min-w-0">
                   <span className="block text-[13px] font-medium" style={{ color: '#e8e5df' }}>{s.label}</span>
-                  {s.hint && <span className="block text-[11px] mt-0.5" style={{ color: '#8a8680' }}>{s.hint}</span>}
+                  {s.hint && <span className="block text-[11px] mt-0.5" style={{ color: '#a6a5a1' }}>{s.hint}</span>}
                 </span>
               </button>
             )
@@ -108,7 +108,7 @@ function Toolbar({ focus, setFocus, counts, sort, setSort, compact, setCompact }
       <div className="flex flex-wrap items-center gap-2">
         <SortMenu sort={sort} setSort={setSort} />
         {sort === 'manual' && (
-          <span className="text-[11px]" style={{ color: '#8a8680' }}>Drag cards to arrange them</span>
+          <span className="text-[11px]" style={{ color: '#a6a5a1' }}>Drag cards to arrange them</span>
         )}
         <div className="flex rounded-lg overflow-hidden" style={{ border: '1px solid rgba(255,255,255,0.1)' }} role="group" aria-label="Card density">
           {[[false, 'Detailed'], [true, 'Compact']].map(([value, label]) => (
@@ -118,7 +118,7 @@ function Toolbar({ focus, setFocus, counts, sort, setSort, compact, setCompact }
               onClick={() => setCompact(value)}
               aria-pressed={compact === value}
               className="px-2.5 py-1.5 text-xs font-medium"
-              style={compact === value ? { backgroundColor: 'rgba(87,94,207,0.35)', color: '#fff' } : { color: '#8a8680' }}
+              style={compact === value ? { backgroundColor: 'rgba(87,94,207,0.35)', color: '#fff' } : { color: '#a6a5a1' }}
             >
               {label}
             </button>
@@ -140,7 +140,7 @@ function Toolbar({ focus, setFocus, counts, sort, setSort, compact, setCompact }
               aria-pressed={active}
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors"
               style={{
-                color: active ? '#fff' : n === 0 && f.key !== 'all' ? '#555' : '#c5c1b9',
+                color: active ? '#fff' : n === 0 && f.key !== 'all' ? '#8b8a86' : '#e3e2e0',
                 backgroundColor: active ? tone : 'rgba(255,255,255,0.04)',
                 border: `1px solid ${active ? tone : 'rgba(255,255,255,0.08)'}`,
               }}
@@ -207,7 +207,7 @@ function Rail({ column, isDragTarget, drop, onExpand }) {
         border: `1px solid ${isDragTarget ? 'rgba(87,94,207,0.5)' : 'rgba(255,255,255,0.06)'}`,
       }}
     >
-      <span className="text-xs font-bold" style={{ color: column.items.length ? '#c5c1b9' : '#555' }}>{column.items.length}</span>
+      <span className="text-xs font-bold" style={{ color: column.items.length ? '#e3e2e0' : '#8b8a86' }}>{column.items.length}</span>
       {column.overdue > 0 && <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#ef4444' }} title={`${column.overdue} overdue`} />}
       <span
         className="text-xs font-semibold whitespace-nowrap"
@@ -237,7 +237,7 @@ function Column({ column, isDragTarget, showDropBox, drop, onCollapse, children,
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: column.color.dot }} />
             <span className="text-xs font-semibold truncate" style={{ color: column.color.color }}>{column.label}</span>
-            <span className="text-xs font-bold" style={{ color: '#8a8680' }}>{column.items.length}</span>
+            <span className="text-xs font-bold" style={{ color: '#a6a5a1' }}>{column.items.length}</span>
           </div>
           {onCollapse && (
             <button
@@ -246,14 +246,14 @@ function Column({ column, isDragTarget, showDropBox, drop, onCollapse, children,
               title="Fold this column"
               aria-label={`Fold ${column.label}`}
               className="w-6 h-6 inline-flex items-center justify-center rounded-md hover:bg-white/10"
-              style={{ color: '#8a8680' }}
+              style={{ color: '#a6a5a1' }}
             >
               <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
             </button>
           )}
         </div>
         {(column.overdue > 0 || column.dueToday > 0 || column.missing) && (
-          <p className="text-[11px] mt-1" style={{ color: '#8a8680' }}>
+          <p className="text-[11px] mt-1" style={{ color: '#a6a5a1' }}>
             {column.missing && <span style={{ color: '#f59e0b' }}>Stage renamed or removed — move these on</span>}
             {column.overdue > 0 && <span style={{ color: '#ef4444' }}>{column.overdue} overdue</span>}
             {column.overdue > 0 && column.dueToday > 0 && ' · '}
@@ -404,8 +404,8 @@ export default function PipelineKanban({
             return (
               <section key={phase.key} aria-label={phase.label}>
                 <div className="flex items-baseline gap-2 px-1 mb-2">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: '#8a8680' }}>{phase.label}</h3>
-                  <span className="text-[11px]" style={{ color: '#555' }}>{total}</span>
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: '#a6a5a1' }}>{phase.label}</h3>
+                  <span className="text-[11px]" style={{ color: '#8b8a86' }}>{total}</span>
                 </div>
                 <div className="flex gap-2 items-start">
                   {phase.columns.map(column => {
@@ -444,7 +444,7 @@ export default function PipelineKanban({
                             type="button"
                             onClick={() => setShown(prev => ({ ...prev, [column.key]: limit + PAGE }))}
                             className="w-full rounded-lg py-2 text-xs font-medium hover:bg-white/[0.06]"
-                            style={{ color: '#8a8680', border: '1px dashed rgba(255,255,255,0.1)' }}
+                            style={{ color: '#a6a5a1', border: '1px dashed rgba(255,255,255,0.1)' }}
                           >
                             Show {Math.min(PAGE, hidden)} more of {hidden}
                           </button>

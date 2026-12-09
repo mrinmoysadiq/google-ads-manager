@@ -24,12 +24,12 @@ const LS_SPECIALIST_KEY = 'linkedin_specialist'
 const LS_VIEW_KEY = 'linkedin_view'
 
 const selectStyles = {
-  control: (base, { isFocused }) => ({ ...base, backgroundColor: '#2a2a2a', borderColor: isFocused ? '#0a66c2' : 'rgba(255,255,255,0.1)', boxShadow: 'none', '&:hover': { borderColor: '#0a66c2' }, minHeight: '38px', fontSize: '13px' }),
-  menu: (base) => ({ ...base, backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', zIndex: 100 }),
-  option: (base, { isSelected, isFocused }) => ({ ...base, backgroundColor: isSelected ? '#0a66c2' : isFocused ? 'rgba(10,102,194,0.15)' : 'transparent', color: '#c5c1b9', cursor: 'pointer' }),
-  singleValue: (base) => ({ ...base, color: '#c5c1b9' }),
-  placeholder: (base) => ({ ...base, color: '#8a8680' }),
-  input: (base) => ({ ...base, color: '#c5c1b9' }),
+  control: (base, { isFocused }) => ({ ...base, backgroundColor: '#252525', borderColor: isFocused ? '#0a66c2' : 'rgba(255,255,255,0.1)', boxShadow: 'none', '&:hover': { borderColor: '#0a66c2' }, minHeight: '38px', fontSize: '13px' }),
+  menu: (base) => ({ ...base, backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', zIndex: 100 }),
+  option: (base, { isSelected, isFocused }) => ({ ...base, backgroundColor: isSelected ? '#0a66c2' : isFocused ? 'rgba(10,102,194,0.15)' : 'transparent', color: '#e3e2e0', cursor: 'pointer' }),
+  singleValue: (base) => ({ ...base, color: '#e3e2e0' }),
+  placeholder: (base) => ({ ...base, color: '#a6a5a1' }),
+  input: (base) => ({ ...base, color: '#e3e2e0' }),
 }
 
 export default function LinkedInHome() {
@@ -283,19 +283,19 @@ export default function LinkedInHome() {
   const showSpecialistColumn = !selectedSpecialist
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b]">
+    <div className="min-h-screen bg-[#191919]">
       <div className="max-w-screen-xl mx-auto px-4 py-6">
 
         {/* Page header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-[#c5c1b9]">LinkedIn Reach Out Tracker</h1>
-              <Link to="/outreach" className="text-xs font-medium px-2 py-1 rounded-md transition-colors" style={{ color: '#8a8680', backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <h1 className="text-2xl font-bold text-[#e3e2e0]">LinkedIn Reach Out Tracker</h1>
+              <Link to="/outreach" className="text-xs font-medium px-2 py-1 rounded-md transition-colors" style={{ color: '#a6a5a1', backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
                 ← Outreach CRM
               </Link>
             </div>
-            <p className="text-[#8a8680] text-sm mt-0.5">Track LinkedIn engagement and connection outreach.</p>
+            <p className="text-[#a6a5a1] text-sm mt-0.5">Track LinkedIn engagement and connection outreach.</p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -324,10 +324,10 @@ export default function LinkedInHome() {
             <Link
               to="/outreach/linkedin/admin"
               className="p-2 rounded-lg transition-colors"
-              style={{ color: '#8a8680', backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
+              style={{ color: '#a6a5a1', backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
               title="Admin settings"
-              onMouseEnter={e => e.currentTarget.style.color = '#c5c1b9'}
-              onMouseLeave={e => e.currentTarget.style.color = '#8a8680'}
+              onMouseEnter={e => e.currentTarget.style.color = '#e3e2e0'}
+              onMouseLeave={e => e.currentTarget.style.color = '#a6a5a1'}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             </Link>
@@ -341,7 +341,7 @@ export default function LinkedInHome() {
               key={key}
               onClick={() => setTab(key)}
               className="px-4 py-2.5 text-sm font-medium transition-colors -mb-px"
-              style={tab === key ? { color: '#0a66c2', borderBottom: '2px solid #0a66c2' } : { color: '#8a8680', borderBottom: '2px solid transparent' }}
+              style={tab === key ? { color: '#0a66c2', borderBottom: '2px solid #0a66c2' } : { color: '#a6a5a1', borderBottom: '2px solid transparent' }}
             >
               {label}
             </button>
@@ -355,7 +355,7 @@ export default function LinkedInHome() {
                     key={mode}
                     onClick={() => handleViewMode(mode)}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors"
-                    style={viewMode === mode ? { backgroundColor: '#0a66c2', color: '#fff' } : { backgroundColor: 'transparent', color: '#8a8680' }}
+                    style={viewMode === mode ? { backgroundColor: '#0a66c2', color: '#fff' } : { backgroundColor: 'transparent', color: '#a6a5a1' }}
                   >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={iconPath} /></svg>
                     {label}
@@ -372,7 +372,7 @@ export default function LinkedInHome() {
             <div style={{ marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <div style={{ position: 'relative', maxWidth: 560, flex: '1 1 320px' }}>
-                  <svg style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: searchInput ? '#0a66c2' : '#8a8680', transition: 'color 0.15s' }} width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: searchInput ? '#0a66c2' : '#a6a5a1', transition: 'color 0.15s' }} width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
                   </svg>
                   <input
@@ -381,13 +381,13 @@ export default function LinkedInHome() {
                     value={searchInput}
                     onChange={e => setSearchInput(e.target.value)}
                     placeholder="Search by lead name, company, job title…"
-                    style={{ width: '100%', boxSizing: 'border-box', paddingLeft: 38, paddingRight: searchInput ? 36 : 14, paddingTop: 9, paddingBottom: 9, backgroundColor: '#242424', border: `1px solid ${searchInput ? '#0a66c2' : 'rgba(255,255,255,0.1)'}`, borderRadius: 10, color: '#c5c1b9', fontSize: '0.875rem', outline: 'none', transition: 'border-color 0.15s' }}
+                    style={{ width: '100%', boxSizing: 'border-box', paddingLeft: 38, paddingRight: searchInput ? 36 : 14, paddingTop: 9, paddingBottom: 9, backgroundColor: '#202020', border: `1px solid ${searchInput ? '#0a66c2' : 'rgba(255,255,255,0.1)'}`, borderRadius: 10, color: '#e3e2e0', fontSize: '0.875rem', outline: 'none', transition: 'border-color 0.15s' }}
                     onFocus={e => { e.target.style.borderColor = '#0a66c2'; e.target.previousSibling && (e.target.previousSibling.style.color = '#0a66c2') }}
                     onBlur={e => { if (!searchInput) e.target.style.borderColor = 'rgba(255,255,255,0.1)' }}
                     onKeyDown={e => e.key === 'Escape' && (setSearchInput(''), e.target.blur())}
                   />
                   {searchInput && (
-                    <button onClick={() => { setSearchInput(''); searchRef.current?.focus() }} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '50%', width: 18, height: 18, cursor: 'pointer', color: '#8a8680', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', lineHeight: 1 }} title="Clear search">✕</button>
+                    <button onClick={() => { setSearchInput(''); searchRef.current?.focus() }} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '50%', width: 18, height: 18, cursor: 'pointer', color: '#a6a5a1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem', lineHeight: 1 }} title="Clear search">✕</button>
                   )}
                 </div>
 
@@ -396,8 +396,8 @@ export default function LinkedInHome() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 6, padding: '9px 16px', borderRadius: 10,
                     border: `1px solid ${filters.hot ? 'rgba(245,158,11,0.5)' : 'rgba(255,255,255,0.1)'}`,
-                    backgroundColor: filters.hot ? 'rgba(245,158,11,0.15)' : '#242424',
-                    color: filters.hot ? '#f59e0b' : '#8a8680', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
+                    backgroundColor: filters.hot ? 'rgba(245,158,11,0.15)' : '#202020',
+                    color: filters.hot ? '#f59e0b' : '#a6a5a1', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
                   }}
                   title={filters.hot ? 'Showing hot leads only — click to show all' : 'Show only hot leads'}
                 >
@@ -410,8 +410,8 @@ export default function LinkedInHome() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 6, padding: '9px 16px', borderRadius: 10,
                     border: `1px solid ${filters.unread ? 'rgba(249,115,22,0.5)' : 'rgba(255,255,255,0.1)'}`,
-                    backgroundColor: filters.unread ? 'rgba(249,115,22,0.15)' : '#242424',
-                    color: filters.unread ? '#f97316' : '#8a8680', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
+                    backgroundColor: filters.unread ? 'rgba(249,115,22,0.15)' : '#202020',
+                    color: filters.unread ? '#f97316' : '#a6a5a1', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
                   }}
                   title={filters.unread ? 'Showing leads with unread comments only — click to show all' : 'Show only leads with unread comments'}
                 >
@@ -429,7 +429,7 @@ export default function LinkedInHome() {
                 />
               </div>
               {filters.search && (
-                <p style={{ color: '#8a8680', fontSize: '0.75rem', marginTop: 6, marginLeft: 2 }}>
+                <p style={{ color: '#a6a5a1', fontSize: '0.75rem', marginTop: 6, marginLeft: 2 }}>
                   {loading ? 'Searching…' : `${pagination.total} result${pagination.total !== 1 ? 's' : ''} for "${filters.search}"`}
                 </p>
               )}

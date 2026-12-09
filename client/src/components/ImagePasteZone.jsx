@@ -88,7 +88,7 @@ export function ImageLightbox({ src, onClose }) {
         <button
           onClick={onClose}
           style={{
-            backgroundColor: 'rgba(255,255,255,0.1)', color: '#c5c1b9', border: 'none',
+            backgroundColor: 'rgba(255,255,255,0.1)', color: '#e3e2e0', border: 'none',
             borderRadius: '8px', padding: '8px 18px', fontSize: '13px',
             cursor: 'pointer',
           }}
@@ -110,7 +110,7 @@ export function ImageLightbox({ src, onClose }) {
           display: 'block',
         }}
       />
-      <p style={{ color: '#555', fontSize: '12px', margin: 0 }}>Click outside or press Esc to close</p>
+      <p style={{ color: '#8b8a86', fontSize: '12px', margin: 0 }}>Click outside or press Esc to close</p>
     </div>,
     document.body
   )
@@ -198,7 +198,7 @@ export default function ImagePasteZone({ value, onChange, accentColor = '#575ECF
         borderRadius: '8px',
         padding: '20px',
         textAlign: 'center',
-        color: focused ? '#8a8680' : '#555',
+        color: focused ? '#a6a5a1' : '#8b8a86',
         fontSize: '12px',
         cursor: 'pointer',
         backgroundColor: focused ? `${accentColor}0d` : 'rgba(255,255,255,0.02)',

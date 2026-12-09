@@ -3,7 +3,7 @@ import Select from 'react-select'
 import ConnectionStatusBadge from './ConnectionStatusBadge'
 
 const STATUS_COLORS = {
-  'Identified':                { bg: 'rgba(138,134,128,0.15)', color: '#8a8680' },
+  'Identified':                { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1' },
   'Connection Request Sent':   { bg: 'rgba(10,102,194,0.15)',  color: '#0a66c2' },
   'Connected':                 { bg: 'rgba(59,130,246,0.15)',  color: '#3b82f6' },
   'Engaging (Warming Up)':     { bg: 'rgba(245,158,11,0.15)',  color: '#f59e0b' },
@@ -20,7 +20,7 @@ const STATUS_COLORS = {
   'Disqualified':              { bg: 'rgba(55,65,81,0.2)',     color: '#6b7280' },
 }
 
-const DEFAULT_STATUS_COLOR = { bg: 'rgba(138,134,128,0.15)', color: '#8a8680' }
+const DEFAULT_STATUS_COLOR = { bg: 'rgba(138,134,128,0.15)', color: '#a6a5a1' }
 function getStatusColor(status) { return STATUS_COLORS[status] || DEFAULT_STATUS_COLOR }
 
 function ChatIcon({ size = 10 }) {
@@ -32,18 +32,18 @@ function ChatIcon({ size = 10 }) {
 }
 
 const selectStyles = {
-  control: (base, state) => ({ ...base, background: '#2a2a2a', borderColor: state.isFocused ? '#0a66c2' : 'rgba(255,255,255,0.08)', boxShadow: 'none', minHeight: 36, fontSize: 13, '&:hover': { borderColor: 'rgba(255,255,255,0.2)' } }),
-  menu: (base) => ({ ...base, background: '#2a2a2a', border: '1px solid rgba(255,255,255,0.08)', zIndex: 50 }),
-  option: (base, state) => ({ ...base, background: state.isSelected ? '#0a66c2' : state.isFocused ? 'rgba(255,255,255,0.05)' : 'transparent', color: state.isSelected ? '#fff' : '#c5c1b9', fontSize: 13, cursor: 'pointer' }),
+  control: (base, state) => ({ ...base, background: '#252525', borderColor: state.isFocused ? '#0a66c2' : 'rgba(255,255,255,0.08)', boxShadow: 'none', minHeight: 36, fontSize: 13, '&:hover': { borderColor: 'rgba(255,255,255,0.2)' } }),
+  menu: (base) => ({ ...base, background: '#252525', border: '1px solid rgba(255,255,255,0.08)', zIndex: 50 }),
+  option: (base, state) => ({ ...base, background: state.isSelected ? '#0a66c2' : state.isFocused ? 'rgba(255,255,255,0.05)' : 'transparent', color: state.isSelected ? '#fff' : '#e3e2e0', fontSize: 13, cursor: 'pointer' }),
   multiValue: (base) => ({ ...base, background: 'rgba(10,102,194,0.2)', borderRadius: 4 }),
-  multiValueLabel: (base) => ({ ...base, color: '#c5c1b9', fontSize: 12 }),
-  multiValueRemove: (base) => ({ ...base, color: '#8a8680', ':hover': { background: 'rgba(255,255,255,0.1)', color: '#fff' } }),
-  singleValue: (base) => ({ ...base, color: '#c5c1b9' }),
-  placeholder: (base) => ({ ...base, color: '#8a8680', fontSize: 13 }),
-  input: (base) => ({ ...base, color: '#c5c1b9' }),
+  multiValueLabel: (base) => ({ ...base, color: '#e3e2e0', fontSize: 12 }),
+  multiValueRemove: (base) => ({ ...base, color: '#a6a5a1', ':hover': { background: 'rgba(255,255,255,0.1)', color: '#fff' } }),
+  singleValue: (base) => ({ ...base, color: '#e3e2e0' }),
+  placeholder: (base) => ({ ...base, color: '#a6a5a1', fontSize: 13 }),
+  input: (base) => ({ ...base, color: '#e3e2e0' }),
   indicatorSeparator: () => ({ display: 'none' }),
-  dropdownIndicator: (base) => ({ ...base, color: '#8a8680', padding: '0 6px' }),
-  clearIndicator: (base) => ({ ...base, color: '#8a8680', padding: '0 4px' }),
+  dropdownIndicator: (base) => ({ ...base, color: '#a6a5a1', padding: '0 6px' }),
+  clearIndicator: (base) => ({ ...base, color: '#a6a5a1', padding: '0 4px' }),
 }
 
 function StatusDropdown({ currentStatus, leadId, stageNames, onStatusChange, onClose }) {
@@ -55,7 +55,7 @@ function StatusDropdown({ currentStatus, leadId, stageNames, onStatusChange, onC
   }, [onClose])
 
   return (
-    <div ref={ref} style={{ position: 'absolute', top: '100%', left: 0, zIndex: 999, background: '#242424', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: 4, minWidth: 220, maxHeight: 320, overflowY: 'auto', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }} onClick={e => e.stopPropagation()}>
+    <div ref={ref} style={{ position: 'absolute', top: '100%', left: 0, zIndex: 999, background: '#202020', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: 4, minWidth: 220, maxHeight: 320, overflowY: 'auto', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }} onClick={e => e.stopPropagation()}>
       {stageNames.map(s => {
         const { color } = getStatusColor(s)
         const isActive = s === currentStatus
@@ -66,7 +66,7 @@ function StatusDropdown({ currentStatus, leadId, stageNames, onStatusChange, onC
             onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = 'transparent' }}
           >
             <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} />
-            <span style={{ fontSize: 12, color: isActive ? '#fff' : '#c5c1b9' }}>{s}</span>
+            <span style={{ fontSize: 12, color: isActive ? '#fff' : '#e3e2e0' }}>{s}</span>
             {isActive && <span style={{ marginLeft: 'auto', fontSize: 11, color }}>✓</span>}
           </div>
         )
@@ -89,8 +89,8 @@ export default function LinkedInTable({
   const selectedStatuses = (filters.status || '').split(',').filter(Boolean)
   const selectedStatusOptions = statusOptions.filter(o => selectedStatuses.includes(o.value))
 
-  const thStyle = { textAlign: 'left', padding: '10px 12px', fontSize: 11, fontWeight: 600, color: '#8a8680', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid rgba(255,255,255,0.08)', whiteSpace: 'nowrap' }
-  const tdStyle = { padding: '10px 12px', fontSize: 13, color: '#c5c1b9', borderBottom: '1px solid rgba(255,255,255,0.04)', verticalAlign: 'middle' }
+  const thStyle = { textAlign: 'left', padding: '10px 12px', fontSize: 11, fontWeight: 600, color: '#a6a5a1', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid rgba(255,255,255,0.08)', whiteSpace: 'nowrap' }
+  const tdStyle = { padding: '10px 12px', fontSize: 13, color: '#e3e2e0', borderBottom: '1px solid rgba(255,255,255,0.04)', verticalAlign: 'middle' }
 
   const hasActiveFilters = filters.status || filters.search
 
@@ -112,7 +112,7 @@ export default function LinkedInTable({
           />
         </div>
         {hasActiveFilters && (
-          <button onClick={clearFilters} className="px-3 py-1.5 rounded-lg text-xs font-medium" style={{ color: '#8a8680', backgroundColor: 'transparent' }}>
+          <button onClick={clearFilters} className="px-3 py-1.5 rounded-lg text-xs font-medium" style={{ color: '#a6a5a1', backgroundColor: 'transparent' }}>
             Clear filters
           </button>
         )}
@@ -135,10 +135,10 @@ export default function LinkedInTable({
             <tbody>
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i}><td colSpan={showSpecialistColumn ? 6 : 5} style={{ ...tdStyle, textAlign: 'center', color: '#555' }}>Loading…</td></tr>
+                  <tr key={i}><td colSpan={showSpecialistColumn ? 6 : 5} style={{ ...tdStyle, textAlign: 'center', color: '#8b8a86' }}>Loading…</td></tr>
                 ))
               ) : leads.length === 0 ? (
-                <tr><td colSpan={showSpecialistColumn ? 6 : 5} style={{ ...tdStyle, textAlign: 'center', color: '#555', padding: '32px 12px' }}>No leads found</td></tr>
+                <tr><td colSpan={showSpecialistColumn ? 6 : 5} style={{ ...tdStyle, textAlign: 'center', color: '#8b8a86', padding: '32px 12px' }}>No leads found</td></tr>
               ) : (
                 leads.map(lead => {
                   const sc = getStatusColor(lead.status)
@@ -185,9 +185,9 @@ export default function LinkedInTable({
                         <button
                           onClick={() => onViewLog(lead.id, lead.lead_name)}
                           className="flex items-center gap-1.5 text-xs font-medium"
-                          style={{ padding: '5px 12px', borderRadius: 7, backgroundColor: 'rgba(255,255,255,0.04)', color: '#8a8680', border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer' }}
+                          style={{ padding: '5px 12px', borderRadius: 7, backgroundColor: 'rgba(255,255,255,0.04)', color: '#a6a5a1', border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer' }}
                           onMouseEnter={e => { e.currentTarget.style.color = '#0a66c2'; e.currentTarget.style.borderColor = 'rgba(10,102,194,0.3)' }}
-                          onMouseLeave={e => { e.currentTarget.style.color = '#8a8680'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)' }}
+                          onMouseLeave={e => { e.currentTarget.style.color = '#a6a5a1'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)' }}
                           title="View engagement history"
                         >
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -209,7 +209,7 @@ export default function LinkedInTable({
       {/* Pagination */}
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-between mt-4">
-          <span style={{ color: '#8a8680', fontSize: 12 }}>
+          <span style={{ color: '#a6a5a1', fontSize: 12 }}>
             Page {pagination.page} of {pagination.totalPages} · {pagination.total} lead{pagination.total !== 1 ? 's' : ''}
           </span>
           <div className="flex gap-2">
@@ -217,13 +217,13 @@ export default function LinkedInTable({
               onClick={() => onPageChange(pagination.page - 1)}
               disabled={pagination.page <= 1}
               className="px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-30"
-              style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#c5c1b9', border: '1px solid rgba(255,255,255,0.08)' }}
+              style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#e3e2e0', border: '1px solid rgba(255,255,255,0.08)' }}
             >Prev</button>
             <button
               onClick={() => onPageChange(pagination.page + 1)}
               disabled={pagination.page >= pagination.totalPages}
               className="px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-30"
-              style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#c5c1b9', border: '1px solid rgba(255,255,255,0.08)' }}
+              style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#e3e2e0', border: '1px solid rgba(255,255,255,0.08)' }}
             >Next</button>
           </div>
         </div>

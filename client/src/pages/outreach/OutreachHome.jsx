@@ -18,12 +18,12 @@ const LS_SPECIALIST_KEY = 'outreach_specialist'
 const LS_VIEW_KEY = 'outreach_view'
 
 const selectStyles = {
-  control: (base, { isFocused }) => ({ ...base, backgroundColor: '#2a2a2a', borderColor: isFocused ? '#575ECF' : 'rgba(255,255,255,0.1)', boxShadow: 'none', '&:hover': { borderColor: '#575ECF' }, minHeight: '38px', fontSize: '13px' }),
-  menu: (base) => ({ ...base, backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', zIndex: 100 }),
-  option: (base, { isSelected, isFocused }) => ({ ...base, backgroundColor: isSelected ? '#575ECF' : isFocused ? 'rgba(87,94,207,0.15)' : 'transparent', color: '#c5c1b9', cursor: 'pointer' }),
-  singleValue: (base) => ({ ...base, color: '#c5c1b9' }),
-  placeholder: (base) => ({ ...base, color: '#8a8680' }),
-  input: (base) => ({ ...base, color: '#c5c1b9' }),
+  control: (base, { isFocused }) => ({ ...base, backgroundColor: '#252525', borderColor: isFocused ? '#575ECF' : 'rgba(255,255,255,0.1)', boxShadow: 'none', '&:hover': { borderColor: '#575ECF' }, minHeight: '38px', fontSize: '13px' }),
+  menu: (base) => ({ ...base, backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', zIndex: 100 }),
+  option: (base, { isSelected, isFocused }) => ({ ...base, backgroundColor: isSelected ? '#575ECF' : isFocused ? 'rgba(87,94,207,0.15)' : 'transparent', color: '#e3e2e0', cursor: 'pointer' }),
+  singleValue: (base) => ({ ...base, color: '#e3e2e0' }),
+  placeholder: (base) => ({ ...base, color: '#a6a5a1' }),
+  input: (base) => ({ ...base, color: '#e3e2e0' }),
 }
 
 export default function OutreachHome() {
@@ -301,19 +301,19 @@ export default function OutreachHome() {
   const showSpecialistColumn = !selectedSpecialistId
 
   return (
-    <div className="min-h-screen bg-[#1b1b1b]">
+    <div className="min-h-screen bg-[#191919]">
       <div className={`${tab === 'pipeline' && viewMode === 'kanban' ? 'max-w-none' : 'max-w-screen-xl'} mx-auto px-4 py-6`}>
 
         {/* Page header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-[#c5c1b9]">Cold Reach Out</h1>
-              <Link to="/outreach" className="text-xs font-medium px-2 py-1 rounded-md transition-colors" style={{ color: '#8a8680', backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
+              <h1 className="text-2xl font-bold text-[#e3e2e0]">Cold Reach Out</h1>
+              <Link to="/outreach" className="text-xs font-medium px-2 py-1 rounded-md transition-colors" style={{ color: '#a6a5a1', backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
                 ← Outreach CRM
               </Link>
             </div>
-            <p className="text-[#8a8680] text-sm mt-0.5">Manage your outreach pipeline and track prospects.</p>
+            <p className="text-[#a6a5a1] text-sm mt-0.5">Manage your outreach pipeline and track prospects.</p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -356,10 +356,10 @@ export default function OutreachHome() {
             {isAdmin() && <Link
               to="/outreach/admin"
               className="p-2 rounded-lg transition-colors"
-              style={{ color: '#8a8680', backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
+              style={{ color: '#a6a5a1', backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}
               title="Admin settings"
-              onMouseEnter={e => e.currentTarget.style.color = '#c5c1b9'}
-              onMouseLeave={e => e.currentTarget.style.color = '#8a8680'}
+              onMouseEnter={e => e.currentTarget.style.color = '#e3e2e0'}
+              onMouseLeave={e => e.currentTarget.style.color = '#a6a5a1'}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             </Link>}
@@ -375,7 +375,7 @@ export default function OutreachHome() {
               className="px-4 py-2.5 text-sm font-medium transition-colors -mb-px"
               style={tab === key
                 ? { color: '#575ECF', borderBottom: '2px solid #575ECF' }
-                : { color: '#8a8680', borderBottom: '2px solid transparent' }
+                : { color: '#a6a5a1', borderBottom: '2px solid transparent' }
               }
             >
               {label}
@@ -393,7 +393,7 @@ export default function OutreachHome() {
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors"
                     style={viewMode === mode
                       ? { backgroundColor: '#575ECF', color: '#fff' }
-                      : { backgroundColor: 'transparent', color: '#8a8680' }
+                      : { backgroundColor: 'transparent', color: '#a6a5a1' }
                     }
                   >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={iconPath} /></svg>
@@ -406,9 +406,9 @@ export default function OutreachHome() {
               <button
                 onClick={handleExportCsv}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#8a8680', border: '1px solid rgba(255,255,255,0.08)' }}
-                onMouseEnter={e => { e.currentTarget.style.color = '#c5c1b9'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)' }}
-                onMouseLeave={e => { e.currentTarget.style.color = '#8a8680'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)' }}
+                style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#a6a5a1', border: '1px solid rgba(255,255,255,0.08)' }}
+                onMouseEnter={e => { e.currentTarget.style.color = '#e3e2e0'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)' }}
+                onMouseLeave={e => { e.currentTarget.style.color = '#a6a5a1'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)' }}
               >
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                 CSV
@@ -425,7 +425,7 @@ export default function OutreachHome() {
               <div style={{ position: 'relative', maxWidth: 560 }}>
                 {/* Search icon */}
                 <svg
-                  style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: searchInput ? '#575ECF' : '#8a8680', transition: 'color 0.15s' }}
+                  style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: searchInput ? '#575ECF' : '#a6a5a1', transition: 'color 0.15s' }}
                   width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
@@ -443,10 +443,10 @@ export default function OutreachHome() {
                     paddingRight: searchInput ? 36 : 14,
                     paddingTop: 9,
                     paddingBottom: 9,
-                    backgroundColor: '#242424',
+                    backgroundColor: '#202020',
                     border: `1px solid ${searchInput ? '#575ECF' : 'rgba(255,255,255,0.1)'}`,
                     borderRadius: 10,
-                    color: '#c5c1b9',
+                    color: '#e3e2e0',
                     fontSize: '0.875rem',
                     outline: 'none',
                     transition: 'border-color 0.15s',
@@ -462,7 +462,7 @@ export default function OutreachHome() {
                     style={{
                       position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)',
                       background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '50%',
-                      width: 18, height: 18, cursor: 'pointer', color: '#8a8680',
+                      width: 18, height: 18, cursor: 'pointer', color: '#a6a5a1',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       fontSize: '0.7rem', lineHeight: 1,
                     }}
@@ -472,7 +472,7 @@ export default function OutreachHome() {
               </div>
               {/* Result count hint when searching */}
               {filters.search && (
-                <p style={{ color: '#8a8680', fontSize: '0.75rem', marginTop: 6, marginLeft: 2 }}>
+                <p style={{ color: '#a6a5a1', fontSize: '0.75rem', marginTop: 6, marginLeft: 2 }}>
                   {loading
                     ? 'Searching…'
                     : `${pagination.total} result${pagination.total !== 1 ? 's' : ''} for "${filters.search}"`

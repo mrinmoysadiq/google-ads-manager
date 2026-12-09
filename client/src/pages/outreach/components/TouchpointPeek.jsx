@@ -24,8 +24,8 @@ function ChannelTag({ channel, colors }) {
 function Block({ label, children }) {
   return (
     <div className="mt-1.5">
-      {label && <p className="text-[10px] uppercase tracking-wide mb-0.5" style={{ color: '#8a8680' }}>{label}</p>}
-      <p className="text-xs leading-relaxed whitespace-pre-wrap break-words" style={{ color: '#c5c1b9' }}>{children}</p>
+      {label && <p className="text-[10px] uppercase tracking-wide mb-0.5" style={{ color: '#a6a5a1' }}>{label}</p>}
+      <p className="text-xs leading-relaxed whitespace-pre-wrap break-words" style={{ color: '#e3e2e0' }}>{children}</p>
     </div>
   )
 }
@@ -59,7 +59,7 @@ export default function TouchpointPeek({ lead, anchor, channelColors = {}, onClo
       className="fixed z-[60] rounded-xl flex flex-col"
       style={{
         width: WIDTH, left: pos.left, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight,
-        backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 16px 40px rgba(0,0,0,0.5)',
+        backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 16px 40px rgba(0,0,0,0.5)',
       }}
     >
       <div className="flex items-center justify-between gap-2 px-4 py-2.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
@@ -68,7 +68,7 @@ export default function TouchpointPeek({ lead, anchor, channelColors = {}, onClo
           <button onClick={() => { onClose(); onOpenLead(lead.id) }} className="text-xs font-medium hover:underline" style={{ color: '#575ECF' }}>
             Open lead
           </button>
-          <button onClick={onClose} aria-label="Close" className="text-base leading-none" style={{ color: '#8a8680' }}>✕</button>
+          <button onClick={onClose} aria-label="Close" className="text-base leading-none" style={{ color: '#a6a5a1' }}>✕</button>
         </div>
       </div>
 
@@ -76,18 +76,18 @@ export default function TouchpointPeek({ lead, anchor, channelColors = {}, onClo
         {error ? (
           <p className="text-xs" style={{ color: '#ef4444' }}>Couldn't load touchpoints.</p>
         ) : !data ? (
-          <p className="text-xs" style={{ color: '#8a8680' }}>Loading…</p>
+          <p className="text-xs" style={{ color: '#a6a5a1' }}>Loading…</p>
         ) : (
           <>
             {data.touchpoints.length === 0 ? (
-              <p className="text-xs" style={{ color: '#8a8680' }}>No touchpoints logged yet.</p>
+              <p className="text-xs" style={{ color: '#a6a5a1' }}>No touchpoints logged yet.</p>
             ) : (
               data.touchpoints.map(tp => (
-                <div key={tp.id} className="rounded-lg px-3 py-2.5" style={{ backgroundColor: '#2a2a2a' }}>
+                <div key={tp.id} className="rounded-lg px-3 py-2.5" style={{ backgroundColor: '#252525' }}>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-semibold" style={{ color: '#14b8a6' }}>TP {tp.touchpoint_number}</span>
                     <ChannelTag channel={tp.channel} colors={channelColors} />
-                    {tp.date && <span className="text-[11px] ml-auto" style={{ color: '#8a8680' }}>{fmtDate(tp.date)}</span>}
+                    {tp.date && <span className="text-[11px] ml-auto" style={{ color: '#a6a5a1' }}>{fmtDate(tp.date)}</span>}
                   </div>
                   {tp.message_body && <Block label="Message">{tp.message_body}</Block>}
                   {tp.notes && <Block label="Notes">{tp.notes}</Block>}
@@ -102,12 +102,12 @@ export default function TouchpointPeek({ lead, anchor, channelColors = {}, onClo
 
             {data.responses.length > 0 && (
               <>
-                <p className="text-[10px] uppercase tracking-wide font-semibold mt-1" style={{ color: '#8a8680' }}>Their replies</p>
+                <p className="text-[10px] uppercase tracking-wide font-semibold mt-1" style={{ color: '#a6a5a1' }}>Their replies</p>
                 {data.responses.map(r => (
                   <div key={r.id} className="rounded-lg px-3 py-2.5" style={{ backgroundColor: 'rgba(168,85,247,0.08)', border: '1px solid rgba(168,85,247,0.2)' }}>
                     <div className="flex items-center gap-2 flex-wrap">
                       <ChannelTag channel={r.channel} colors={channelColors} />
-                      {(r.date || r.created_at) && <span className="text-[11px] ml-auto" style={{ color: '#8a8680' }}>{fmtDate(r.date || r.created_at)}</span>}
+                      {(r.date || r.created_at) && <span className="text-[11px] ml-auto" style={{ color: '#a6a5a1' }}>{fmtDate(r.date || r.created_at)}</span>}
                     </div>
                     {r.message_body && <Block>{r.message_body}</Block>}
                     {r.notes && <Block label="Notes">{r.notes}</Block>}

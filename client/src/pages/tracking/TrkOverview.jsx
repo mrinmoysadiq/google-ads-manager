@@ -117,13 +117,13 @@ export default function TrkOverview() {
 
           {/* Filter + hint */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
-            <div role="tablist" style={{ display: 'inline-flex', gap: 2, padding: 2, background: 'rgba(55,53,47,0.06)', borderRadius: 8 }}>
+            <div role="tablist" style={{ display: 'inline-flex', gap: 2, padding: 2, background: 'rgba(255,255,255,0.063)', borderRadius: 8 }}>
               {FILTERS.map(f => {
                 const n = clients.filter(f.test).length
                 const on = filter === f.id
                 return (
                   <button key={f.id} role="tab" aria-selected={on} onClick={() => setFilter(f.id)}
-                    style={{ border: 'none', cursor: 'pointer', borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: on ? 600 : 500, color: on ? C.text : C.muted, background: on ? '#fff' : 'transparent', boxShadow: on ? '0 1px 2px rgba(15,15,15,0.1)' : 'none' }}>
+                    style={{ border: 'none', cursor: 'pointer', borderRadius: 6, padding: '6px 12px', fontSize: 14, fontWeight: on ? 600 : 500, color: on ? C.text : C.muted, background: on ? '#373737' : 'transparent', boxShadow: on ? '0 1px 2px rgba(0,0,0,0.25)' : 'none' }}>
                     {f.label} <span style={{ color: f.id === 'attention' && n ? C.brokenText : C.muted, fontWeight: 500 }}>{n}</span>
                   </button>
                 )
@@ -140,7 +140,7 @@ export default function TrkOverview() {
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 240 + usedSteps.length * 150 }}>
               <thead>
                 <tr>
-                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, paddingLeft: 18, minWidth: 220 }}>Client</th>
+                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#202020', zIndex: 1, paddingLeft: 18, minWidth: 220 }}>Client</th>
                   {usedSteps.map(s => (
                     <th key={s.id} style={{ ...th, minWidth: 140 }}>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
@@ -157,7 +157,7 @@ export default function TrkOverview() {
                   const tag = st.broken ? ['red', `${st.broken} broken`] : st.done === st.total ? ['green', 'All working'] : st.done ? ['yellow', `${st.done} of ${st.total}`] : overdue ? ['red', isPast ? 'Missed' : 'Not started'] : ['gray', 'Not started']
                   return (
                     <tr key={c.id} className="trk-row" style={{ background: focusClient === c.id ? C.brandFaint : 'transparent' }}>
-                      <td style={{ ...td, position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, paddingLeft: 18 }}>
+                      <td style={{ ...td, position: 'sticky', left: 0, background: '#202020', zIndex: 1, paddingLeft: 18 }}>
                         <button className="trk-hover" onClick={() => setPanel(c)} title={`See everything checked for ${c.name}`}
                           style={{ background: 'none', border: 'none', borderRadius: 6, padding: '4px 6px', margin: '-4px -6px', cursor: 'pointer', textAlign: 'left', display: 'block' }}>
                           <span style={{ display: 'block', color: C.text, fontWeight: 600, fontSize: 15, whiteSpace: 'nowrap' }}>{c.name}</span>
@@ -258,7 +258,7 @@ function DateBar({ date, setDate }) {
       <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
         <button onClick={() => setDate(addDays(date, -1))} aria-label="Previous day" style={{ ...btn.ghost, padding: '8px 11px' }}><Icon name="arrow" size={13} style={{ transform: 'scaleX(-1)' }} /></button>
         <DateInput value={date} max={today} onChange={e => e.target.value && setDate(e.target.value)}
-          style={{ background: '#fff', color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 6, padding: '6px 10px', fontSize: 14 }} />
+          style={{ background: '#202020', color: C.text, border: `1px solid ${C.borderStrong}`, borderRadius: 6, padding: '6px 10px', fontSize: 14 }} />
         <button onClick={() => setDate(addDays(date, 1))} disabled={date >= today} aria-label="Next day" style={{ ...btn.ghost, padding: '8px 11px', opacity: date >= today ? 0.4 : 1 }}><Icon name="arrow" size={13} /></button>
         {date !== today && <button onClick={() => setDate(today)} style={{ ...btn.ghost, padding: '8px 12px' }}>Today</button>}
       </div>
@@ -322,7 +322,7 @@ function CheckDetail({ client, step, check, issue, date, informName, quick, onIs
           {check && <span style={{ color: C.muted, fontSize: 13.5 }}>· {timeOf(check.checked_at)} by {check.checked_by}</span>}
           {quick && <span style={{ color: C.open, fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 5 }}><Icon name="bolt" size={12} />saved within {QUICK_SECONDS}s of the previous step</span>}
         </div>
-        {check?.note && <div style={{ color: C.text, fontSize: 14, whiteSpace: 'pre-wrap', background: 'rgba(55,53,47,0.027)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '10px 12px' }}>{check.note}</div>}
+        {check?.note && <div style={{ color: C.text, fontSize: 14, whiteSpace: 'pre-wrap', background: 'rgba(255,255,255,0.028)', border: `1px solid ${C.border}`, borderRadius: 8, padding: '10px 12px' }}>{check.note}</div>}
         {step.kind === 'phone_match' && check?.numbers && <NumbersTable numbers={check.numbers} shots={check.shots} />}
         {step.kind !== 'phone_match' && check?.shots?.length > 0 && <Thumbs shots={check.shots} size={110} />}
         {issue && (

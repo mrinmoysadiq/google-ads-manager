@@ -19,7 +19,7 @@ export default function FollowUpPicker({ value, onChange, inputClass }) {
             title={fmtDate(date)}
             style={{
               padding: '5px 10px', borderRadius: '999px', fontSize: '12px', cursor: 'pointer',
-              color: active ? '#fff' : '#c5c1b9',
+              color: active ? '#fff' : '#e3e2e0',
               backgroundColor: active ? '#575ECF' : 'rgba(255,255,255,0.05)',
               border: `1px solid ${active ? '#575ECF' : 'rgba(255,255,255,0.1)'}`,
             }}
@@ -39,7 +39,7 @@ export default function FollowUpPicker({ value, onChange, inputClass }) {
         <button
           type="button"
           onClick={() => onChange(null)}
-          style={{ fontSize: '12px', color: '#8a8680', background: 'none', border: 'none', cursor: 'pointer' }}
+          style={{ fontSize: '12px', color: '#a6a5a1', background: 'none', border: 'none', cursor: 'pointer' }}
         >
           None
         </button>

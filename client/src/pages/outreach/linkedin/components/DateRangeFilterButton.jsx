@@ -68,8 +68,8 @@ export default function DateRangeFilterButton({ dateType, dateFrom, dateTo, onAp
     setOpen(false)
   }
 
-  const fieldLabel = { display: 'block', fontSize: 11, color: '#8a8680', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, fontWeight: 600 }
-  const dateInput = { width: '100%', boxSizing: 'border-box', backgroundColor: '#2a2a2a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, color: '#c5c1b9', padding: '7px 10px', fontSize: 13 }
+  const fieldLabel = { display: 'block', fontSize: 11, color: '#a6a5a1', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, fontWeight: 600 }
+  const dateInput = { width: '100%', boxSizing: 'border-box', backgroundColor: '#252525', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, color: '#e3e2e0', padding: '7px 10px', fontSize: 13 }
 
   return (
     <div style={{ position: 'relative', display: 'inline-block' }}>
@@ -79,8 +79,8 @@ export default function DateRangeFilterButton({ dateType, dateFrom, dateTo, onAp
         style={{
           display: 'flex', alignItems: 'center', gap: 6, padding: '9px 16px', borderRadius: 10,
           border: `1px solid ${isActive ? 'rgba(10,102,194,0.5)' : 'rgba(255,255,255,0.1)'}`,
-          backgroundColor: isActive ? 'rgba(10,102,194,0.15)' : '#242424',
-          color: isActive ? '#0a66c2' : '#8a8680', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
+          backgroundColor: isActive ? 'rgba(10,102,194,0.15)' : '#202020',
+          color: isActive ? '#0a66c2' : '#a6a5a1', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
         }}
         title="Filter leads by created or activity date"
       >
@@ -99,7 +99,7 @@ export default function DateRangeFilterButton({ dateType, dateFrom, dateTo, onAp
           ref={menuRef}
           style={{
             position: 'fixed', top: menuPos.top, left: menuPos.left, zIndex: 9999,
-            backgroundColor: '#242424', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12,
+            backgroundColor: '#202020', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12,
             padding: 16, width: 280, boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
           }}
         >
@@ -114,7 +114,7 @@ export default function DateRangeFilterButton({ dateType, dateFrom, dateTo, onAp
                     flex: 1, padding: '7px 0', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 12,
                     border: '1px solid', borderColor: draftType === t.value ? '#0a66c2' : 'rgba(255,255,255,0.12)',
                     backgroundColor: draftType === t.value ? 'rgba(10,102,194,0.15)' : 'transparent',
-                    color: draftType === t.value ? '#0a66c2' : '#8a8680',
+                    color: draftType === t.value ? '#0a66c2' : '#a6a5a1',
                   }}
                 >
                   {t.label}
@@ -135,7 +135,7 @@ export default function DateRangeFilterButton({ dateType, dateFrom, dateTo, onAp
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-            <button onClick={handleClear} style={{ background: 'none', border: 'none', color: '#8a8680', fontSize: 12, cursor: 'pointer', fontWeight: 600, padding: 0 }}>
+            <button onClick={handleClear} style={{ background: 'none', border: 'none', color: '#a6a5a1', fontSize: 12, cursor: 'pointer', fontWeight: 600, padding: 0 }}>
               Clear
             </button>
             <button onClick={handleApply} style={{ backgroundColor: '#0a66c2', color: '#fff', border: 'none', borderRadius: 7, padding: '7px 18px', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>

@@ -107,7 +107,7 @@ export default function TrkHistory() {
             <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 260 + model.dates.length * 48 }}>
               <thead>
                 <tr>
-                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, minWidth: 220, paddingLeft: 18, paddingRight: 16 }}>Client</th>
+                  <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#202020', zIndex: 1, minWidth: 220, paddingLeft: 18, paddingRight: 16 }}>Client</th>
                   {model.dayStats.map(d => {
                     const dt = parseYmd(d.date)
                     const isToday = d.date === today
@@ -135,7 +135,7 @@ export default function TrkHistory() {
                   const broken = cells.filter(c => c.state === 'broken').length
                   return (
                     <tr key={client.id}>
-                      <td style={{ ...td, position: 'sticky', left: 0, background: '#ffffff', zIndex: 1, color: C.text, fontWeight: 500, whiteSpace: 'nowrap', paddingLeft: 18 }}>{client.name}</td>
+                      <td style={{ ...td, position: 'sticky', left: 0, background: '#202020', zIndex: 1, color: C.text, fontWeight: 500, whiteSpace: 'nowrap', paddingLeft: 18 }}>{client.name}</td>
                       {cells.map((cell, i) => (
                         <td key={i} style={{ ...td, padding: '6px 2px', textAlign: 'center' }}>
                           <HistCell cell={cell} expected={client.expected} active={open && open.clientId === client.id && open.date === model.dates[i]}
@@ -170,11 +170,11 @@ const th = { padding: '12px 4px', borderBottom: `1px solid ${C.border}`, color: 
 const td = { padding: '8px 12px', borderBottom: `1px solid ${C.border}`, fontSize: 14.5 }
 
 const CELL = {
-  done: { bg: '#dbeddb', fg: '#2b593f', border: 'transparent', label: 'All working', help: 'every step checked, nothing broken' },
-  broken: { bg: '#ffe2dd', fg: '#b3302b', border: 'transparent', label: 'Broken found', help: 'at least one step broken' },
-  partial: { bg: '#fdecc8', fg: '#7a5418', border: 'transparent', label: 'Partly checked', help: 'some steps not done' },
-  missed: { bg: '#ffffff', fg: '#c4554d', border: 'rgba(212,76,71,0.45)', label: 'Not checked', help: 'nobody checked it' },
-  pending: { bg: '#ffffff', fg: C.faint, border: C.borderStrong, dashed: true, label: 'Due later today', help: '' },
+  done: { bg: '#24452f', fg: '#9fdcb4', border: 'transparent', label: 'All working', help: 'every step checked, nothing broken' },
+  broken: { bg: '#5c2b27', fg: '#ffaea6', border: 'transparent', label: 'Broken found', help: 'at least one step broken' },
+  partial: { bg: '#5b4520', fg: '#f3d39b', border: 'transparent', label: 'Partly checked', help: 'some steps not done' },
+  missed: { bg: 'transparent', fg: '#e06c66', border: 'rgba(223,84,82,0.45)', label: 'Not checked', help: 'nobody checked it' },
+  pending: { bg: 'transparent', fg: C.faint, border: C.borderStrong, dashed: true, label: 'Due later today', help: '' },
   none: { label: '' },
 }
 
@@ -201,9 +201,9 @@ function HistCell({ cell, expected, onOpen, active }) {
   return (
     <button className="trk-cell" onClick={onOpen} title={title} aria-label={title}
       style={{ width: 36, height: 30, borderRadius: 6, border: `1px ${meta.dashed ? 'dashed' : 'solid'} ${meta.border}`, background: meta.bg, color: meta.fg, cursor: 'pointer', padding: 0, position: 'relative', verticalAlign: 'middle', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        boxShadow: active ? `0 0 0 2px #fff, 0 0 0 4px ${C.brand}` : 'none' }}>
+        boxShadow: active ? `0 0 0 2px #202020, 0 0 0 4px ${C.brand}` : 'none' }}>
       {cellGlyph(cell, expected)}
-      {cell.late && <span style={{ position: 'absolute', top: -4, right: -4, width: 9, height: 9, borderRadius: '50%', background: C.open, border: '2px solid #ffffff' }} />}
+      {cell.late && <span style={{ position: 'absolute', top: -4, right: -4, width: 9, height: 9, borderRadius: '50%', background: C.open, border: '2px solid #202020' }} />}
     </button>
   )
 }
