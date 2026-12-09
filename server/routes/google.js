@@ -229,9 +229,11 @@ function cleanChange(body) {
   return out;
 }
 
-function validateChange(c) {
+// Why is required. Edits only check it when they touch it, so older entries without one stay editable.
+function validateChange(c, { why = true } = {}) {
   if (!c.date) throw badRequest('date is required');
   if (!c.what_changed) throw badRequest('Add the update');
+  if (why && !c.why_changed) throw badRequest('Add the why');
 }
 
 // Save the campaign / ad group / ad names on a change so they can be picked next time.
@@ -332,7 +334,7 @@ router.patch('/change-log/:id', (req, res) => {
     const entry = db.prepare('SELECT * FROM gads_change_log WHERE id = ?').get(req.params.id);
     if (!entry) return res.status(404).json({ error: 'Entry not found' });
     const next = { ...entry, ...cleanChange(req.body) };
-    validateChange(next);
+    validateChange(next, { why: 'why_changed' in req.body });
     db.prepare(UPDATE_CHANGE).run(...changeValues(next), entry.id);
     rememberNames(next);
     applyCustom('google', 'changes', entry.id, req.body.custom_fields);
@@ -426,6 +428,7 @@ router.post('/action-items', (req, res) => {
   try {
     const a = cleanAction(req.body);
     if (!a.title) throw badRequest('Describe what needs doing');
+    if (!a.why) throw badRequest('Add the why');
     const status = ACTION_STATUSES.includes(req.body.status) && req.body.status !== 'done' ? req.body.status : 'todo';
     const r = db.prepare(`
       INSERT INTO gads_action_items (ad_account, title, details, requested_by, requested_date, due_date, priority, assignee, status, created_by, added_date, why)
@@ -445,6 +448,7 @@ router.patch('/action-items/:id', (req, res) => {
     const next = { ...item, ...cleanAction(req.body) };
     if (!next.added_date) next.added_date = item.added_date || (item.created_at || '').slice(0, 10) || null;
     if (!next.title) throw badRequest('Describe what needs doing');
+    if ('why' in req.body && !next.why) throw badRequest('Add the why');
     let status = item.status;
     if (req.body.status !== undefined) {
       if (!ACTION_STATUSES.includes(req.body.status)) throw badRequest('Invalid status');
@@ -489,6 +493,11 @@ router.post('/action-items/:id/complete', (req, res) => {
         rememberNames(c);
         applyCustom('google', 'changes', id, req.body.change.custom_fields);
         db.prepare('UPDATE gads_action_items SET why = ? WHERE id = ?').run(c.why_changed ?? null, item.id);
+      } else {
+        // Closed without logging a change: the item still needs its Why.
+        const why = (typeof req.body.why === 'string' && req.body.why.trim()) || item.why;
+        if (!why) throw badRequest('Add the why');
+        db.prepare('UPDATE gads_action_items SET why = ? WHERE id = ?').run(why, item.id);
       }
       db.prepare(`UPDATE gads_action_items SET status = 'done', change_log_id = ?, completed_at = CURRENT_TIMESTAMP,
         completed_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(id, user?.name || null, item.id);

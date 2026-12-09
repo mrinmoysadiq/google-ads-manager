@@ -1039,6 +1039,8 @@ function initializeDatabase() {
   ['fb_action_items', 'gads_action_items'].forEach(t => {
     try { db.exec(`ALTER TABLE ${t} ADD COLUMN why TEXT`); } catch (e) { /* already exists */ }
   });
+  // Why is required on changes and action items, so its columns can't stay hidden.
+  db.exec("UPDATE sheet_columns SET hidden = 0, hidden_form = 0 WHERE is_builtin = 1 AND ((sheet = 'changes' AND key = 'why_changed') OR (sheet = 'actions' AND key = 'why'))");
   // Items done before the Why existed take it from the change they logged.
   db.exec("UPDATE fb_action_items SET why = (SELECT why_changed FROM fb_change_log c WHERE c.id = fb_action_items.change_log_id) WHERE why IS NULL AND change_log_id IS NOT NULL");
   db.exec("UPDATE gads_action_items SET why = (SELECT why_changed FROM gads_change_log c WHERE c.id = gads_action_items.change_log_id) WHERE why IS NULL AND change_log_id IS NOT NULL");

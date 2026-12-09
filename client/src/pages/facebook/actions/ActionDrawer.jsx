@@ -74,7 +74,8 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
   const setCustom = (key, val) => setForm(p => ({ ...p, custom_fields: { ...p.custom_fields, [key]: val } }))
   const buyerOptions = useMemo(() => (buyers || []).map(b => ({ value: b.name, label: b.name })), [buyers])
 
-  const set = (k, v) => { setForm(p => ({ ...p, [k]: v })); if (k === 'title') setError('') }
+  const [whyError, setWhyError] = useState('')
+  const set = (k, v) => { setForm(p => ({ ...p, [k]: v })); if (k === 'title') setError(''); if (k === 'why') setWhyError('') }
 
   function requestClose() {
     if (dirty && form.title.trim() && !window.confirm('Discard your changes?')) return
@@ -83,6 +84,7 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
 
   async function save(again = false, stay = false) {
     if (!form.title.trim()) { setError('Say what the client asked for'); return null }
+    if (!form.why.trim()) { setWhyError('Add why the client wants this'); return null }
     setSaving(true)
     try {
       const payload = { ...form }
@@ -182,14 +184,15 @@ export default function ActionDrawer({ mode, item, seed, directory, buyers, defa
               placeholder="Details" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
           </div>}
 
-          {L.shows('why') && <div>
-            <label style={labelStyle}>{L.label('why', 'Why')} <span style={{ color: C.faint }}>(optional)</span></label>
+          <div>
+            <label style={labelStyle}>{L.label('why', 'Why')} <span style={{ color: '#df5452' }}>*</span></label>
             <textarea rows={2} value={form.why} onChange={e => set('why', e.target.value)}
-              placeholder="Why does the client want this?" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
+              placeholder="Why does the client want this?" style={{ ...inputStyle(!!whyError), resize: 'vertical', lineHeight: 1.5 }} />
+            {whyError && <p style={{ color: '#df5452', fontSize: 13.5, margin: '5px 0 0' }}>{whyError}</p>}
             <p style={{ margin: '4px 0 0', color: C.faint, fontSize: 12.5 }}>
               {isDone && item.change_log_id ? 'Linked to the change log: editing it here also changes the logged change’s Why.' : 'Becomes the Why of the change logged when this is marked done.'}
             </p>
-          </div>}
+          </div>
 
           {(L.shows('added_date') || L.shows('requested_date') || L.shows('due_date')) && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>

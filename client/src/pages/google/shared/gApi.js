@@ -28,7 +28,8 @@ export const gApi = {
   actions: (params) => api.get('/google/action-items', { params }).then(r => r.data),
   createAction: (data) => api.post('/google/action-items', data).then(r => r.data),
   updateAction: (id, data) => api.patch(`/google/action-items/${id}`, data).then(r => r.data),
-  completeAction: (id, change) => api.post(`/google/action-items/${id}/complete`, { change }).then(r => r.data),
+  // `why` is only used when closing without a change (the change carries its own Why).
+  completeAction: (id, change, why) => api.post(`/google/action-items/${id}/complete`, { change, why }).then(r => r.data),
   deleteAction: (id) => api.delete(`/google/action-items/${id}`).then(r => r.data),
 
   exportChanges: (params) => api.get('/google/change-log/export', { params, responseType: 'blob' }),

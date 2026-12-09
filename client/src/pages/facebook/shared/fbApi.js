@@ -29,7 +29,8 @@ export const fbApi = {
   actions: (params) => api.get('/facebook/action-items', { params }).then(r => r.data),
   createAction: (data) => api.post('/facebook/action-items', data).then(r => r.data),
   updateAction: (id, data) => api.patch(`/facebook/action-items/${id}`, data).then(r => r.data),
-  completeAction: (id, change) => api.post(`/facebook/action-items/${id}/complete`, { change }).then(r => r.data),
+  // `why` is only used when closing without a change (the change carries its own Why).
+  completeAction: (id, change, why) => api.post(`/facebook/action-items/${id}/complete`, { change, why }).then(r => r.data),
   deleteAction: (id) => api.delete(`/facebook/action-items/${id}`).then(r => r.data),
 
   exportChanges: (params) => api.get('/facebook/change-log/export', { params, responseType: 'blob' }),

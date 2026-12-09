@@ -270,6 +270,8 @@ export default function GadsChangeLog() {
   // Ticking an action item closes it and logs it as a change in one go; unticking reopens it.
   async function toggleActionDone(item, done) {
     if (!done) { moveAction(item, 'todo'); return }
+    // Why is required: without one, open the done form so it can be filled in.
+    if (!item.why) { toast('Add a Why to mark it done'); completeAction(item); return }
     setActions(prev => prev.map(i => i.id === item.id ? { ...i, status: 'done' } : i))
     try {
       const res = await gApi.completeAction(item.id, changeSeedFromAction(item, myBuyer))

@@ -894,6 +894,7 @@ router.post('/change-log', (req, res) => {
     const c = cleanChange(req.body);
     if (!c.date) return res.status(400).json({ error: 'date is required' });
     if (!c.what_changed) return res.status(400).json({ error: 'Add the update' });
+    if (!c.why_changed) return res.status(400).json({ error: 'Add the why' });
     const user = getRequestUser(req);
     const result = db.prepare(`
       INSERT INTO fb_change_log (date, change_level, media_buyer, ad_account, campaign_name, ad_set_name, ad_name, changes_made_to, what_changed, why_changed, logged_by)
@@ -915,6 +916,8 @@ router.patch('/change-log/:id', (req, res) => {
     const next = { ...entry, ...cleanChange(req.body) };
     if (!next.date) return res.status(400).json({ error: 'date is required' });
     if (!next.what_changed) return res.status(400).json({ error: 'Add the update' });
+    // Why is required; older entries without one can still be edited field by field, but it can't be cleared.
+    if ('why_changed' in req.body && !next.why_changed) return res.status(400).json({ error: 'Add the why' });
     db.prepare(`
       UPDATE fb_change_log SET date = ?, change_level = ?, media_buyer = ?, ad_account = ?, campaign_name = ?,
         ad_set_name = ?, ad_name = ?, changes_made_to = ?, what_changed = ?, why_changed = ?
@@ -1025,6 +1028,7 @@ router.post('/action-items', (req, res) => {
   try {
     const a = cleanAction(req.body);
     if (!a.title) return res.status(400).json({ error: 'Describe what needs doing' });
+    if (!a.why) return res.status(400).json({ error: 'Add the why' });
     const status = ACTION_STATUSES.includes(req.body.status) && req.body.status !== 'done' ? req.body.status : 'todo';
     const user = getRequestUser(req);
     const r = db.prepare(`
@@ -1049,6 +1053,7 @@ router.patch('/action-items/:id', (req, res) => {
     const next = { ...item, ...cleanAction(req.body) };
     if (!next.added_date) next.added_date = item.added_date || (item.created_at || '').slice(0, 10) || null;
     if (!next.title) return res.status(400).json({ error: 'Describe what needs doing' });
+    if ('why' in req.body && !next.why) return res.status(400).json({ error: 'Add the why' });
     let status = item.status;
     if (req.body.status !== undefined) {
       if (!ACTION_STATUSES.includes(req.body.status)) return res.status(400).json({ error: 'Invalid status' });
@@ -1092,6 +1097,7 @@ router.post('/action-items/:id/complete', (req, res) => {
         if (!('why_changed' in req.body.change)) c.why_changed = item.why ?? null;
         if (!c.date) { const e = new Error('date is required'); e.status = 400; throw e; }
         if (!c.what_changed) { const e = new Error('Add the update'); e.status = 400; throw e; }
+        if (!c.why_changed) { const e = new Error('Add the why'); e.status = 400; throw e; }
         if (changeId) {
           db.prepare(`UPDATE fb_change_log SET date = ?, change_level = ?, media_buyer = ?, ad_account = ?, campaign_name = ?,
             ad_set_name = ?, ad_name = ?, changes_made_to = ?, what_changed = ?, why_changed = ? WHERE id = ?`)
@@ -1105,6 +1111,11 @@ router.post('/action-items/:id/complete', (req, res) => {
         rememberNames(c);
         applyCustom('meta', 'changes', changeId, req.body.change.custom_fields);
         db.prepare('UPDATE fb_action_items SET why = ? WHERE id = ?').run(c.why_changed ?? null, item.id);
+      } else {
+        // Closed without logging a change: the item still needs its Why.
+        const why = (typeof req.body.why === 'string' && req.body.why.trim()) || item.why;
+        if (!why) { const e = new Error('Add the why'); e.status = 400; throw e; }
+        db.prepare('UPDATE fb_action_items SET why = ? WHERE id = ?').run(why, item.id);
       }
       db.prepare(`UPDATE fb_action_items SET status = 'done', change_log_id = ?, completed_at = CURRENT_TIMESTAMP,
         completed_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`).run(changeId, user?.name || null, item.id);

@@ -33,7 +33,7 @@ const BUILTINS = {
   'google:actions': ACTION_BUILTINS,
 };
 // Can't be hidden anywhere: a row needs them.
-const LOCKED = { changes: ['ad_account', 'what_changed', 'date'], actions: ['ad_account', 'title'] };
+const LOCKED = { changes: ['ad_account', 'what_changed', 'why_changed', 'date'], actions: ['ad_account', 'title', 'why'] };
 
 const VALUE_TABLES = {
   'meta:changes': 'fb_change_log', 'meta:actions': 'fb_action_items',

@@ -121,6 +121,7 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
     if (!form.ad_account) errs.ad_account = 'Choose the client account'
     if (!form.date) errs.date = 'Required'
     if (!form.what_changed.trim()) errs.what_changed = 'Add the update'
+    if (!form.why_changed.trim()) errs.why_changed = 'Add why this was changed'
     if (Object.keys(errs).length) { setErrors(errs); return }
 
     const payload = { ...form }
@@ -167,9 +168,10 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
   const title = isComplete ? 'Mark as done' : isEdit ? 'Edit change' : mode === 'duplicate' ? 'Log a similar change' : 'Log a change'
 
   async function doneWithoutLog() {
+    if (!form.why_changed.trim()) { setErrors({ why_changed: 'Add the why before closing it' }); return }
     setSaving(true)
     try {
-      const res = await gApi.completeAction(actionItem.id, null)
+      const res = await gApi.completeAction(actionItem.id, null, form.why_changed)
       toast.success('Marked done')
       onSaved(res, { isComplete: true })
       onClose()
@@ -325,11 +327,12 @@ export default function ChangeDrawer({ mode, entry, seed, actionItem, directory,
             </div>
           </section>}
 
-          {L.shows('why_changed') && <section>
-            <label style={labelStyle}>{L.label('why_changed', 'Why?')}</label>
+          <section>
+            <label style={labelStyle}>{L.label('why_changed', 'Why?')} <span style={{ color: '#df5452' }}>*</span></label>
             <textarea rows={3} value={form.why_changed} onChange={e => set('why_changed', e.target.value)}
-              placeholder="Optional — add your reason" style={{ ...inputStyle(), resize: 'vertical', lineHeight: 1.5 }} />
-          </section>}
+              placeholder="Why was this changed?" style={{ ...inputStyle(!!errors.why_changed), resize: 'vertical', lineHeight: 1.5 }} />
+            {errors.why_changed && <p style={errStyle}>{errors.why_changed}</p>}
+          </section>
 
           <CustomFields fields={L.custom} values={form.custom_fields} onChange={setCustom} />
           <button type="button" onClick={() => setManaging(true)} style={customizeBtn}>

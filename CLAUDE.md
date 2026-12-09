@@ -398,7 +398,7 @@ PATCH  /settings
   `ChangeDrawer` in `mode="complete"`.
 - Default view on both tabs is a spreadsheet (`shared/SheetGrid.jsx`, configured in `changelog/LogSheets.jsx`): cells save on
   commit (one-field PATCH); neither sheet has a draft row (add with "+ Action item" / "Log change"), ticking an action item
-  completes it instantly with a change built by `changeSeedFromAction`. Change **level is optional** (`''` stored; column is NOT NULL).
+  completes it instantly with a change built by `changeSeedFromAction`. Change **level is optional** (`''` stored; column is NOT NULL); **Why is required**.
 - **Saved names**: `fb_saved_names` (ad_account, kind `campaign|ad_set|ad`, name, parent, hidden) — every logged change saves its
   campaign / ad set / ad names (`rememberNames` in `facebook.js`); seeded from the change log at startup. `GET /change-log/suggestions`
   returns them (`items` with parent); `POST /saved-names/hide` takes one off the pick list. Client: `shared/NameCombo.jsx`
@@ -431,6 +431,10 @@ PATCH  /settings
   logs: marking done seeds the change's Why from it (`changeSeedFromAction`; the server falls back to it when the change has no
   `why_changed` key), editing the item's Why updates the linked change, and editing the change's Why (`PATCH /change-log/:id`) updates the
   item. The change-log pages mirror this in local state (`upsertAction` / `syncWhyToAction`). Nothing else is copied into the Why.
+- **Why is mandatory** on changes (`why_changed`) and action items (`why`): required on create and on complete (the change's Why, or for
+  "Done, don't log" the item's Why / `why` in the body), and it can't be cleared. Edits that don't touch it skip the check, so older rows
+  without a Why stay editable cell by cell. Both columns are `LOCKED` (always shown in sheet and form). Ticking an item with no Why opens
+  the mark-done form instead of completing it.
 
 ## 6c. Tracking check (`/tracking`)
 
