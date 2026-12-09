@@ -114,7 +114,7 @@ export function ChangeSheet({ entries, accounts, buyers, scopeAccount, me, onUpd
   return (
     <>
     <SheetGrid columns={columns} rows={rows} groupBy={dayGroup}
-      onResize={layout.resize} onAddColumn={() => setManaging(true)}
+      onResize={layout.resize} onReorder={layout.reorderKeys} onAddColumn={() => setManaging(true)}
       onChange={async (row, key, value) => {
         if (key.startsWith('cf_')) return onUpdate(row, customPatch(row, key, value))
         const patch = withParents(row, key, value)
@@ -162,7 +162,7 @@ export function ActionSheet({ items, accounts, buyers, scopeAccount, me, onUpdat
   return (
     <>
     <SheetGrid columns={columns} rows={rows} rowStyle={rowStyle}
-      onResize={layout.resize} onAddColumn={() => setManaging(true)}
+      onResize={layout.resize} onReorder={layout.reorderKeys} onAddColumn={() => setManaging(true)}
       onChange={(row, key, value) => {
         if (key === '__done') return onToggleDone(row, !!value)
         if (key.startsWith('cf_')) return onUpdate(row, customPatch(row, key, value))

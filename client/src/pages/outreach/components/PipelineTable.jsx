@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { Fragment, useState, useEffect, useRef, useCallback } from 'react';
+import { useColumnDrag, useStoredColumnOrder } from '../../../hooks/useColumnDrag';
 import Select from 'react-select';
 import { fmtDate as formatDate } from '../../../utils/dates';
 import { stageColor, isClosedStatus } from '../stageTypes';
@@ -322,6 +323,9 @@ export default function PipelineTable({
     { key: 'last_touchpoint_date', label: 'Last Activity', sortable: true, width: 120 },
     ...(showSpecialistColumn ? [{ key: 'specialist_name', label: 'Specialist', sortable: true, width: 120 }] : []),
   ];
+  // Drag a header to move a column; the order is saved for this person in this browser. # stays first.
+  const [orderedColumns, setColumnOrder, columnOrder] = useStoredColumnOrder('outreach_table_columns', columns);
+  const colDrag = useColumnDrag({ keys: orderedColumns.map(c => c.key), onMove: setColumnOrder, fixed: ['index'], color: '#575ECF' });
 
   const thStyle = (col) => ({
     padding: '10px 12px',
@@ -492,8 +496,14 @@ export default function PipelineTable({
           </button>
         )}
 
+        {columnOrder.customised && (
+          <button onClick={columnOrder.reset} title="Put the columns back in their default order"
+            style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#a6a5a1', fontSize: 12, cursor: 'pointer', padding: 0 }}>
+            Reset column order
+          </button>
+        )}
         {/* Result count */}
-        <span style={{ marginLeft: 'auto', fontSize: 12, color: '#a6a5a1' }}>
+        <span style={{ marginLeft: columnOrder.customised ? 12 : 'auto', fontSize: 12, color: '#a6a5a1' }}>
           {pagination.total ?? 0} result{pagination.total !== 1 ? 's' : ''}
         </span>
       </div>
@@ -503,10 +513,11 @@ export default function PipelineTable({
         <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
           <thead>
             <tr>
-              {columns.map((col) => (
+              {orderedColumns.map((col) => (
                 <th
                   key={col.key}
-                  style={thStyle(col)}
+                  {...colDrag.props(col.key)}
+                  style={{ ...thStyle(col), ...colDrag.style(col.key), ...(col.sortable ? { cursor: 'pointer' } : {}) }}
                   onClick={() => col.sortable && handleSort(col.key)}
                 >
                   {col.label}
@@ -542,18 +553,13 @@ export default function PipelineTable({
                 const followupColor = getFollowupColor(lead.next_followup_date, lead.status, stages);
                 const rowNum = ((pagination.page || 1) - 1) * 25 + idx + 1;
 
-                return (
-                  <tr
-                    key={lead.id}
-                    style={rowStyle(idx)}
-                    onClick={() => onLeadClick?.(lead.id)}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(87,94,207,0.06)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.background = rowStyle(idx).background)}
-                  >
-                    {/* # — left edge coloured by lead source */}
+                const cells = {
+                  // # — left edge coloured by lead source
+                  index: (
                     <td style={{ ...tdStyle, color: '#a6a5a1', fontSize: 12, boxShadow: lead.source_color ? `inset 3px 0 0 ${lead.source_color}` : undefined }}>{rowNum}</td>
-
-                    {/* Company */}
+                  ),
+                  // Company
+                  company_name: (
                     <td style={{ ...tdStyle, fontWeight: 600, color: '#e8e5df' }}>
                       <div
                         style={{
@@ -567,8 +573,9 @@ export default function PipelineTable({
                         {leadTitle(lead)}
                       </div>
                     </td>
-
-                    {/* Source */}
+                  ),
+                  // Source
+                  source_name: (
                     <td style={tdStyle}>
                       {lead.source_name ? (
                         <span
@@ -585,8 +592,9 @@ export default function PipelineTable({
                         <span style={{ color: '#8b8a86' }}>—</span>
                       )}
                     </td>
-
-                    {/* Contact */}
+                  ),
+                  // Contact
+                  contact_name: (
                     <td style={tdStyle}>
                       <div
                         style={{
@@ -600,8 +608,9 @@ export default function PipelineTable({
                         {lead.contact_name || '—'}
                       </div>
                     </td>
-
-                    {/* Job Title */}
+                  ),
+                  // Job Title
+                  job_title: (
                     <td style={{ ...tdStyle, color: '#a6a5a1' }}>
                       <div
                         style={{
@@ -615,8 +624,9 @@ export default function PipelineTable({
                         {lead.job_title || '—'}
                       </div>
                     </td>
-
-                    {/* Industry */}
+                  ),
+                  // Industry
+                  industry_name: (
                     <td style={{ ...tdStyle, color: '#a6a5a1' }}>
                       <div
                         style={{
@@ -630,8 +640,9 @@ export default function PipelineTable({
                         {lead.industry_name || '—'}
                       </div>
                     </td>
-
-                    {/* Location */}
+                  ),
+                  // Location
+                  location: (
                     <td style={{ ...tdStyle, color: '#a6a5a1' }}>
                       <div
                         style={{
@@ -645,18 +656,21 @@ export default function PipelineTable({
                         {lead.location || '—'}
                       </div>
                     </td>
-
-                    {/* Status */}
+                  ),
+                  // Status
+                  status: (
                     <td style={{ ...tdStyle }} onClick={(e) => e.stopPropagation()}>
                       <StatusBadge lead={lead} stageNames={stageNames} stages={stages} onStatusChange={onStatusChange} />
                     </td>
-
-                    {/* Channels */}
+                  ),
+                  // Channels
+                  channels_used: (
                     <td style={tdStyle}>
                       <ChannelPills channels={lead.channels_used} />
                     </td>
-
-                    {/* TPs */}
+                  ),
+                  // TPs
+                  touchpoint_count: (
                     <td style={{ ...tdStyle, textAlign: 'center', color: '#a6a5a1' }}>
                       <span style={{ fontVariantNumeric: 'tabular-nums' }}>
                         <span style={{ color: '#e3e2e0', fontWeight: 600 }}>
@@ -665,8 +679,9 @@ export default function PipelineTable({
                         /5
                       </span>
                     </td>
-
-                    {/* Next Follow-up */}
+                  ),
+                  // Next Follow-up
+                  next_followup_date: (
                     <td
                       style={{
                         ...tdStyle,
@@ -676,15 +691,16 @@ export default function PipelineTable({
                     >
                       {formatDate(lead.next_followup_date)}
                     </td>
-
-                    {/* Last Activity */}
+                  ),
+                  // Last Activity
+                  last_touchpoint_date: (
                     <td style={{ ...tdStyle, color: '#a6a5a1' }}>
                       {formatDate(lead.last_touchpoint_date)}
                     </td>
-
-                    {/* Specialist (conditional) */}
-                    {showSpecialistColumn && (
-                      <td style={{ ...tdStyle, color: '#a6a5a1' }}>
+                  ),
+                  // Specialist (conditional)
+                  specialist_name: (
+    <td style={{ ...tdStyle, color: '#a6a5a1' }}>
                         <div
                           style={{
                             overflow: 'hidden',
@@ -697,7 +713,18 @@ export default function PipelineTable({
                           {lead.specialist_name || '—'}
                         </div>
                       </td>
-                    )}
+                  ),
+                };
+
+                return (
+                  <tr
+                    key={lead.id}
+                    style={rowStyle(idx)}
+                    onClick={() => onLeadClick?.(lead.id)}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(87,94,207,0.06)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = rowStyle(idx).background)}
+                  >
+                    {orderedColumns.map(col => <Fragment key={col.key}>{cells[col.key]}</Fragment>)}
                   </tr>
                 );
               })

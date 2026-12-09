@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { useColumnDrag } from '../../../hooks/useColumnDrag'
 import { C } from './fbUi'
 import { fmtDate } from '../../../utils/dates'
 import NameCombo from './NameCombo'
@@ -14,6 +15,7 @@ import DateInput from '../../../components/DateInput'
   onChange(row, key, value)  — commit one cell
   onExpand(row)              — open the full record
   onResize?(key, width)      — drag a header's right edge to resize; called once on release
+  onReorder?(keys)           — drag a header onto another to move the column; gets the new key order (lead columns stay put)
   onAddColumn?()             — shows a "+" header cell at the end
   numeric: true on a column  — only numbers are accepted
   Keys: arrows / Tab move · Enter or typing edits · Enter commits (Shift+Enter = new line) · Esc cancels · Delete clears ·
@@ -93,7 +95,7 @@ function Editor({ col, row, initial, onCommit, onCancel }) {
   return <textarea {...common} rows={1} value={val} onChange={e => { setVal(e.target.value); autosize(e.target) }} style={{ ...common.style, resize: 'none', overflow: 'hidden', display: 'block' }} />
 }
 
-export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand, onResize, onAddColumn, rowStyle, groupBy, maxHeight = 'calc(100vh - 330px)', emptyHint }) {
+export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand, onResize, onReorder, onAddColumn, rowStyle, groupBy, maxHeight = 'calc(100vh - 330px)', emptyHint }) {
   const [liveW, setLiveW] = useState({}) // widths while a header edge is being dragged
   const columns = useMemo(() => columnsIn.map(c => liveW[c.key] ? { ...c, width: liveW[c.key] } : c), [columnsIn, liveW])
   const [sel, setSel] = useState(null) // { id, key }
@@ -216,6 +218,10 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
   columns.forEach(c => { stickyLeft.push(c.sticky ? acc : null); if (c.sticky) acc += c.width })
   const lastSticky = columns.reduce((n, c, i) => c.sticky ? i : n, -1)
   const ADD_W = onAddColumn ? 48 : 0
+  // Lead columns (tick boxes etc., keys starting with __) stay where they are.
+  const fixedKeys = columns.filter(c => c.key.startsWith('__')).map(c => c.key)
+  const movableKeys = columns.map(c => c.key).filter(k => !fixedKeys.includes(k))
+  const colDrag = useColumnDrag({ keys: movableKeys, onMove: onReorder || (() => {}), fixed: fixedKeys, enabled: !!onReorder, color: C.accent })
   const totalWidth = GUTTER + columns.reduce((n, c) => n + c.width, 0) + ADD_W
 
   function startResize(e, col) {
@@ -257,8 +263,9 @@ export default function SheetGrid({ columns: columnsIn, rows, onChange, onExpand
               const s = sort?.key === c.key ? sort.dir : null
               return (
                 <th key={c.key} onClick={() => setSort(p => p?.key !== c.key ? { key: c.key, dir: 'asc' } : p.dir === 'asc' ? { key: c.key, dir: 'desc' } : null)}
-                  title={s ? 'Click to change the sort' : 'Click to sort'}
-                  style={headCell({ cursor: 'pointer', ...(c.sticky ? { left: stickyLeft[i], zIndex: 3, ...edgeShadow(i) } : {}), color: s ? C.accentText : '#8b8a86', textAlign: c.type === 'check' ? 'center' : 'left' })}>
+                  {...colDrag.props(c.key)}
+                  title={onReorder && !fixedKeys.includes(c.key) ? 'Click to sort · drag to move' : s ? 'Click to change the sort' : 'Click to sort'}
+                  style={headCell({ cursor: 'pointer', ...(c.sticky ? { left: stickyLeft[i], zIndex: 3, ...edgeShadow(i) } : {}), color: s ? C.accentText : '#8b8a86', textAlign: c.type === 'check' ? 'center' : 'left', ...colDrag.style(c.key) })}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     {c.label}
                     {s && <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} style={{ transform: s === 'asc' ? 'rotate(180deg)' : 'none' }}><path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" /></svg>}

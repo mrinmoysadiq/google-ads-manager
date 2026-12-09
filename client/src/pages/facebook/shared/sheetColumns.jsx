@@ -71,7 +71,17 @@ export function useSheetColumns(module, sheet) {
     if (col) update(col.id, { width }).catch(() => {})
   }, [store, update])
 
-  return { cols, update, add, remove, reorder, resize }
+  // Move columns by key, as dragged in the sheet: only the visible ones are passed, hidden ones keep their slots.
+  const reorderKeys = useCallback(keys => {
+    const list = store.cols
+    if (!list) return
+    const pos = new Map(keys.map((k, i) => [k, i]))
+    const shown = list.filter(c => pos.has(c.key)).sort((a, b) => pos.get(a.key) - pos.get(b.key))
+    let n = 0
+    reorder(list.map(c => (pos.has(c.key) ? shown[n++] : c).id)).catch(() => {})
+  }, [store, reorder])
+
+  return { cols, update, add, remove, reorder, reorderKeys, resize }
 }
 
 // ── values ──────────────────────────────────────────────────────────────────

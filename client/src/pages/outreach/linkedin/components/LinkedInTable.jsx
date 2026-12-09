@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from 'react'
+import { Fragment, useState, useRef, useEffect } from 'react'
+import { useColumnDrag, useStoredColumnOrder } from '../../../../hooks/useColumnDrag'
 import Select from 'react-select'
 import ConnectionStatusBadge from './ConnectionStatusBadge'
 
@@ -80,6 +81,14 @@ export default function LinkedInTable({
   onLeadClick, onStatusChange, onConnectionStatusChange, onToggleHotLead, onViewLog, stages, showSpecialistColumn,
 }) {
   const [openStatusFor, setOpenStatusFor] = useState(null)
+  // Drag a header to move a column; the order is saved for this person in this browser.
+  const columns = [
+    { key: 'lead', label: 'Lead' }, { key: 'company', label: 'Company' }, { key: 'connection', label: 'Connection' },
+    { key: 'stage', label: 'Stage' }, { key: 'log', label: 'Engagement Log' },
+    ...(showSpecialistColumn ? [{ key: 'specialist', label: 'Specialist' }] : []),
+  ]
+  const [orderedColumns, setColumnOrder, columnOrder] = useStoredColumnOrder('linkedin_table_columns', columns)
+  const colDrag = useColumnDrag({ keys: orderedColumns.map(c => c.key), onMove: setColumnOrder, color: '#0a66c2' })
 
   // Stage list must always come from the DB-driven `stages` prop — never a
   // hardcoded fallback, or a stale/renamed/deleted stage would show up here.
@@ -116,6 +125,12 @@ export default function LinkedInTable({
             Clear filters
           </button>
         )}
+        {columnOrder.customised && (
+          <button onClick={columnOrder.reset} title="Put the columns back in their default order" className="ml-auto px-3 py-1.5 rounded-lg text-xs font-medium"
+            style={{ color: '#a6a5a1', backgroundColor: 'transparent' }}>
+            Reset column order
+          </button>
+        )}
       </div>
 
       {/* Table */}
@@ -124,79 +139,91 @@ export default function LinkedInTable({
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#1f1f1f' }}>
               <tr>
-                <th style={thStyle}>Lead</th>
-                <th style={thStyle}>Company</th>
-                <th style={thStyle}>Connection</th>
-                <th style={thStyle}>Stage</th>
-                <th style={thStyle}>Engagement Log</th>
-                {showSpecialistColumn && <th style={thStyle}>Specialist</th>}
+                {orderedColumns.map(col => (
+                  <th key={col.key} {...colDrag.props(col.key)} style={{ ...thStyle, ...colDrag.style(col.key) }}>{col.label}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i}><td colSpan={showSpecialistColumn ? 6 : 5} style={{ ...tdStyle, textAlign: 'center', color: '#8b8a86' }}>Loading…</td></tr>
+                  <tr key={i}><td colSpan={orderedColumns.length} style={{ ...tdStyle, textAlign: 'center', color: '#8b8a86' }}>Loading…</td></tr>
                 ))
               ) : leads.length === 0 ? (
-                <tr><td colSpan={showSpecialistColumn ? 6 : 5} style={{ ...tdStyle, textAlign: 'center', color: '#8b8a86', padding: '32px 12px' }}>No leads found</td></tr>
+                <tr><td colSpan={orderedColumns.length} style={{ ...tdStyle, textAlign: 'center', color: '#8b8a86', padding: '32px 12px' }}>No leads found</td></tr>
               ) : (
                 leads.map(lead => {
                   const sc = getStatusColor(lead.status)
+                  const cells = {
+                    lead: (
+                        <td style={tdStyle}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                            <button
+                              onClick={e => { e.stopPropagation(); onToggleHotLead(lead.id, !lead.is_hot_lead) }}
+                              title={lead.is_hot_lead ? 'Unmark as hot lead' : 'Mark as hot lead'}
+                              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, lineHeight: 1, padding: 0, flexShrink: 0, filter: lead.is_hot_lead ? 'none' : 'grayscale(1)', opacity: lead.is_hot_lead ? 1 : 0.3 }}
+                            >🔥</button>
+                            <span style={{ fontWeight: 600, color: '#fff' }}>{lead.lead_name}</span>
+                            {lead.unread_comment_count > 0 && (
+                              <span
+                                title={`${lead.unread_comment_count} unread comment${lead.unread_comment_count !== 1 ? 's' : ''}`}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, backgroundColor: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.3)', color: '#fb923c', borderRadius: 999, fontSize: 10, fontWeight: 700, padding: '2px 7px', flexShrink: 0 }}
+                              >
+                                <ChatIcon />
+                                {lead.unread_comment_count}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                    ),
+                    company: (
+                        <td style={tdStyle}>{[lead.job_title, lead.company_name].filter(Boolean).join(' @ ') || '—'}</td>
+                    ),
+                    connection: (
+                        <td style={tdStyle}>
+                          <ConnectionStatusBadge status={lead.connection_status} onChange={s => onConnectionStatusChange(lead.id, s)} size="sm" />
+                        </td>
+                    ),
+                    stage: (
+                        <td style={{ ...tdStyle, position: 'relative' }} onClick={e => e.stopPropagation()}>
+                          <button
+                            onClick={() => setOpenStatusFor(openStatusFor === lead.id ? null : lead.id)}
+                            style={{ backgroundColor: sc.bg, color: sc.color, border: 'none', borderRadius: 20, padding: '3px 10px', fontSize: 12, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                          >
+                            {lead.status} ▾
+                          </button>
+                          {openStatusFor === lead.id && (
+                            <StatusDropdown currentStatus={lead.status} leadId={lead.id} stageNames={stageNames} onStatusChange={onStatusChange} onClose={() => setOpenStatusFor(null)} />
+                          )}
+                        </td>
+                    ),
+                    log: (
+                        <td style={tdStyle} onClick={e => e.stopPropagation()}>
+                          <button
+                            onClick={() => onViewLog(lead.id, lead.lead_name)}
+                            className="flex items-center gap-1.5 text-xs font-medium"
+                            style={{ padding: '5px 12px', borderRadius: 7, backgroundColor: 'rgba(255,255,255,0.04)', color: '#a6a5a1', border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer' }}
+                            onMouseEnter={e => { e.currentTarget.style.color = '#0a66c2'; e.currentTarget.style.borderColor = 'rgba(10,102,194,0.3)' }}
+                            onMouseLeave={e => { e.currentTarget.style.color = '#a6a5a1'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)' }}
+                            title="View engagement history"
+                          >
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                            </svg>
+                            View Log
+                          </button>
+                        </td>
+                    ),
+                    specialist: (
+                        <td style={tdStyle}>{lead.specialist_name || '—'}</td>
+                    ),
+                  }
                   return (
                     <tr key={lead.id} style={{ cursor: 'pointer' }} onClick={() => onLeadClick(lead.id)}
                       onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.02)'}
                       onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
                     >
-                      <td style={tdStyle}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                          <button
-                            onClick={e => { e.stopPropagation(); onToggleHotLead(lead.id, !lead.is_hot_lead) }}
-                            title={lead.is_hot_lead ? 'Unmark as hot lead' : 'Mark as hot lead'}
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, lineHeight: 1, padding: 0, flexShrink: 0, filter: lead.is_hot_lead ? 'none' : 'grayscale(1)', opacity: lead.is_hot_lead ? 1 : 0.3 }}
-                          >🔥</button>
-                          <span style={{ fontWeight: 600, color: '#fff' }}>{lead.lead_name}</span>
-                          {lead.unread_comment_count > 0 && (
-                            <span
-                              title={`${lead.unread_comment_count} unread comment${lead.unread_comment_count !== 1 ? 's' : ''}`}
-                              style={{ display: 'inline-flex', alignItems: 'center', gap: 4, backgroundColor: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.3)', color: '#fb923c', borderRadius: 999, fontSize: 10, fontWeight: 700, padding: '2px 7px', flexShrink: 0 }}
-                            >
-                              <ChatIcon />
-                              {lead.unread_comment_count}
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td style={tdStyle}>{[lead.job_title, lead.company_name].filter(Boolean).join(' @ ') || '—'}</td>
-                      <td style={tdStyle}>
-                        <ConnectionStatusBadge status={lead.connection_status} onChange={s => onConnectionStatusChange(lead.id, s)} size="sm" />
-                      </td>
-                      <td style={{ ...tdStyle, position: 'relative' }} onClick={e => e.stopPropagation()}>
-                        <button
-                          onClick={() => setOpenStatusFor(openStatusFor === lead.id ? null : lead.id)}
-                          style={{ backgroundColor: sc.bg, color: sc.color, border: 'none', borderRadius: 20, padding: '3px 10px', fontSize: 12, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                        >
-                          {lead.status} ▾
-                        </button>
-                        {openStatusFor === lead.id && (
-                          <StatusDropdown currentStatus={lead.status} leadId={lead.id} stageNames={stageNames} onStatusChange={onStatusChange} onClose={() => setOpenStatusFor(null)} />
-                        )}
-                      </td>
-                      <td style={tdStyle} onClick={e => e.stopPropagation()}>
-                        <button
-                          onClick={() => onViewLog(lead.id, lead.lead_name)}
-                          className="flex items-center gap-1.5 text-xs font-medium"
-                          style={{ padding: '5px 12px', borderRadius: 7, backgroundColor: 'rgba(255,255,255,0.04)', color: '#a6a5a1', border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer' }}
-                          onMouseEnter={e => { e.currentTarget.style.color = '#0a66c2'; e.currentTarget.style.borderColor = 'rgba(10,102,194,0.3)' }}
-                          onMouseLeave={e => { e.currentTarget.style.color = '#a6a5a1'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)' }}
-                          title="View engagement history"
-                        >
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
-                          </svg>
-                          View Log
-                        </button>
-                      </td>
-                      {showSpecialistColumn && <td style={tdStyle}>{lead.specialist_name || '—'}</td>}
+                      {orderedColumns.map(col => <Fragment key={col.key}>{cells[col.key]}</Fragment>)}
                     </tr>
                   )
                 })

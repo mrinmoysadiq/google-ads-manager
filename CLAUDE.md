@@ -281,6 +281,12 @@ switches to it and saves the column via `POST /leads/reorder { ids }`; in Custom
 (`handleStatusChange(leadId, status, afterMove)`). Any stage change clears `board_position`, so the lead arrives at the top. The leads list returns `last_touchpoint_channel`,
 `last_touchpoint_number`, `last_response_date` and `linkedin_url` for the cards.
 
+### Table column order
+Drag a header onto another to move a column (`client/src/hooks/useColumnDrag.js`: `useColumnDrag` for the header, pointer events so a
+plain click still sorts; `useStoredColumnOrder` keeps a per-person order in localStorage). The pipeline table (`outreach_table_columns`,
+`#` stays first) and the LinkedIn table (`linkedin_table_columns`) render cells from a key → cell map in `orderedColumns` order, and
+show "Reset column order" once customised. Add a new column to `columns` **and** the `cells` map.
+
 ### Kanban vs Table Fetch Difference
 ```js
 // Kanban: loads up to 500 leads (no pagination, needs all leads for columns)
@@ -418,7 +424,8 @@ PATCH  /settings
   complete route calls `applyCustom` (empty values are removed). Deleting a column keeps old values.
 - Client: `pages/facebook/shared/sheetColumns.jsx` (`useSheetColumns` store, `layoutColumns`, `withCustom`, `customPatch`,
   `formLayout`), `ColumnsManager.jsx` (rename, drag/arrow reorder, Sheet / Form toggles, add / delete) and `CustomFields.jsx`.
-  The sheets open the manager from the "+" header cell and resize columns by dragging header edges (`SheetGrid` `onResize`);
+  The sheets open the manager from the "+" header cell, resize columns by dragging header edges (`SheetGrid` `onResize`) and move them by
+  dragging a header onto another (`onReorder` → `layout.reorderKeys`, shared layout; hidden columns keep their slots);
   drawers have "Customize fields". A drawer keeps its own wording for a built-in field until the column is renamed.
 - Action items have an editable **Added** date (`added_date`, defaults to today; old rows backfilled from `created_at`;
   clearing it keeps the old value). The change log's own `date` plays that role there (defaults to today, editable). A built-in added to `BUILTINS` later is slotted in
@@ -457,7 +464,7 @@ Dec 2026 — their data was purged once at startup (`purge_old_tracking_and_lear
   `GET /api/tracking/shots/:file` (no auth — random UUID names). Files older than `retention_days` are deleted unless they
   belong to an issue (row kept, `file = NULL`).
 - Pages (`client/src/pages/tracking/`): `TrkToday` (specialist's queue: clients left, steps right, ⌘V pastes into the active
-  step, auto-advances), `TrkOverview` (manager view of one day: clients × steps grid with Needs attention / Not finished filters, ⚡ flags steps saved
+  step, auto-advances), `TrkOverview` (manager view of one day: clients × steps grid with Needs attention / Not finished filters; admins drag step headers to reorder the steps for everyone, ⚡ flags steps saved
   < 20s after the previous one, activity log), `TrkHistory` (month calendar, labelled cells), `TrkClientDay` (side panel: one client on one
   day — every step's result, note, screenshots, issue; ← → change day; opened from a History square or an Overview client name), `TrkIssues`, `TrkSettings` (admin: clients, steps, due time, workdays).
   Shared bits in `TrkParts.jsx`, helpers in `trkUi.js`, API in `trkApi.js`. Dates are the browser's local date.

@@ -10,6 +10,7 @@ import {
 } from './trkUi'
 import { Page, PlatformTag, Icon, Dot, Empty, Loading, Thumbs, InformBox, NumbersTable } from './TrkParts'
 import TrkClientDay from './TrkClientDay'
+import { useColumnDrag } from '../../hooks/useColumnDrag'
 import DateInput from '../../components/DateInput'
 
 const key = (c, s) => `${c}:${s}`
@@ -51,6 +52,21 @@ export default function TrkOverview() {
     const people = [...new Set(sorted.map(c => c.checked_by).filter(Boolean))]
     return { checksByKey, issuesByKey, clients, states, timeline, quickIds, people }
   }, [data])
+
+  // Admins can drag the step columns to reorder the steps (the daily check follows the same order).
+  const stepKeys = useMemo(() => (data && model ? data.steps.filter(s => model.clients.some(c => c.step_ids.includes(s.id))).map(s => String(s.id)) : []), [data, model])
+  const moveSteps = keys => {
+    const before = data.steps
+    const pos = new Map(keys.map((k, i) => [k, i]))
+    const moved = before.filter(s => pos.has(String(s.id))).sort((a, b) => pos.get(String(a.id)) - pos.get(String(b.id)))
+    let n = 0
+    const next = before.map(s => (pos.has(String(s.id)) ? moved[n++] : s))
+    setData(d => ({ ...d, steps: next }))
+    trkApi.reorderSteps(next.map(s => s.id))
+      .then(() => toast.success('Step order saved · the daily check uses it too'))
+      .catch(() => { setData(d => ({ ...d, steps: before })); toast.error("Couldn't save the order") })
+  }
+  const stepDrag = useColumnDrag({ keys: stepKeys, onMove: moveSteps, enabled: isAdmin(), color: C.brand })
 
   if (error) return <Page><Empty title="Something went wrong">{error}</Empty></Page>
   if (!data || !model) return <Page><DateBar date={date} setDate={setDate} /><Loading /></Page>
@@ -142,7 +158,8 @@ export default function TrkOverview() {
                 <tr>
                   <th style={{ ...th, textAlign: 'left', position: 'sticky', left: 0, background: '#202020', zIndex: 1, paddingLeft: 18, minWidth: 220 }}>Client</th>
                   {usedSteps.map(s => (
-                    <th key={s.id} style={{ ...th, minWidth: 140 }}>
+                    <th key={s.id} {...stepDrag.props(String(s.id))} title={isAdmin() ? 'Drag to reorder the steps (the daily check follows this order)' : undefined}
+                      style={{ ...th, minWidth: 140, ...stepDrag.style(String(s.id)) }}>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                         <span style={{ color: C.text, fontWeight: 500, fontSize: 13.5, lineHeight: 1.35 }}>{s.label}</span>
                         <PlatformTag platform={s.platform} small />
